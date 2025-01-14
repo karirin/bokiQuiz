@@ -15,7 +15,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "eg.coin1000",
+      "productID" : "boki.coin1000",
       "referenceName" : "1000コイン",
       "type" : "Consumable"
     },
@@ -30,7 +30,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "eg.coin4000",
+      "productID" : "boki.coin4000",
       "referenceName" : "4000コイン",
       "type" : "Consumable"
     },
@@ -45,7 +45,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "eg.coin15000",
+      "productID" : "boki.coin15000",
       "referenceName" : "15000コイン",
       "type" : "Consumable"
     }
@@ -129,7 +129,7 @@
               "locale" : "ja"
             }
           ],
-          "productID" : "IT",
+          "productID" : "BOKI",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "広告非表示プラン",
           "subscriptionGroupID" : "054ABA2C",
