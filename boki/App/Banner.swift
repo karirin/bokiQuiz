@@ -11,7 +11,7 @@ import SwiftUI
 struct BannerAdView: View {
     var body: some View {
         AdaptiveBannerAdView(
-            productionAdUnitID: "ca-app-pub-4898800212808837/2438633524",
+            productionAdUnitID: "ca-app-pub-4898800212808837/5710038003",
             placementName: "ホーム",
             format: .compact
         )
@@ -21,7 +21,7 @@ struct BannerAdView: View {
 struct BannerStortyView: View {
     var body: some View {
         AdaptiveBannerAdView(
-            productionAdUnitID: "ca-app-pub-4898800212808837/5549995178",
+            productionAdUnitID: "ca-app-pub-4898800212808837/1483884358",
             placementName: "ストーリー",
             format: .large
         )
@@ -207,7 +207,7 @@ private struct AdaptiveBannerContainer: UIViewRepresentable {
 //
 //class GADBannerViewController: UIViewController, GADBannerViewDelegate {
 //    var bannerView: GADBannerView!
-//    let adUnitID = "ca-app-pub-4898800212808837/2438633524"
+//    let adUnitID = "ca-app-pub-4898800212808837/5710038003"
 //
 //    override func viewDidLoad() {
 //        super.viewDidLoad()
@@ -265,7 +265,7 @@ private struct AdaptiveBannerContainer: UIViewRepresentable {
 //
 //class GADBannerStoryViewController: UIViewController, GADBannerViewDelegate {
 //    var bannerView: GADBannerView!
-//    let adUnitID = "ca-app-pub-4898800212808837/5549995178"
+//    let adUnitID = "ca-app-pub-4898800212808837/1483884358"
 //
 //    override func viewDidLoad() {
 //        super.viewDidLoad()

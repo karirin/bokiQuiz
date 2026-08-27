@@ -24,7 +24,7 @@ class InterstitialStory: NSObject, FullScreenContentDelegate, ObservableObject {
         }
 
 //      GADInterstitialAd.load(withAdUnitID: "ca-app-pub-3940256099942544/4411468910", request: GADRequest()) { (ad, error) in //テスト
-        InterstitialAd.load(with: "ca-app-pub-4898800212808837/6252239732", request: Request()) { (ad, error) in
+        InterstitialAd.load(with: "ca-app-pub-4898800212808837/6544639347", request: Request()) { (ad, error) in
         if let _ = error {
           print("loadInterstitial 😭: 読み込みに失敗しました　ストーリー")
           print("loadInterstitial 広告の読み込みに失敗しました　ストーリー: \(error!.localizedDescription)")

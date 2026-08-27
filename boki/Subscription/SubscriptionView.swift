@@ -146,9 +146,9 @@ class SubscriptionViewModel: ObservableObject {
     @ObservedObject var authManager = AuthManager.shared
 
     let productIdList = [
-        "it_premium_weekly_480",
-        "it_premium_monthly_980",
-        "it_premium_yearly_9800",
+        "boki_premium_weekly_480",
+        "boki_premium_monthly_980",
+        "boki_premium_yearly_9800",
     ]
 
     func loadProducts() async {

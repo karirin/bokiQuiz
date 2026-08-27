@@ -65,7 +65,7 @@ class Interstitial: NSObject, FullScreenContentDelegate, ObservableObject {
         loadedAt = nil
 
 //      GADInterstitialAd.load(withAdUnitID: "ca-app-pub-3940256099942544/4411468910", request: GADRequest()) { (ad, error) in //テスト
-        InterstitialAd.load(with: "ca-app-pub-4898800212808837/3001013957", request: Request()) { [weak self] ad, error in
+        InterstitialAd.load(with: "ca-app-pub-4898800212808837/7857721016", request: Request()) { [weak self] ad, error in
             guard let self else { return }
 
             self.isLoading = false

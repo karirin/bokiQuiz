@@ -30,7 +30,7 @@ class Store: ObservableObject {
     @MainActor
     func fetchProducts() async {
         do {
-            let fetchedProducts = try await Product.products(for: ["it.coin1000", "it.coin4000", "it.coin15000"])
+            let fetchedProducts = try await Product.products(for: ["boki.coin1000", "boki.coin4000", "boki.coin15000"])
 //            let fetchedProducts = try await Product.products(for: ["consumable.it1", "consumable.it2", "consumable.it3"])
             
             // コインの量に基づいてソート

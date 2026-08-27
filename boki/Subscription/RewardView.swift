@@ -39,9 +39,9 @@ class Reward: NSObject, FullScreenContentDelegate, ObservableObject {
         let adUnitID: String
         switch placement {
         case .standard:
-            adUnitID = "ca-app-pub-4898800212808837/5768331457"
+            adUnitID = "ca-app-pub-4898800212808837/5668603570"
         case .story:
-            adUnitID = "ca-app-pub-4898800212808837/6563091309"
+            adUnitID = "ca-app-pub-4898800212808837/9992897941"
         }
 
         RewardedAd.load(with: adUnitID, request: Request()) { (ad, error) in
@@ -158,7 +158,7 @@ final class QuizResultRewardAd: NSObject, FullScreenContentDelegate, ObservableO
 #if DEBUG
         return "ca-app-pub-3940256099942544/1712485313"
 #else
-        return "ca-app-pub-4898800212808837/5475518069"
+        return "ca-app-pub-4898800212808837/5668603570"
 #endif
     }
 
