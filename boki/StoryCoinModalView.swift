@@ -14,16 +14,13 @@ struct Treasure: Codable {
 }
 
 struct StoryCoinModalView: View {
-    @ObservedObject var authManager = AuthManager()
     @ObservedObject var audioManager = AudioManager()
     let coin: Int
     @Binding var isPresented: Bool
-    @State var toggle = false
-    @State private var text: String = ""
     @State private var coinImage: String = ""
     @State private var coinTitle: String = ""
     @State private var isMovingUp = false
-    
+
     let treasures: [Int: Treasure] = [
         1: Treasure(coinImage: "コイン1", coinTitle: "100コインゲット！！", reward: 100),
         2: Treasure(coinImage: "コイン1", coinTitle: "100コインゲット！！", reward: 100),
@@ -56,73 +53,71 @@ struct StoryCoinModalView: View {
         29: Treasure(coinImage: "宝箱29", coinTitle: "1500コインゲット！！", reward: 1500),
         30: Treasure(coinImage: "宝箱30", coinTitle: "2000コインゲット！！", reward: 2000),
     ]
-    
+
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.6)
-                .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    isPresented = false
-                    audioManager.playCancelSound()
-                }
-                ZStack{
-                    VStack {
-                        HStack{
-                            Spacer()
-                                .frame(width:270)
-                            Button(action: {
-                                isPresented = false
-                                audioManager.playCancelSound()
-                            }) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .resizable()
-                                    .frame(width: 60, height: 60)
-                                    .foregroundColor(.gray)
-                                    .background(.white)
-                                    .cornerRadius(50)
-                            }
+        StoryModalContainer(width: isSmallDevice() ? 320 : 348, onClose: closeModal) {
+            StoryModalBadge(text: "お宝ゲット", colors: StoryModalPalette.accent)
+
+            ZStack {
+                Circle()
+                    .fill(Color.yellow.opacity(0.16))
+                    .frame(width: 188, height: 188)
+                Circle()
+                    .fill(Color.white.opacity(0.92))
+                    .frame(width: 148, height: 148)
+
+                Image(coinImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 168)
+                    .offset(y: isMovingUp ? -5 : 5)
+                    .onAppear {
+                        withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                            isMovingUp.toggle()
                         }
-                        .padding(.bottom, -50)
-                    Image("\(coinImage)")
-//                        Image("コイン1")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 200)
-                        .offset(y: isMovingUp ? -5 : 5)
-                        .onAppear {
-                            withAnimation(Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                                isMovingUp.toggle()
-                            }
-                        }
-                    Text("\(coinTitle)")
-//                        Text("100コインゲット！！")
-                        .font(.system(size: 30))
-                        .foregroundStyle(.white)
-                        .fontWeight(.bold)
-                        .multilineTextAlignment(.center)
-                }
-            }.frame(height: 150)
-            
-            .foregroundColor(Color("fontGray"))
-//            .padding()
-        .shadow(radius: 10)
-        .padding(25)
-                }
+                    }
+            }
+
+            VStack(spacing: 8) {
+                Text(coinTitle)
+                    .font(.system(size: isSmallDevice() ? 24 : 28, weight: .black))
+                    .foregroundColor(Color("fontGray"))
+                    .multilineTextAlignment(.center)
+
+                Text("報酬はすでに反映されています")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(Color("fontGray").opacity(0.65))
+            }
+
+            Button(action: closeModal) {
+                Text("つづける")
+            }
+            .buttonStyle(StoryModalPrimaryButtonStyle(colors: StoryModalPalette.accent))
+        }
         .onAppear {
-            // ビューが表示された際にパラメータを設定
             setTreasureParameters(coin: coin)
         }
-            }
+    }
+
     private func setTreasureParameters(coin: Int) {
         if let treasure = treasures[coin] {
             coinImage = treasure.coinImage
             coinTitle = treasure.coinTitle
             AuthManager.shared.addMoney(amount: treasure.reward)
         } else {
-                print("未知の宝物")
+            print("未知の宝物")
         }
     }
-        }
+
+    private func closeModal() {
+        isPresented = false
+        audioManager.playCancelSound()
+    }
+
+    private func isSmallDevice() -> Bool {
+        UIScreen.main.bounds.width < 390
+    }
+}
 
 #Preview {
     StoryCoinModalView(coin: 23, isPresented: .constant(true))

@@ -9,6 +9,7 @@ import SwiftUI
 import Firebase
 import Combine
 import UIKit
+import FirebaseAuth
 
 struct QuizStoryData: Identifiable {
     let id = UUID()
@@ -637,7 +638,7 @@ struct StoryView: View {
     @State private var currentVisiblePosition: Int = 1
     @State private var isSoundOn: Bool = true
     @Environment(\.scenePhase) var scenePhase
-    @State private var userPreFlag: Int = 0
+    @ObservedObject var appState = AppState.shared
     @State private var isStoryFlag: Bool = false
     @State private var isTutorialStart: Bool = false
     @State private var csFlag: Bool = false
@@ -656,8 +657,8 @@ struct StoryView: View {
                         .animation(.easeInOut(duration: 0.5), value: currentVisiblePosition)
 
                     VStack {
-                        if userPreFlag != 1 {
-                            BannerStoryView()
+                        if appState.shouldShowAds {
+                            AdBannerStoryView()
                                 .frame(height: 60)
                         }
                         VStack(spacing:5) {
@@ -868,9 +869,8 @@ struct StoryView: View {
                     if let userId = AuthManager.shared.currentUserId {
                          viewModel.fetchUserStamina(for: userId)
                     }
-                    authManager.fetchPreFlag()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        userPreFlag = authManager.userPreFlag
+                    Task {
+                        await appState.refreshSubscriptionState()
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
                         isLoading = false
@@ -2404,58 +2404,41 @@ struct PlatformView: View {
                 )
             
             
-//            if let otherUser = otherUser {
-//                if let treasure = treasure, treasure == 0 {
-//                    if let boss = boss, boss == 0 {
-//                        if let monster = monster, monster == 0 {
-//                            if position != userPosition {
-//                                if position != 1 {
-//                                        ForEach(otherUser.user.avatars.indices, id: \.self) { index in
-//                                            let avatarData = otherUser.user.avatars[index]
-//                                            if let name = avatarData["name"] as? String,
-//                                               let usedFlag = avatarData["usedFlag"] as? Int,
-//                                               usedFlag == 1 {
-//                                                VStack(spacing: -20){
-//                                                    HStack() {
-//                                                        Text("\(otherUser.user.userName)")
-//                                                            .font(.system(size: fontSize(for: otherUser.user.userName, isIPad: true)))
-//                                                            .padding(5)
-//                                                            .foregroundColor(.white)
-//                                                            .fontWeight(.bold)
-//                                                            .background(Color.black.opacity(0.5))
-//                                                            .cornerRadius(10)
-//                                                    }
-//                                                    .zIndex(1)
-//                                                    HStack(spacing: 10) {
-//                                                        Image(name)
-//                                                            .resizable()
-//                                                            .scaledToFit()
-//                                                            .frame(width: 80)
-//                                                            .padding(padding1 ?? EdgeInsets())
-//                                                    }
-//                                                }
-//                                                .padding(.top, -60)
-//                                                .onTapGesture {
-//                                                    if position == userPosition + 1 {
-//                                                        self.triggerHaptic()
-//                                                        audioManager.playSound()
-//                                                        if viewModel.stamina >= 10 {
-//                                                            viewModel.selectedUser = otherUser.user
-//                                                            viewModel.showUserStoryAlert = true
-//                                                        } else {
-//                                                            viewModel.showStaminaAlert = true
-//                                                        }
-//                                                    }
-//                                                }
-//                                        }
-//                                    }
-//                                }
-//                            }
+            // ライバル表示 (未実装 — いずれ有効化予定)
+//            if let otherUser = otherUser,
+//               treasure == 0, boss == 0, monster == 0,
+//               position != userPosition, position != 1,
+//               let avatarData = otherUser.user.avatars.first(where: { ($0["usedFlag"] as? Int) == 1 }),
+//               let avatarName = avatarData["name"] as? String {
+//                VStack(spacing: -20) {
+//                    Text(otherUser.user.userName)
+//                        .font(.system(size: 11, weight: .bold))
+//                        .foregroundColor(.white)
+//                        .padding(.horizontal, 6)
+//                        .padding(.vertical, 3)
+//                        .background(Color.black.opacity(0.55))
+//                        .cornerRadius(8)
+//                    Image(avatarName)
+//                        .resizable()
+//                        .scaledToFit()
+//                        .frame(width: 50)
+//                        .padding(padding1 ?? EdgeInsets())
+//                }
+//                .padding(.top, -60)
+//                .onTapGesture {
+//                    if position == userPosition + 1 {
+//                        triggerHaptic()
+//                        audioManager.playSound()
+//                        if viewModel.stamina >= 10 {
+//                            viewModel.selectedUser = otherUser.user
+//                            viewModel.showUserStoryAlert = true
+//                        } else {
+//                            viewModel.showStaminaAlert = true
 //                        }
 //                    }
 //                }
 //            }
-            
+
             // アバター表示
             if position == userPosition {
                 AvatarView(avatarName: viewModel.avatarName, padding1: padding1)
@@ -2627,17 +2610,17 @@ struct PlatformView: View {
                 viewModel.showMonsterAlert = true
             }
             print("monster      :\(monster)")
-            if let otherUser = otherUser, treasure == 0, boss == 0, monster == 0 {
-                viewModel.showUserStoryAlert = true
-                viewModel.selectedUser = otherUser.user
-            } else {
-                print("handleDownArrowTap()")
+            // ライバル処理 (未実装 — いずれ有効化予定)
+//            if let otherUser = otherUser, treasure == 0, boss == 0, monster == 0 {
+//                viewModel.showUserStoryAlert = true
+//                viewModel.selectedUser = otherUser.user
+//            } else {
                 if let monster = monster, monster == 0, let boss = boss, boss == 0 {
                     audioManager.playSound()
                     triggerHaptic()
                     onArrowTap?()
                 }
-            }
+//            }
         } else {
             viewModel.showStaminaAlert = true
         }

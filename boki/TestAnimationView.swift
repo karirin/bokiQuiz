@@ -56,75 +56,64 @@ struct VideoPlayerView: View {
     }
 }
 
-//struct AVPlayerViewControllerRepresentable: UIViewControllerRepresentable {
-//    @Binding var player: AVPlayer?
-//    @Binding var showAnimation: Bool
-//
-//    func makeUIViewController(context: Context) -> AVPlayerViewController {
-//        let controller = AVPlayerViewController()
-//        controller.player = player
-//        controller.showsPlaybackControls = false
-//        return controller
-//    }
-//
-//    func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-//        if uiViewController.player == nil {
-//          uiViewController.player = player
-//        }
-//        if showAnimation {
-//          uiViewController.player?.play()
-//        } else {
-//          uiViewController.player?.pause()
-//        }
-//    }
-//}
+struct AVPlayerViewControllerRepresentable: UIViewControllerRepresentable {
+    @Binding var player: AVPlayer?
+    @Binding var showAnimation: Bool
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.player = player
+        controller.showsPlaybackControls = false
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
+        if uiViewController.player !== player {
+            uiViewController.player = player
+        }
+
+        if showAnimation {
+            uiViewController.player?.play()
+        } else {
+            uiViewController.player?.pause()
+        }
+    }
+}
 
 struct TestAnimationView: View {
     @State private var player: AVPlayer?
+    @State private var playbackEndedObserver: NSObjectProtocol?
     @Binding var showAnimation: Bool
 //    var rarity: GachaManager.Rarity?
 //    @Binding var showResult: Bool
 
     private func createPlayer() -> AVPlayer {
-        let videoName: String
-//        switch rarity {
-//        case .normal:
-//            videoName = "normal"
-//        case .rare:
-//            videoName = "rare"
-//        case .superRare:
-//            videoName = "superRare"
-//        case .ultraRare:
-//            videoName = "ultraRare"
-//        case .Rrare:
-//            videoName = "Rrare"
-//        case .RsuperRare:
-//            videoName = "RsuperRare"
-//        case .RultraRare:
-//            videoName = "RultraRare"
-//        case .legendRare:
-//            videoName = "legendRare"
-//        default:
-//            videoName = "normal"
-//        }
+        guard let asset = NSDataAsset(name: "物語のはじまり") else {
+            return AVPlayer()
+        }
 
-        let asset = NSDataAsset(name: "物語のはじまり")
-//        print("videoName")
-//        print(videoName)
         let videoUrl = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("物語のはじまり.mp4")
-        try? asset?.data.write(to: videoUrl, options: [.atomic])
+        try? asset.data.write(to: videoUrl, options: [.atomic])
         let playerItem = AVPlayerItem(url: videoUrl)
-//        print("playerItem:\(playerItem)")
         return AVPlayer(playerItem: playerItem)
     }
 
     var body: some View {
         AVPlayerViewControllerRepresentable(player: $player, showAnimation: $showAnimation)
             .onAppear {
-                self.player = createPlayer()
-                NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: self.player?.currentItem, queue: .main) { _ in
-                  showAnimation.toggle()
+                let newPlayer = createPlayer()
+                self.player = newPlayer
+                playbackEndedObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: newPlayer.currentItem, queue: .main) { _ in
+                    showAnimation = false
 //                  showResult = true
+                }
+            }
+            .onDisappear {
+                player?.pause()
+
+                if let playbackEndedObserver {
+                    NotificationCenter.default.removeObserver(playbackEndedObserver)
+                    self.playbackEndedObserver = nil
                 }
             }
 //            .onChange(of: rarity) { _ in
@@ -135,50 +124,38 @@ struct TestAnimationView: View {
 
 struct TestAnimation1View: View {
     @State private var player: AVPlayer?
+    @State private var playbackEndedObserver: NSObjectProtocol?
     @Binding var showAnimation: Bool
 //    var rarity: GachaManager.Rarity?
 //    @Binding var showResult: Bool
 
     private func createPlayer() -> AVPlayer {
-        let videoName: String
-//        switch rarity {
-//        case .normal:
-//            videoName = "normal"
-//        case .rare:
-//            videoName = "rare"
-//        case .superRare:
-//            videoName = "superRare"
-//        case .ultraRare:
-//            videoName = "ultraRare"
-//        case .Rrare:
-//            videoName = "Rrare"
-//        case .RsuperRare:
-//            videoName = "RsuperRare"
-//        case .RultraRare:
-//            videoName = "RultraRare"
-//        case .legendRare:
-//            videoName = "legendRare"
-//        default:
-//            videoName = "normal"
-//        }
+        guard let asset = NSDataAsset(name: "出会い") else {
+            return AVPlayer()
+        }
 
-        let asset = NSDataAsset(name: "出会い")
-        print("videoName")
-//        print(videoName)
         let videoUrl = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("出会い.mp4")
-        try? asset?.data.write(to: videoUrl, options: [.atomic])
+        try? asset.data.write(to: videoUrl, options: [.atomic])
         let playerItem = AVPlayerItem(url: videoUrl)
-//        print("playerItem:\(playerItem)")
         return AVPlayer(playerItem: playerItem)
     }
 
     var body: some View {
         AVPlayerViewControllerRepresentable(player: $player, showAnimation: $showAnimation)
             .onAppear {
-                self.player = createPlayer()
-                NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: self.player?.currentItem, queue: .main) { _ in
-                  showAnimation.toggle()
+                let newPlayer = createPlayer()
+                self.player = newPlayer
+                playbackEndedObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: newPlayer.currentItem, queue: .main) { _ in
+                    showAnimation = false
 //                  showResult = true
+                }
+            }
+            .onDisappear {
+                player?.pause()
+
+                if let playbackEndedObserver {
+                    NotificationCenter.default.removeObserver(playbackEndedObserver)
+                    self.playbackEndedObserver = nil
                 }
             }
 //            .onChange(of: rarity) { _ in

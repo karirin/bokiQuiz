@@ -22,7 +22,7 @@ struct SubModalView: View {
     var resumeTimer: () -> Void
     @Binding var userFlag: Int
     @StateObject private var viewModel = SubscriptionViewModel()
-    @StateObject var appState = AppState()
+    @ObservedObject var appState = AppState.shared
     @Environment(\.presentationMode) var presentationMode
     @State private var showAlert = false
     
@@ -89,7 +89,7 @@ struct SubModalView: View {
                                             do {
                                                 try await AppStore.sync()
                                                 try await viewModel.purchaseProduct(product, showAlert: $showAlert)
-                                                appState.isBannerVisible = false
+                                                await appState.refreshSubscriptionState()
                                             } catch {
                                                 print("購入処理中にエラーが発生しました: \(error)")
                                             }
@@ -108,6 +108,7 @@ struct SubModalView: View {
                     Task {
                         do {
                             try await AppStore.sync()
+                            await appState.refreshSubscriptionState()
                         } catch {
                             print("購入処理中にエラーが発生しました: \(error)")
                         }
@@ -184,4 +185,3 @@ struct SubModalView: View {
 ////ModalView()
 //    }
 //}
-

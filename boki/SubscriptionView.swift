@@ -9,55 +9,63 @@ import SwiftUI
 import StoreKit
 
 class AppState: ObservableObject {
-    @Published var isBannerVisible = true
+    static let shared = AppState()
+
+    @Published var isBannerVisible = false
+    @Published var hasResolvedSubscription = false
+
+    var hasPremiumAccess: Bool {
+        hasResolvedSubscription && !isBannerVisible
+    }
+
+    var shouldShowAds: Bool {
+        hasResolvedSubscription && isBannerVisible
+    }
 
     init() {
-        DispatchQueue.main.async {
-            self.checkSubscription()
-        }
-        
         Task {
-            await checkCurrentSubscription()
+            await refreshSubscriptionState()
         }
     }
 
-     func checkCurrentSubscription() async {
-         for await result in Transaction.currentEntitlements {
-             switch result {
-             case .verified(let transaction):
-                 // サブスクリプションが有効であれば、必要なプロパティを更新
-                 DispatchQueue.main.async {
-                     // UI関連の更新はメインスレッドで行う
-                     self.updateSubscriptionState(transaction: transaction)
-                 }
-             case .unverified:
-                 // サブスクリプションが確認できない場合の処理
-                 break
-             }
-         }
-     }
+    func refreshSubscriptionState() async {
+        do {
+            let subscribed = try await isSubscribed()
+            await MainActor.run {
+                self.isBannerVisible = !subscribed
+                self.hasResolvedSubscription = true
+            }
+        } catch {
+            print("サブスクリプションの確認中にエラー: \(error)")
+            await MainActor.run {
+                self.hasResolvedSubscription = true
+            }
+        }
+    }
+
+    func checkCurrentSubscription() async {
+        await refreshSubscriptionState()
+    }
     
     // サブスクリプションの状態に基づいてAppStateを更新するメソッド
     func updateSubscriptionState(transaction: StoreKit.Transaction) {
-        // ここにサブスクリプションの状態に基づいたロジックを実装
-        // 例: self.isBannerVisible = !transaction.isSubscribed
-        print("test44")
+        let isActiveSubscription = transaction.productType == .autoRenewable
+            && transaction.revocationDate == nil
+            && (transaction.expirationDate ?? .distantFuture) > Date()
+
+        isBannerVisible = !isActiveSubscription
+        hasResolvedSubscription = true
+    }
+
+    @MainActor
+    func markPremiumPurchased() {
+        isBannerVisible = false
+        hasResolvedSubscription = true
     }
     
     func checkSubscription() {
         Task {
-            do {
-                let subscribed = try await self.isSubscribed()
-//                print("subscribed:\(subscribed)")
-                DispatchQueue.main.async {
-                    self.isBannerVisible = !subscribed
-//                    self.isBannerVisible = !true
-                    print("self.isBannerVisible = !subscribed")
-//                    print(self.isBannerVisible)
-                }
-            } catch {
-                print("サブスクリプションの確認中にエラー: \(error)")
-            }
+            await refreshSubscriptionState()
         }
     }
 
@@ -74,8 +82,8 @@ class AppState: ObservableObject {
       var results: [StoreKit.Product.SubscriptionInfo.RenewalState] = []
       let statuses = try await Product.SubscriptionInfo.status(for: groupID)
       for status in statuses {
-        guard case .verified(let renewalInfo) = status.renewalInfo,
-              case .verified(let transaction) = status.transaction
+        guard case .verified(_) = status.renewalInfo,
+              case .verified(_) = status.transaction
         else {
           continue
         }
@@ -86,27 +94,19 @@ class AppState: ObservableObject {
       
     func isSubscribed() async throws -> Bool {
         var subscriptionGroupIds: [String] = []
-        print("isSubscribed_1")
-//        print("Transaction.currentEntitlements:\(Transaction.currentEntitlements)")
         for await result in Transaction.currentEntitlements {
-            print("isSubscribed_2")
             let transaction = try self.checkVerified(result)
-//            print("transaction:\(transaction)")
             guard let groupId = transaction.subscriptionGroupID else { continue }
-//            print("groupId:\(groupId)")
             subscriptionGroupIds.append(groupId)
         }
 
         for groupId in subscriptionGroupIds {
             let renewalStates = try await getSubscriptionRenewalState(groupID: groupId)
-//            print("renewalStates:\(renewalStates)")
             for state in renewalStates {
                 switch state {
                 case .subscribed, .inGracePeriod:
-                    print("case subscribed inGracePeriod")
                     return true
                 default:
-                    print("default")
                     break
                 }
             }
@@ -125,57 +125,99 @@ enum SubscribeError: LocalizedError {
     case otherError // その他のエラー
 }
 
+@MainActor
 class SubscriptionViewModel: ObservableObject {
     @Published var products: [Product] = []
     @Published var isPrivilegeEnabled: Bool = false
+    @Published var isLoadingProducts = false
+    @Published var productLoadErrorMessage: String?
     @ObservedObject var authManager = AuthManager.shared
-    @EnvironmentObject var appState: AppState
 
     let productIdList = [
-        "BOKI",
+        "boki_premium_weekly_480",
+        "boki_premium_monthly_980",
+        "boki_premium_yearly_9800"
     ]
 
     func loadProducts() async {
+        isLoadingProducts = true
+        productLoadErrorMessage = nil
+
         do {
-            let products = try await Product.products(for: productIdList)
-            DispatchQueue.main.async {
-                self.products = products
-                print("self.products")
-//                print(self.products)
+            let fetchedProducts = try await Product.products(for: productIdList)
+            let order: [Product.SubscriptionPeriod.Unit: Int] = [
+                .week: 0,
+                .month: 1,
+                .year: 2
+            ]
+
+            let sortedProducts = fetchedProducts.sorted { product1, product2 in
+                let unit1 = product1.subscription?.subscriptionPeriod.unit
+                let unit2 = product2.subscription?.subscriptionPeriod.unit
+
+                let priority1 = order[unit1 ?? .day] ?? Int.max
+                let priority2 = order[unit2 ?? .day] ?? Int.max
+
+                return priority1 < priority2
+            }
+
+            products = sortedProducts
+
+            if sortedProducts.isEmpty {
+                productLoadErrorMessage = productLoadHelpMessage()
             }
         } catch {
+            products = []
+            productLoadErrorMessage = productLoadHelpMessage(error: error)
             print("Failed to load products: \(error)")
         }
+
+        isLoadingProducts = false
     }
     
     func enablePrivilege(productId: String) {
-        DispatchQueue.main.async {
-            self.isPrivilegeEnabled = true
-            print("self.isPrivilegeEnabled")
-//            print(self.isPrivilegeEnabled)
-        }
+        isPrivilegeEnabled = true
+        print("self.isPrivilegeEnabled")
     }
 
     func disablePrivilege() {
-        DispatchQueue.main.async {
-            self.isPrivilegeEnabled = false
-            print("self.isPrivilegeEnabled")
-//            print(self.isPrivilegeEnabled)
-        }
+        isPrivilegeEnabled = false
+        print("self.isPrivilegeEnabled")
     }
     
     func purchaseProduct(_ product: Product, showAlert: Binding<Bool>) async throws {
-        do {
-            let transaction = try await purchase(product: product)
-            authManager.updatePreFlag(userId: authManager.currentUserId!, userPreFlag: 1){ success in
+        let transaction = try await purchase(product: product)
+
+        if let userId = authManager.currentUserId {
+            authManager.updatePreFlag(userId: userId, userPreFlag: 1) { _ in
             }
-            DispatchQueue.main.async {
-                showAlert.wrappedValue = true
-            }
-            print("購入が完了しました: \(transaction)")
-        } catch {
-            print("購入中にエラーが発生しました: \(error)")
         }
+
+        showAlert.wrappedValue = true
+        print("購入が完了しました: \(transaction)")
+    }
+
+    private func productLoadHelpMessage(error: Error? = nil) -> String {
+        #if DEBUG
+        let baseMessage = "開発環境で商品を取得できませんでした。Xcode から boki Scheme で起動し、Edit Scheme > Run > Options > StoreKit Configuration に StoreKit.storekit が設定されているか確認してから再読み込みしてください。"
+        #else
+        let baseMessage = "商品情報を取得できませんでした。時間を置いて再読み込みしてください。"
+        #endif
+
+        guard let error else {
+            return baseMessage
+        }
+
+        #if DEBUG
+        let description = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        if description.isEmpty || description == "(null)" {
+            return baseMessage
+        }
+
+        return "\(baseMessage)\n\(description)"
+        #else
+        return baseMessage
+        #endif
     }
 }
 
@@ -194,8 +236,8 @@ private func getErrorMessage(error: Error) -> String {
         print("OSの支払い機能が無効化されています")
         return "OSの支払い機能が無効化されています"
     case SubscribeError.failedVerification:
-        return "トランザクションデータの署名が不正です"
         print("トランザクションデータの署名が不正です")
+        return "トランザクションデータの署名が不正です"
     default:
         print("不明なエラーが発生しました")
         return "不明なエラーが発生しました"
@@ -225,14 +267,10 @@ class ProductCell: UITableViewCell {
 }
 
 func updateSubscriptionStatus() async {
-    var validSubscription: StoreKit.Transaction?
-    print("updateSubscriptionStatus1")
     for await verificationResult in Transaction.currentEntitlements {
-        print("updateSubscriptionStatus2")
         if case .verified(let transaction) = verificationResult,
            transaction.productType == .autoRenewable && !transaction.isUpgraded {
-            print("updateSubscriptionStatus3")
-            validSubscription = transaction
+            print("有効なサブスクリプション: \(transaction.productID)")
         }
     }
 }
@@ -285,13 +323,9 @@ func purchase(product: Product) async throws -> StoreKit.Transaction  {
 }
 
 func observeTransactionUpdates() {
-    print("observeTransactionUpdates1")
     Task(priority: .background) {
-        print("observeTransactionUpdates2")
         for await verificationResult in Transaction.updates {
-            print("observeTransactionUpdates3")
             guard case .verified(let transaction) = verificationResult else {
-                print("observeTransactionUpdates4")
                 continue
             }
 
@@ -301,144 +335,10 @@ func observeTransactionUpdates() {
 }
 
 struct SubscriptionView: View {
-    @StateObject private var viewModel = SubscriptionViewModel()
-    @StateObject var appState = AppState()
-    @Environment(\.presentationMode) var presentationMode
-    @ObservedObject var audioManager:AudioManager
-    @State private var showAlert = false
+    @ObservedObject var audioManager: AudioManager
 
     var body: some View {
-        ScrollView { // Listの代わりにScrollViewを使用
-            VStack { // VStackで各要素を縦に並べる
-                HStack{
-                    Button(action: {
-                        self.presentationMode.wrappedValue.dismiss()
-                        audioManager.playCancelSound()
-                    }) {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(Color("fontGray"))
-                        Text("戻る")
-                            .foregroundColor(Color("fontGray"))
-                    }
-                    .padding(.leading)
-                    Spacer()
-                    Text("プレミアムプラン")
-                        .font(.system(size:24))
-                    Spacer()
-                    Button(action: {
-                        self.presentationMode.wrappedValue.dismiss()
-                        audioManager.playCancelSound()
-                    }) {
-                        Image(systemName: "chevron.left")
-                            .foregroundColor(Color("fontGray"))
-                        Text("戻る")
-                            .foregroundColor(Color("fontGray"))
-                    }
-                    .padding(.leading)
-                    .opacity(0)
-                }
-                .padding(.top)
-                HStack{
-                    Text("プレミアムプランに加入すると\n下記特典が受けられます")
-                        .font(.system(size:22))
-                    Spacer()
-                }.padding()
-                VStack{
-                    HStack{
-                        Image(systemName: "rectangle.badge.xmark")
-                            .resizable()
-                            .frame(width:40,height:30)
-                            .fontWeight(.bold)
-                    Text("広告が非表示になります")
-                            .font(.system(size: 24))
-                            .fontWeight(.bold)
-                        Spacer()
-                    }
-                }.padding(.leading)
-                    .font(.system(size:16))
-                    .padding(.bottom)
-                Text("※プレミアムプランはいつでも解約できます")
-                        .font(.system(size: 18))
-                        .padding(.bottom)
-                ForEach(viewModel.products, id: \.id) { product in
-                    VStack{ // 各商品情報をVStackで囲む
-//                        if product.displayName == "広告非表示" {
-                                Button(action: {
-                                    Task {
-                                        do {
-                                            try await AppStore.sync()
-                                            try await viewModel.purchaseProduct(product, showAlert: $showAlert)
-                                            appState.isBannerVisible = false
-                                        } catch {
-                                            print("購入処理中にエラーが発生しました: \(error)")
-                                        }
-                                    }
-                                }) {
-//                                    Text("サブスクリプション登録")
-                                    Image("広告非表示ボタン")
-                                        .resizable()
-                                        .frame(width:250,height:80)
-                                }.shadow(radius: 3)
-                                .padding(.bottom)
-                    }
-                }
-                
-            Button(action: {
-                Task {
-                    do {
-                        try await AppStore.sync()
-                    } catch {
-                        print("購入処理中にエラーが発生しました: \(error)")
-                    }
-                }
-            }) {
-                Text("購入を復元する")
-                    .fontWeight(.semibold)
-                    .frame(height:40)
-                    .padding(3)
-                    .padding(.horizontal)
-                    .foregroundColor(Color.white)
-                    .background(Color.gray)
-                    .cornerRadius(24)
-                    .shadow(radius: 3)
-                    .padding(.top)
-            }
-                HStack{
-                    Text("解約時は")
-                    NavigationLink(destination: WebView(urlString: "https://support.apple.com/ja-jp/HT202039")) {
-                        Text("こちら")
-                            .foregroundStyle(Color.blue)
-                    }
-                    Text("をご参考ください")
-                }.font(.system(size: 18))
-                    .padding(.top)
-                HStack{
-                    Spacer()
-                    NavigationLink(destination: TermsOfServiceView()) {
-                        HStack {
-                            Text("利用規約")
-                        }
-                    }
-                    Spacer()
-                    NavigationLink(destination: PrivacyView()) {
-                        HStack {
-                            Text("プライバシーポリシー")
-                        }
-                    }
-                    Spacer()
-                }
-                .padding(.top)
-                .foregroundStyle(Color.blue)
-            }
-            .onAppear {
-                Task {
-                    await viewModel.loadProducts()
-                }
-            }
-        }
-        .foregroundColor(Color("fontGray"))
-        .frame(maxHeight:.infinity)
-        .background(Color("Color2"))
+        PreView(audioManager: audioManager)
     }
 }
 

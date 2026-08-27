@@ -52,6 +52,18 @@ struct ViewPositionKey3: PreferenceKey {
 struct QuizView: View {
     let quizzes: [QuizQuestion]
     let quizLevel: QuizLevel
+
+    init(quizzes: [QuizQuestion], quizLevel: QuizLevel, authManager: AuthManager, audioManager: AudioManager, isPresenting: Binding<Bool>, interstitial: Interstitial, initialTutorialNum: Int = 0) {
+        self.quizzes = quizzes
+        self.quizLevel = quizLevel
+        _authManager = ObservedObject(wrappedValue: authManager)
+        _audioManager = ObservedObject(wrappedValue: audioManager)
+        _isPresenting = isPresenting
+        _interstitial = ObservedObject(wrappedValue: interstitial)
+        self.initialTutorialNum = initialTutorialNum
+        _tutorialNum = State(initialValue: initialTutorialNum)
+    }
+
     @State private var selectedAnswerIndex: Int? = nil
     @State private var currentQuizIndex: Int = 0
     @State private var showCompletionMessage: Bool = false
@@ -86,7 +98,8 @@ struct QuizView: View {
     @State private var userPreFlag: Int = 0
     @State private var avatarHp: Int = 100
     @State private var userAttack: Int = 30
-    @State private var tutorialNum: Int = 0
+    private let initialTutorialNum: Int
+    @State private var tutorialNum: Int
     @State private var monsterType: Int = 0
     @State private var playerExperience: Int = 0
     @State private var playerMoney: Int = 0
@@ -107,7 +120,6 @@ struct QuizView: View {
     @State private var buttonRect1: CGRect = .zero
     @State private var buttonRect2: CGRect = .zero
     @State private var buttonRect3: CGRect = .zero
-    @State private var bubbleHeight: CGFloat = 0.0
     @State private var startTime = Date()
     @State private var endTime: Date?
     @State private var elapsedTime: TimeInterval?
@@ -115,8 +127,11 @@ struct QuizView: View {
     @ObservedObject var interstitial: Interstitial
     @StateObject var appState = AppState()
     @State private var rewardFlag: Int = 0
-    
-    
+    @State private var comboCount: Int = 0
+    @State private var comboPulse: Bool = false
+    @State private var tutorialPulse: Bool = false
+
+
     var currentQuiz: QuizQuestion {
         quizzes[currentQuizIndex]
     }
@@ -149,7 +164,7 @@ struct QuizView: View {
                 } else {
                     timer.invalidate()
                     showCountdown = false
-                    if tutorialNum != 3 {
+                    if tutorialNum < 4 {
                         startTimer()
                     }
                 }
@@ -217,6 +232,12 @@ struct QuizView: View {
             }
         }
     }
+
+    func skipTutorial() {
+        tutorialNum = 0
+        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in
+        }
+    }
     
     // 次の問題へ移る処理
     func moveToNextQuiz() {
@@ -265,16 +286,17 @@ struct QuizView: View {
             
             let isAnswerCorrect = (selectedAnswerIndex == currentQuiz.correctAnswerIndex)
             if isAnswerCorrect {
+                let damage = comboAdjustedDamage()
                 audioManager.playCorrectSound()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     audioManager.playAttackSound()
-                    
                     self.showAttackImage = true
+                    registerSuccessfulCombo()
                     correctAnswerCount += 1 // 正解の場合、正解数をインクリメント
                     incorrectCount -= 1
                     answerCount += 1
                     if quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer && quizLevel != .incorrectESAnswer && quizLevel != .incorrectITStrategyAnswer {
-                        monsterHP -= userAttack
+                        monsterHP -= damage
                     }
                     if monsterHP <= 0 {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -309,6 +331,7 @@ struct QuizView: View {
                     moveToNextQuiz()
                 }
             } else {
+                resetCombo()
                 let incorrectAnswer = IncorrectAnswer(
                 userId: authManager.currentUserId!,
                 quizQuestion: currentQuiz.question,
@@ -497,16 +520,21 @@ struct QuizView: View {
                 VStack {
                     HStack{
                         Button(action: {
+                            generateHapticFeedback()
                             showHomeModal.toggle()
                             audioManager.playSound()
                         }) {
-                            Image("設定")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height: 50)
+                            ZStack {
+                                Circle()
+                                    .fill(Color.white)
+                                    .frame(width: 52, height: 52)
+                                    .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+                                Image(systemName: "gearshape.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundColor(Color("fontGray"))
+                            }
                         }
                         .padding(.leading)
-                        .foregroundColor(.gray)
                         Spacer()
                         Spacer()
                         // 正解の場合の赤い円
@@ -521,66 +549,55 @@ struct QuizView: View {
                     //                    .padding(.top,40)
                     Spacer()
                     VStack{
+                        QuestionCardView(
+                            question: currentQuiz.question,
+                            selectedAnswerIndex: selectedAnswerIndex,
+                            correctAnswerIndex: currentQuiz.correctAnswerIndex
+                        )
+                        .background(GeometryReader { geometry in
+                            Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
+                        })
+                        .padding(.horizontal, 16)
                         ZStack {
-                            VStack{
-                                Text(currentQuiz.question)
-                                    .font(.headline)
-                                    .frame(height: tutorialNum == 0 ? 120 : nil)
-                                    .padding(.horizontal)
-                                    .foregroundColor(Color("fontGray"))
-                                
-                            }
-                            .frame(maxWidth: .infinity)
-                            .background(Color("Color2"))
-                            .padding(.vertical, 5)
-                            .background(GeometryReader { geometry in
-                                Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                            })//
-                            
-                            // 正解の場合の赤い円
-                            if let selected = selectedAnswerIndex, selected == currentQuiz.correctAnswerIndex {
-                                Circle()
-                                    .stroke(style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-                                    .opacity(0.7)
-                                    .foregroundColor(.red)
-                                    .frame(width: 70)
-                            }
-                            // 不正解の場合の青いバツマーク
-                            else if let selected = selectedAnswerIndex, selected != currentQuiz.correctAnswerIndex {
-                                Image(systemName: "xmark")
+                            ZStack{
+                                Image("\(quizLevel)Monster\(monsterType)")
                                     .resizable()
-                                    .opacity(0.7)
-                                    .foregroundColor(.blue)
-                                    .frame(width: 70,height:70)
-                            }
-                        }
-                        ZStack{
-                                        Image("\(quizLevel)Monster\(monsterType)")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .shadow(radius: 10)
-                                            .frame(width: isSmallDevice() ? 100 : 160)
-                            
-                        
-                        // 問題に正解して敵キャラにダメージ
-                        if let selected = selectedAnswerIndex {
-                            if selected == currentQuiz.correctAnswerIndex {
-                                if showAttackImage {
-                                    Image("attack1")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(height:isSmallDevice() ? 80 : 130)
-                                }
-                            }
-                        }
-                                        // 敵キャラを倒した
-                                        if showMonsterDownImage && monsterHP <= 0 {
-                                            Image("倒す")
+                                    .scaledToFit()
+                                    .shadow(radius: 10)
+                                    .scaleEffect(comboPulse ? 1.04 : 1.0)
+                                    .animation(.spring(response: 0.32, dampingFraction: 0.55), value: comboPulse)
+                                    .frame(width: isSmallDevice() ? 100 : 160)
+
+                                // 問題に正解して敵キャラにダメージ
+                                if let selected = selectedAnswerIndex {
+                                    if selected == currentQuiz.correctAnswerIndex {
+                                        if showAttackImage {
+                                            Image("attack1")
                                                 .resizable()
                                                 .scaledToFit()
-                                                .frame(height:80)
+                                                .frame(height:isSmallDevice() ? 80 : 130)
                                         }
-                                
+                                    }
+                                }
+                                // 敵キャラを倒した
+                                if showMonsterDownImage && monsterHP <= 0 {
+                                    Image("倒す")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(height:80)
+                                }
+                            }
+
+                            if comboCount >= 2 {
+                                MonsterComboBadgeView(
+                                    comboCount: comboCount,
+                                    multiplier: MonsterComboSystem.multiplier(for: comboCount),
+                                    isPulsing: comboPulse
+                                )
+                                .offset(x: isSmallDevice() ? 90 : 120, y: 40)
+                                .transition(.scale.combined(with: .opacity))
+                                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: comboCount)
+                            }
                         }
                         if quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer && quizLevel != .incorrectESAnswer && quizLevel != .incorrectITStrategyAnswer {
                             ZStack{
@@ -721,284 +738,53 @@ struct QuizView: View {
                         SubModalView(isSoundOn: $isSoundOn, isPresented: $showSubFlag, isPresenting: $isPresenting, audioManager: audioManager, showHomeModal: $showHomeModal,pauseTimer:pauseTimer,resumeTimer: resumeTimer, userFlag: $userFlag)
                     }
                 }
-                if tutorialNum == 3 && showTutorial == true {
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                        // スポットライトの領域をカットアウ
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect.width, height: buttonRect.height+20)
-                                    .position(x: buttonRect.midX, y: buttonRect.midY)
-                                    .blendMode(.destinationOut)
-                            )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height: buttonRect.minY - bubbleHeight)
-                        VStack(alignment: .trailing, spacing: .zero) {
-                            //                            Image("上矢印")
-                            //                                .resizable()
-                            //                                .frame(width: 20, height: 20)
-                            //                                .padding(.trailing, 206.0)
-                            Text("問題が出題されます。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
-                        }
-                        .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    //                                        print(currentQuiz.question.count)
-                                    if currentQuiz.question.count <= 19{
-                                        self.bubbleHeight = geometry.size.height - 130
-                                    }else if currentQuiz.question.count <= 38{
-                                        self.bubbleHeight = geometry.size.height - 150
-                                    }else{
-                                        self.bubbleHeight = geometry.size.height - 170
-                                    }
-                                }
-                            }
-                        })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        Spacer()
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                    // データベースのアップデートが成功したかどうかをハンドリング
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                            }
-                            Spacer()
-                        }
-                        .padding()
-                    }
+                if tutorialNum == 4 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect,
+                        cornerRadius: 16,
+                        displayStep: 1,
+                        icon: "doc.text.fill",
+                        title: "問題が出題されます",
+                        description: "ここに問題文が表示されます",
+                        accentColors: [Color(hex: "667eea"), Color(hex: "764ba2")],
+                        messagePlacement: .below
+                    )
                 }
-                if tutorialNum == 4 && showTutorial == true{
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                            .ignoresSafeArea()
-                        // スポットライトの領域をカットアウ
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect1.width, height: buttonRect1.height-20)
-                                    .position(x: buttonRect1.midX, y: buttonRect1.midY+5)
-                                    .blendMode(.destinationOut)
-                            )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height: isSmallDevice() ? buttonRect.minY - bubbleHeight - 30 :  buttonRect.minY - bubbleHeight + 30)
-                        VStack(alignment: .trailing, spacing: .zero) {
-                            Text("選択肢の中から正解と思うものをクリックしてください。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
-                        }
-                        .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    if currentQuiz.question.count <= 19{
-                                        self.bubbleHeight = geometry.size.height - 240
-                                    }else if currentQuiz.question.count <= 38{
-                                        self.bubbleHeight = geometry.size.height - 260
-                                    }else{
-                                        self.bubbleHeight = geometry.size.height - 290
-                                    }
-                                }
-                            }
-                        })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                    // データベースのアップデートが成功したかどうかをハンドリング
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                                    .padding(.top,20)
-                            }
-                            Spacer()
-                        }
-                        .padding(.leading)
-                        Spacer()
-                    }
+                if tutorialNum == 5 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect1,
+                        cornerRadius: 20,
+                        displayStep: 2,
+                        icon: "hand.tap.fill",
+                        title: "選択肢をタップ",
+                        description: "正解と思うものを選んでください",
+                        accentColors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
+                        messagePlacement: .above
+                    )
                 }
-                if tutorialNum == 5 && showTutorial == true{
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                        // スポットライトの領域をカットアウ
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect2.width, height: buttonRect2.height+10)
-                                    .position(x: buttonRect2.midX, y: buttonRect2.midY)
-                                    .blendMode(.destinationOut)
-                            )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height: isSmallDevice() ? buttonRect.minY + 250 : buttonRect.minY + 320)
-                        VStack(alignment: .trailing, spacing: .zero) {
-                            Text("正解すると相手モンスターにダメージ、不正解だと自分がダメージを受けます。\n相手のHPが０になれば次の相手に、自分のHPが０になればゲームオーバーです。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
-                            //                        Image("下矢印")
-                            //                            .resizable()
-                            //                            .frame(width: 20, height: 20)
-                            //                            .padding(.trailing, 236.0)
-                        }  .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    if currentQuiz.question.count <= 19{
-                                        self.bubbleHeight = geometry.size.height - 150
-                                    }else if currentQuiz.question.count <= 38{
-                                        self.bubbleHeight = geometry.size.height - 180
-                                    }else{
-                                        self.bubbleHeight = geometry.size.height - 190
-                                    }
-                                }
-                            }
-                        })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        Spacer()
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                    // データベースのアップデートが成功したかどうかをハンドリング
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                                    .padding(.top,20)
-                            }
-                            Spacer()
-                        }
-                        .padding()
-                    }
+                if tutorialNum == 6 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect2,
+                        cornerRadius: 16,
+                        displayStep: 3,
+                        icon: "heart.fill",
+                        title: "バトルのルール",
+                        description: "正解で敵にダメージ、不正解で自分がダメージ\nHPが0になるとゲームオーバーです",
+                        accentColors: [Color(hex: "fa709a"), Color(hex: "fee140")],
+                        messagePlacement: .below
+                    )
                 }
-                if tutorialNum == 6 && showTutorial == true{
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                        // スポットライトの領域をカットアウ
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect3.width, height: buttonRect3.height+20)
-                                    .frame(
-                                        width: currentQuiz.question.count <= 19 ? buttonRect3.width : buttonRect3.width,
-                                        //                                        height: currentQuiz.question.count <= 19 ? buttonRect3.height + 20 : buttonRect3.height+20
-                                        height: currentQuiz.question.count <= 19 ? buttonRect3.height + 20 :
-                                            (currentQuiz.question.count <= 29 ? buttonRect3.height - 20 : buttonRect3.height + 40)
-                                    )
-                                    .position(x: buttonRect3.midX+8, y: buttonRect3.midY+1)
-                                    .blendMode(.destinationOut)
-                            )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height: buttonRect.minY - bubbleHeight - 30)
-                        VStack(alignment: .trailing, spacing: .zero) {
-                            Text("30秒経つと自分がダメージを受けることになります。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
-                        } .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    self.bubbleHeight = geometry.size.height - 130
-                                }
-                            }
-                        })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        Spacer()
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                    // データベースのアップデートが成功したかどうかをハンドリング
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                                
-                            }
-                            Spacer()
-                        }
-                        .padding()
-                    }
+                if tutorialNum == 7 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect3,
+                        cornerRadius: 30,
+                        displayStep: 4,
+                        icon: "timer",
+                        title: "制限時間に注意",
+                        description: "30秒経つと自分がダメージを受けます",
+                        accentColors: [Color(hex: "f093fb"), Color(hex: "f5576c")],
+                        messagePlacement: .below
+                    )
                 }
                 if showCountdown {
                     ZStack {
@@ -1017,11 +803,7 @@ struct QuizView: View {
             .onTapGesture {
                 //                audioManager.playSound()
                 if showCountdown == false {
-                    if tutorialNum == 3 {
-                        tutorialNum = 4
-                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 4) { success in
-                        }
-                    } else if tutorialNum == 4 {
+                    if tutorialNum == 4 {
                         tutorialNum = 5
                         authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 5) { success in
                         }
@@ -1030,6 +812,10 @@ struct QuizView: View {
                         authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 6) { success in
                         }
                     } else if tutorialNum == 6 {
+                        tutorialNum = 7
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 7) { success in
+                        }
+                    } else if tutorialNum == 7 {
                         resumeTimer()
                         tutorialNum = 0
                         authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
@@ -1038,6 +824,9 @@ struct QuizView: View {
                 }
             }
             .onAppear {
+                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                    tutorialPulse = true
+                }
                 startCountdown()
                 self.monsterType = 1 // すぐに1に戻す
                 authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
@@ -1047,7 +836,7 @@ struct QuizView: View {
                     self.userMoney = money ?? 0
                     self.userHp = hp ?? 100
                     self.userAttack = attack ?? 20
-                    self.tutorialNum = tutorialNum ?? 0
+                    self.tutorialNum = max(tutorialNum ?? 0, self.initialTutorialNum)
                     if let additionalAttack = self.avator.first?["attack"] as? Int {
                         self.userAttack = self.userAttack + additionalAttack
                     }
@@ -1063,11 +852,6 @@ struct QuizView: View {
                         //                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                         startTimer() // Viewが表示されたときにタイマーを開始
                         //                        }
-                    }
-                    if self.tutorialNum == 2 {
-                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                            // データベースのアップデートが成功したかどうかをハンドリング
-                        }
                     }
                 }
                 self.startTime = Date()
@@ -2199,6 +1983,198 @@ struct QuizView: View {
                 }
             }
             .navigationBarBackButtonHidden(true)
+        }
+    }
+}
+
+// MARK: - QuestionCardView
+struct QuestionCardView: View {
+    let question: String
+    let selectedAnswerIndex: Int?
+    let correctAnswerIndex: Int
+    @State private var appearAnimation = false
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 20)
+                .fill(Color.white)
+                .shadow(color: Color.black.opacity(0.1), radius: 15, x: 0, y: 8)
+
+            VStack(spacing: 0) {
+                Text(question)
+                    .font(.system(size: isSmallDevice() ? 15 : 17, weight: .semibold))
+                    .foregroundColor(Color("fontGray"))
+                    .lineSpacing(4)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(nil)
+                    .minimumScaleFactor(0.75)
+            }
+
+            if let selected = selectedAnswerIndex {
+                if selected == correctAnswerIndex {
+                    Circle()
+                        .stroke(Color.red, lineWidth: 8)
+                        .frame(width: 80, height: 80)
+                        .opacity(0.8)
+                        .transition(.scale.combined(with: .opacity))
+                } else {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 60, weight: .bold))
+                        .foregroundColor(.blue)
+                        .opacity(0.8)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+        }
+        .scaleEffect(appearAnimation ? 1.0 : 0.95)
+        .opacity(appearAnimation ? 1.0 : 0)
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                appearAnimation = true
+            }
+        }
+    }
+}
+
+// MARK: - Quiz Tutorial Overlay
+extension QuizView {
+    enum TutorialMessagePlacement {
+        case above
+        case below
+    }
+
+    @ViewBuilder
+    private func quizTutorialOverlay(
+        spotlightRect: CGRect,
+        cornerRadius: CGFloat,
+        displayStep: Int,
+        icon: String,
+        title: String,
+        description: String,
+        accentColors: [Color],
+        messagePlacement: TutorialMessagePlacement
+    ) -> some View {
+        let cutoutWidth = max(spotlightRect.width, 0)
+        let cutoutHeight = max(spotlightRect.height, 0)
+
+        GeometryReader { geometry in
+            let origin = geometry.frame(in: .global).origin
+            let localMidX = spotlightRect.midX - origin.x
+            let localMidY = spotlightRect.midY - origin.y
+            let cardY = messagePlacement == .below
+                ? (spotlightRect.maxY - origin.y) + 100
+                : (spotlightRect.minY - origin.y) - 100
+
+            ZStack {
+                Color.black.opacity(0.6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .frame(width: cutoutWidth, height: cutoutHeight)
+                            .position(x: localMidX, y: localMidY)
+                            .blendMode(.destinationOut)
+                    )
+                    .compositingGroup()
+
+                VStack(spacing: 10) {
+                    HStack(spacing: 4) {
+                        Text("STEP \(displayStep)")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(
+                                LinearGradient(
+                                    colors: accentColors,
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .clipShape(Capsule())
+                    }
+
+                    Image(systemName: icon)
+                        .font(.system(size: 28))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: accentColors,
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+
+                    Text(title)
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(Color("fontGray"))
+
+                    Text(description)
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 28)
+                .padding(.vertical, 22)
+                .background(Color("Color2"))
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .shadow(color: .black.opacity(0.2), radius: 15, y: 8)
+                .frame(maxWidth: .infinity)
+                .position(x: geometry.size.width / 2, y: cardY)
+
+                VStack {
+                    Spacer()
+                    HStack {
+                        Button(action: {
+                            generateHapticFeedback()
+                            skipTutorial()
+                        }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "forward.fill")
+                                    .font(.system(size: 12))
+                                Text("スキップ")
+                                    .font(.system(size: 14, weight: .semibold))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.2))
+                            .clipShape(Capsule())
+                        }
+                        .padding(.leading, 20)
+                        .padding(.bottom, 40)
+
+                        Spacer()
+                    }
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+// MARK: - QuizView Combo Extensions
+extension QuizView {
+    func comboAdjustedDamage() -> Int {
+        let multiplier = MonsterComboSystem.multiplier(for: comboCount + 1)
+        return max(Int((Double(userAttack) * multiplier).rounded()), userAttack)
+    }
+
+    func registerSuccessfulCombo() {
+        comboCount += 1
+        triggerComboPulse()
+    }
+
+    func resetCombo() {
+        guard comboCount > 0 else { return }
+        comboCount = 0
+        comboPulse = false
+    }
+
+    func triggerComboPulse() {
+        comboPulse = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+            comboPulse = false
         }
     }
 }

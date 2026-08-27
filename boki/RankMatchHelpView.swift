@@ -18,6 +18,7 @@ struct RankMatchHelpView: View {
                 .foregroundColor(.white)
             VStack {
                 Button(action: {
+                        generateHapticFeedback()
                     self.isSheetPresented = true
                 }, label:  {
 //                    Image(systemName: "questionmark.circle")
@@ -237,4 +238,3 @@ struct RankMatchHelpHelpView_Previews: PreviewProvider {
 //        SecondView()
     }
 }
-

@@ -7,23 +7,195 @@
 
 import SwiftUI
 
+enum StoryModalPalette {
+    static let primary = [
+        Color(red: 0.25, green: 0.55, blue: 0.98),
+        Color(red: 0.29, green: 0.81, blue: 0.82)
+    ]
+    static let accent = [
+        Color(red: 1.00, green: 0.69, blue: 0.28),
+        Color(red: 0.97, green: 0.40, blue: 0.32)
+    ]
+}
+
+struct StoryModalContainer<Content: View>: View {
+    let width: CGFloat
+    let onClose: () -> Void
+    let content: Content
+
+    init(width: CGFloat = 348, onClose: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.width = width
+        self.onClose = onClose
+        self.content = content()
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.48)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onClose)
+
+            VStack(spacing: 18) {
+                content
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 24)
+            .frame(maxWidth: width)
+            .background(
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white, Color("Color2")],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(Color.white.opacity(0.92), lineWidth: 1.5)
+            )
+            .shadow(color: .black.opacity(0.22), radius: 22, x: 0, y: 12)
+            .overlay(alignment: .topTrailing) {
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill")
+                        .resizable()
+                        .frame(width: 42, height: 42)
+                        .foregroundColor(.gray)
+                        .background(Circle().fill(Color.white))
+                        .shadow(color: .black.opacity(0.12), radius: 6, x: 0, y: 4)
+                }
+                .offset(x: 10, y: -10)
+            }
+            .padding(.horizontal, 24)
+        }
+    }
+}
+
+struct StoryModalBadge: View {
+    let text: String
+    var colors: [Color] = StoryModalPalette.primary
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12, weight: .black, design: .rounded))
+            .tracking(1.2)
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: colors,
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+            )
+    }
+}
+
+struct StoryModalStatTile: View {
+    let imageName: String
+    let label: String
+    let value: String
+    let tint: Color
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+                Text(label)
+                    .font(.system(size: 13, weight: .bold))
+            }
+            .foregroundColor(tint)
+
+            Text(value)
+                .font(.system(size: 24, weight: .black, design: .rounded))
+                .foregroundColor(Color("fontGray"))
+                .monospacedDigit()
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(tint.opacity(0.12))
+        )
+    }
+}
+
+struct StoryModalNoteBox: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundColor(Color("fontGray").opacity(0.9))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.black.opacity(0.05))
+            )
+    }
+}
+
+struct StoryModalPrimaryButtonStyle: ButtonStyle {
+    var colors: [Color] = StoryModalPalette.primary
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 18, weight: .bold))
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(
+                LinearGradient(
+                    colors: colors,
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .shadow(color: colors.last?.opacity(0.28) ?? .clear, radius: 12, x: 0, y: 8)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+    }
+}
+
+struct StoryModalSecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 17, weight: .bold))
+            .foregroundColor(Color("fontGray"))
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.black.opacity(0.05))
+            )
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+    }
+}
+
 struct StoryMonsterModalView: View {
-    @ObservedObject var authManager = AuthManager()
     @Binding var monster: Int
     @Binding var isPresented: Bool
     @Binding var showQuizList: Bool
-    @State var toggle = false
-    @State private var text: String = ""
-    @State private var coinImage: String = ""
-    @State private var coinTitle: String = ""
     @State private var isMovingUp = false
     @State private var monsterName: String = ""
     @State private var monsterHP: Int = 100
     @State private var monsterAttack: Int = 10
     @State private var quizTitle: String = ""
-    @State private var slideOut = false
     @ObservedObject var audioManager: AudioManager
-//    @ObservedObject var userPositionViewModel: UserPositionViewModel
     @ObservedObject var viewModel: PositionViewModel
 
     let monsters: [Int: Monster] = [
@@ -71,7 +243,6 @@ struct StoryMonsterModalView: View {
         42: Monster(name: "モンスター42", playerExperience: 240, playerMoney: 240, monsterHP: 550, monsterUnderHP: 550, monsterAttack: 170),
         43: Monster(name: "モンスター43", playerExperience: 250, playerMoney: 250, monsterHP: 570, monsterUnderHP: 570, monsterAttack: 190),
         44: Monster(name: "モンスター44", playerExperience: 260, playerMoney: 270, monsterHP: 600, monsterUnderHP: 600, monsterAttack: 210),
-        
         45: Monster(name: "モンスター45", playerExperience: 280, playerMoney: 280, monsterHP: 630, monsterUnderHP: 630, monsterAttack: 230),
         46: Monster(name: "モンスター46", playerExperience: 310, playerMoney: 310, monsterHP: 660, monsterUnderHP: 660, monsterAttack: 250),
         47: Monster(name: "モンスター47", playerExperience: 340, playerMoney: 340, monsterHP: 690, monsterUnderHP: 690, monsterAttack: 270),
@@ -79,124 +250,106 @@ struct StoryMonsterModalView: View {
         49: Monster(name: "モンスター49", playerExperience: 400, playerMoney: 400, monsterHP: 750, monsterUnderHP: 550, monsterAttack: 310),
         50: Monster(name: "モンスター50", playerExperience: 430, playerMoney: 430, monsterHP: 800, monsterUnderHP: 800, monsterAttack: 350),
         51: Monster(name: "モンスター51", playerExperience: 460, playerMoney: 460, monsterHP: 850, monsterUnderHP: 850, monsterAttack: 400),
-        
         52: Monster(name: "モンスター52", playerExperience: 500, playerMoney: 500, monsterHP: 900, monsterUnderHP: 900, monsterAttack: 500),
     ]
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.6)
-                .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    isPresented = false
-                    audioManager.playCancelSound()
-                }
-                ZStack{
-                    VStack {
-                    HStack{
-                        Spacer()
-                            .frame(width:270)
-                        Button(action: {
-                            isPresented = false
-                            audioManager.playCancelSound()
-                        }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .resizable()
-                                .frame(width: 60, height: 60)
-                                .foregroundColor(.gray)
-                                .background(.white)
-                                .cornerRadius(50)
+        StoryModalContainer(width: isSmallDevice() ? 332 : 360, onClose: closeModal) {
+            StoryModalBadge(text: "モンスター出現", colors: StoryModalPalette.accent)
+
+            ZStack {
+                Circle()
+                    .fill(Color.orange.opacity(0.14))
+                    .frame(width: 194, height: 194)
+                Circle()
+                    .fill(Color.white.opacity(0.92))
+                    .frame(width: 154, height: 154)
+
+                Image(monsterName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 182)
+                    .offset(y: isMovingUp ? -6 : 6)
+                    .onAppear {
+                        withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                            isMovingUp.toggle()
                         }
                     }
-                    .padding(.bottom, -50)
-                    Image("\(monsterName)")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 200)
-                        .offset(y: isMovingUp ? -5 : 5)
-                        .onAppear {
-                            withAnimation(Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                                isMovingUp.toggle()
-                            }
-                        }
-                    HStack{
-                        HStack{
-                            Image("HPマーク")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height:30)
-                            Text("\(monsterHP)")
-                                .font(.system(size: 30))
-                                .foregroundStyle(.white)
-                                .fontWeight(.bold)
-                                .multilineTextAlignment(.center)
-                        }
-                        Spacer()
-                            .frame(width:30)
-                        HStack{
-                            Image("攻撃マーク")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height:30)
-                            Text("\(monsterAttack)")
-                                .font(.system(size: 30))
-                                .foregroundStyle(.white)
-                                .fontWeight(.bold)
-                                .multilineTextAlignment(.center)
-                        }
-                    }
-                        Text("問題：\(quizTitle)")
-                            .font(.system(size: isSmallDevice() ? 26 : 28))
-                            .foregroundStyle(.white)
-                            .fontWeight(.bold)
-                            .multilineTextAlignment(.center)
-                        Button(action: {
-                            isPresented = false
-                            showQuizList = true
-                            audioManager.playKetteiSound()
-                        }) {
-                            Image("たたかう")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height:80)
-                                .foregroundColor(.gray)
-                        }
-                }
             }
-            
-            .foregroundColor(Color("fontGray"))
-        .shadow(radius: 10)
-        .padding(25)
+
+            VStack(spacing: 6) {
+                Text(monsterName)
+                    .font(.system(size: 26, weight: .black))
+                    .foregroundColor(Color("fontGray"))
+                    .multilineTextAlignment(.center)
+
+                Text("出題カテゴリ")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(Color("fontGray").opacity(0.6))
+
+                Text(quizTitle)
+                    .font(.system(size: isSmallDevice() ? 22 : 24, weight: .black))
+                    .foregroundColor(Color("fontGray"))
+                    .multilineTextAlignment(.center)
+            }
+
+            HStack(spacing: 12) {
+                StoryModalStatTile(
+                    imageName: "HPマーク",
+                    label: "HP",
+                    value: "\(monsterHP)",
+                    tint: Color(red: 0.96, green: 0.43, blue: 0.53)
+                )
+                StoryModalStatTile(
+                    imageName: "攻撃マーク",
+                    label: "ATK",
+                    value: "\(monsterAttack)",
+                    tint: Color(red: 0.99, green: 0.68, blue: 0.28)
+                )
+            }
+
+            Button(action: {
+                isPresented = false
+                showQuizList = true
+                audioManager.playKetteiSound()
+            }) {
+                Text("たたかう")
+            }
+            .buttonStyle(StoryModalPrimaryButtonStyle(colors: StoryModalPalette.accent))
         }
         .onAppear {
-            // ビューが表示された際にパラメータを設定
-            print("monster  :\(monster)")
             setMonsterParameters(monster: monster)
+
             switch viewModel.userPosition {
-                case 1...20:
-                    quizTitle = "簿記４級"
-                case 21...52:
-                    quizTitle = "簿記３級"
-                case 53...101:
-                    quizTitle = "簿記２級"
+            case 1...20:
+                quizTitle = "簿記4級"
+            case 21...52:
+                quizTitle = "簿記3級"
+            case 53...101:
+                quizTitle = "簿記2級"
             default:
-                quizTitle = "簿記４級"
+                quizTitle = "簿記4級"
             }
         }
-            }
+    }
+
     private func setMonsterParameters(monster: Int) {
         if let monster = monsters[monster] {
             monsterName = monster.name
             monsterHP = monster.monsterHP
             monsterAttack = monster.monsterAttack
         } else {
-            // 未定義のモンスターの場合のデフォルト値
-                print("未知の宝物")
+            print("未知のモンスター")
         }
     }
-    
+
+    private func closeModal() {
+        isPresented = false
+        audioManager.playCancelSound()
+    }
+
     func isSmallDevice() -> Bool {
-        return UIScreen.main.bounds.width < 390
+        UIScreen.main.bounds.width < 390
     }
 }
 

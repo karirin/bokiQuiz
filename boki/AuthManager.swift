@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Firebase
+import FirebaseAuth
 
 struct Avatar: Equatable {
     var name: String
@@ -29,8 +30,9 @@ class User: Identifiable {
     var adminFlag: Int
     var rankMatchPoint: Int
     var rank: Int
+    var loginCount: Int
 
-    init(id: String, userName: String, level: Int, experience: Int, avatars: [[String: Any]], userMoney: Int, userHp: Int, userAttack: Int, userFlag: Int, adminFlag: Int,rankMatchPoint: Int,rank: Int) {
+    init(id: String, userName: String, level: Int, experience: Int, avatars: [[String: Any]], userMoney: Int, userHp: Int, userAttack: Int, userFlag: Int, adminFlag: Int, rankMatchPoint: Int, rank: Int, loginCount: Int = 0) {
         self.id = id
         self.userName = userName
         self.level = level
@@ -43,6 +45,7 @@ class User: Identifiable {
         self.adminFlag = adminFlag
         self.rankMatchPoint = rankMatchPoint
         self.rank = rank
+        self.loginCount = loginCount
     }
 }
 
@@ -70,7 +73,69 @@ class AuthManager: ObservableObject {
     @Published var loginBonus: Int = 0  // 追加: 現在のボーナス額を保持
     @Published var usedAvatars: [Avatar] = []
     @Published var usersWithoutAvatars: [User] = []
-    
+
+    // MARK: - Inventory
+    @Published var normalGachaTicketCount: Int = 0
+    @Published var rareGachaTicketCount: Int = 0
+    @Published var mekaGachaTicketCount: Int = 0
+    @Published var godGachaTicketCount: Int = 0
+    @Published var staminaPotionCount: Int = 0
+    @Published var boostTicketCount: Int = 0
+
+    func inventoryCount(for type: InventoryItemType) -> Int {
+        switch type {
+        case .normalGachaTicket: return normalGachaTicketCount
+        case .rareGachaTicket:   return rareGachaTicketCount
+        case .mekaGachaTicket:   return mekaGachaTicketCount
+        case .godGachaTicket:    return godGachaTicketCount
+        case .staminaPotion:     return staminaPotionCount
+        case .boostTicket:       return boostTicketCount
+        }
+    }
+
+    private func setInventoryCount(_ count: Int, for type: InventoryItemType) {
+        let safeCount = max(0, count)
+        switch type {
+        case .normalGachaTicket: normalGachaTicketCount = safeCount
+        case .rareGachaTicket:   rareGachaTicketCount   = safeCount
+        case .mekaGachaTicket:   mekaGachaTicketCount   = safeCount
+        case .godGachaTicket:    godGachaTicketCount     = safeCount
+        case .staminaPotion:     staminaPotionCount      = safeCount
+        case .boostTicket:       boostTicketCount        = safeCount
+        }
+    }
+
+    private func intValue(from value: Any?) -> Int {
+        if let v = value as? Int    { return v }
+        if let v = value as? NSNumber { return v.intValue }
+        if let v = value as? Double { return Int(v) }
+        return 0
+    }
+
+    func addItem(_ type: InventoryItemType, amount: Int = 1, completion: ((Bool) -> Void)? = nil) {
+        guard amount > 0, let userId = currentUserId else { completion?(false); return }
+        let ref = Database.database().reference().child("users").child(userId).child(type.userFieldKey)
+        ref.runTransactionBlock { data in
+            data.value = self.intValue(from: data.value) + amount
+            return TransactionResult.success(withValue: data)
+        } andCompletionBlock: { error, committed, snapshot in
+            guard error == nil, committed else { DispatchQueue.main.async { completion?(false) }; return }
+            DispatchQueue.main.async {
+                self.setInventoryCount(self.intValue(from: snapshot?.value), for: type)
+                completion?(true)
+            }
+        }
+    }
+
+    func addItems(_ rewards: [InventoryReward], completion: ((Bool) -> Void)? = nil) {
+        let valid = rewards.filter { $0.amount > 0 }
+        guard !valid.isEmpty else { completion?(true); return }
+        let group = DispatchGroup()
+        var ok = true
+        for r in valid { group.enter(); addItem(r.type, amount: r.amount) { s in ok = ok && s; group.leave() } }
+        group.notify(queue: .main) { completion?(ok) }
+    }
+
     init() {
         user = Auth.auth().currentUser
 //        if user == nil {
@@ -208,8 +273,11 @@ class AuthManager: ObservableObject {
                 print("Error: \(error.localizedDescription)")
             } else if let result = result {
                 print("Signed in anonymously with user ID: \(result.user.uid)")
-                self.user = result.user
-                self.onLoginCompleted?()
+                DispatchQueue.main.async {
+                    self.user = result.user
+                    self.onLoginCompleted?()
+                    completion()
+                }
             }
         }
     }
@@ -875,6 +943,7 @@ class AuthManager: ObservableObject {
         }
 
     func fetchLastClickedDate(userId: String, completion: @escaping (Date?) -> Void) {
+        guard !userId.isEmpty else { completion(nil); return }
         let ref = Database.database().reference().child("users").child(userId)
         ref.child("lastClickedDate").observeSingleEvent(of: .value) { (snapshot) in
             
@@ -940,24 +1009,24 @@ class AuthManager: ObservableObject {
     }
     
     /// ログインボーナスを表示すべきかどうかを判断する
-    func shouldShowLoginBonus(completion: @escaping (Bool) -> Void) {
-        fetchLastLoginDate { lastLoginDate in
-            let calendar = Calendar.current
-            let now = Date()
-            if let lastLogin = lastLoginDate {
-                if !calendar.isDate(lastLogin, inSameDayAs: now) {
-                    // 前回のログインが異なる日に行われている
-                    completion(true)
-                } else {
-                    // 前回のログインが同じ日
-                    completion(false)
-                }
-            } else {
-                // 最後のログイン日時が記録されていない場合（初回ログイン）
-                completion(true)
-            }
-        }
-    }
+//    func shouldShowLoginBonus(completion: @escaping (Bool) -> Void) {
+//        fetchLastLoginDate { lastLoginDate in
+//            let calendar = Calendar.current
+//            let now = Date()
+//            if let lastLogin = lastLoginDate {
+//                if !calendar.isDate(lastLogin, inSameDayAs: now) {
+//                    // 前回のログインが異なる日に行われている
+//                    completion(true)
+//                } else {
+//                    // 前回のログインが同じ日
+//                    completion(false)
+//                }
+//            } else {
+//                // 最後のログイン日時が記録されていない場合（初回ログイン）
+//                completion(true)
+//            }
+//        }
+//    }
 
     /// ログインボーナスをユーザーに付与する
     func grantLoginBonus(amount: Int, completion: @escaping (Bool) -> Void) {
@@ -1365,6 +1434,104 @@ class AuthManager: ObservableObject {
         })
     }
 
+
+    // MARK: - Login Bonus
+
+    func shouldShowLoginBonus(completion: @escaping (Bool) -> Void) {
+        fetchLastLoginDate { lastLoginDate in
+            let calendar = Calendar.current
+            let now = Date()
+            if let lastLogin = lastLoginDate {
+                completion(!calendar.isDate(lastLogin, inSameDayAs: now))
+            } else {
+                completion(true)
+            }
+        }
+    }
+
+    func checkAndGrantLoginBonus500(completion: @escaping (Bool) -> Void) {
+        fetchLastLoginDate { lastLoginDate in
+            let now = Date()
+            if let lastLogin = lastLoginDate {
+                let days = self.daysBetween(lastLogin, now)
+                guard days != 0 else { completion(false); return }
+                self.fetchLoginCount500 { currentCount in
+                    let newCount = days == 1 ? min(currentCount + 1, LoginBonusConfig.maxDay) : 1
+                    let bonus = LoginBonusConfig.coinAmount(for: newCount)
+                    let itemRewards = LoginBonusConfig.itemRewards(for: newCount)
+                    DispatchQueue.main.async { self.loginCount = newCount; self.loginBonus = bonus }
+                    self.grantLoginBonus(amount: bonus, itemRewards: itemRewards) { success in
+                        guard success else { completion(false); return }
+                        self.saveLastLoginDate { saveSuccess in
+                            guard saveSuccess else { completion(false); return }
+                            self.updateLoginCount500(to: newCount) { success in
+                                MissionManager.shared.updateMissionProgressWithValue(type: .login, currentValue: newCount) { _ in }
+                                completion(success)
+                            }
+                        }
+                    }
+                }
+            } else {
+                let newCount = 1
+                let bonus = LoginBonusConfig.coinAmount(for: newCount)
+                let itemRewards = LoginBonusConfig.itemRewards(for: newCount)
+                DispatchQueue.main.async { self.loginCount = newCount; self.loginBonus = bonus }
+                self.grantLoginBonus(amount: bonus, itemRewards: itemRewards) { success in
+                    guard success else { completion(false); return }
+                    self.saveLastLoginDate { saveSuccess in
+                        guard saveSuccess else { completion(false); return }
+                        self.updateLoginCount500(to: newCount, completion: completion)
+                    }
+                }
+            }
+        }
+    }
+
+    func fetchLoginCount500(completion: @escaping (Int) -> Void) {
+        guard let userId = currentUserId else { completion(0); return }
+        Database.database().reference().child("users").child(userId).child("loginCount")
+            .observeSingleEvent(of: .value) { snapshot in
+                let count = snapshot.value as? Int ?? 0
+                DispatchQueue.main.async { self.loginCount = count }
+                completion(count)
+            }
+    }
+
+    func updateLoginCount500(to newCount: Int, completion: @escaping (Bool) -> Void) {
+        guard let userId = currentUserId else { completion(false); return }
+        Database.database().reference().child("users").child(userId)
+            .updateChildValues(["loginCount": newCount]) { error, _ in
+                DispatchQueue.main.async { if error == nil { self.loginCount = newCount } }
+                completion(error == nil)
+            }
+    }
+
+    func fetchCurrentLoginStreak(completion: @escaping (Int) -> Void) {
+        fetchLoginCount500(completion: completion)
+    }
+
+    func grantLoginBonus(amount: Int, itemRewards: [InventoryReward] = [], completion: @escaping (Bool) -> Void) {
+        addMoney(amount: amount)
+        addItems(itemRewards) { success in completion(success) }
+    }
+
+    func fetchInventory(completion: ((Bool) -> Void)? = nil) {
+        guard let userId = currentUserId else { completion?(false); return }
+        Database.database().reference().child("users").child(userId)
+            .observeSingleEvent(of: .value) { snapshot in
+                let data = snapshot.value as? [String: Any] ?? [:]
+                DispatchQueue.main.async {
+                    self.normalGachaTicketCount = self.intValue(from: data[InventoryItemType.normalGachaTicket.userFieldKey])
+                    self.rareGachaTicketCount   = self.intValue(from: data[InventoryItemType.rareGachaTicket.userFieldKey])
+                    self.mekaGachaTicketCount   = self.intValue(from: data[InventoryItemType.mekaGachaTicket.userFieldKey])
+                    self.godGachaTicketCount     = self.intValue(from: data[InventoryItemType.godGachaTicket.userFieldKey])
+                    self.staminaPotionCount      = self.intValue(from: data[InventoryItemType.staminaPotion.userFieldKey])
+                    self.boostTicketCount        = self.intValue(from: data[InventoryItemType.boostTicket.userFieldKey])
+                }
+                completion?(true)
+            }
+    }
+
 }
 
 struct AuthManager1: View {
@@ -1393,4 +1560,3 @@ struct AuthManager_Previews: PreviewProvider {
         AuthManager1()
     }
 }
-

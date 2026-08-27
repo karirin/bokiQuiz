@@ -20,17 +20,28 @@ class UsersViewModel: ObservableObject {
     }
 
     func fetchUsers() {
-        dbRef.observe(.value) { snapshot, _ in
+        dbRef.observe(.value) { snapshot in
             var fetchedUsers: [User] = []
             for child in snapshot.children {
                 if let childSnapshot = child as? DataSnapshot,
                    let userDict = childSnapshot.value as? [String: Any] {
-                    let user = User(id: childSnapshot.key, data: userDict)
+                    let user = User(
+                        id: childSnapshot.key,
+                        userName: userDict["userName"] as? String ?? "",
+                        level: userDict["level"] as? Int ?? 1,
+                        experience: userDict["experience"] as? Int ?? 0,
+                        avatars: userDict["avatars"] as? [[String: Any]] ?? [],
+                        userMoney: userDict["userMoney"] as? Int ?? 0,
+                        userHp: userDict["userHp"] as? Int ?? 0,
+                        userAttack: userDict["userAttack"] as? Int ?? 0,
+                        userFlag: userDict["userFlag"] as? Int ?? 0,
+                        adminFlag: userDict["adminFlag"] as? Int ?? 0,
+                        rankMatchPoint: userDict["rankMatchPoint"] as? Int ?? 0,
+                        rank: userDict["rank"] as? Int ?? 0
+                    )
                     fetchedUsers.append(user)
                 }
             }
-            // lastLoginDate の昇順でソート
-            fetchedUsers.sort { $0.lastLoginDate < $1.lastLoginDate }
             DispatchQueue.main.async {
                 self.users = fetchedUsers
             }
@@ -51,20 +62,16 @@ struct UsersListView: View {
                     Text("レベル: \(user.level) | ランク: \(user.rank)")
                         .font(.subheadline)
 
-                    Text("最終ログイン: \(formatDate(timeInterval: user.lastLoginDate))")
-                        .font(.caption)
-                        .foregroundColor(.gray)
-
                     // アバターの表示
                     if !user.avatars.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack {
-                                ForEach(user.avatars) { avatar in
+                                ForEach(Array(user.avatars.enumerated()), id: \.offset) { _, avatar in
                                     VStack {
-                                        Text(avatar.name)
+                                        Text(avatar["name"] as? String ?? "")
                                             .font(.caption)
-                                        Text("ATK: \(avatar.attack)")
-                                        Text("HP: \(avatar.health)")
+                                        Text("ATK: \(avatar["attack"] as? Int ?? 0)")
+                                        Text("HP: \(avatar["health"] as? Int ?? 0)")
                                     }
                                     .padding(8)
                                     .background(Color.blue.opacity(0.1))
@@ -81,14 +88,6 @@ struct UsersListView: View {
         }
     }
 
-    // 日付フォーマットのヘルパー関数
-    func formatDate(timeInterval: TimeInterval) -> String {
-        let date = Date(timeIntervalSince1970: timeInterval)
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .medium
-        return formatter.string(from: date)
-    }
 }
 
 struct UsersListView_Previews: PreviewProvider {

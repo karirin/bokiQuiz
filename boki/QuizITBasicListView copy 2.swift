@@ -608,16 +608,18 @@ struct QuizITBasicList: View {
     ]
         
     @State private var shuffledQuizList: [QuizQuestion]
-    private var authManager = AuthManager()
+    private var authManager = AuthManager.shared
     private var audioManager = AudioManager.shared
+    let initialTutorialNum: Int
 
-    init(isPresenting: Binding<Bool>) {
+    init(isPresenting: Binding<Bool>, initialTutorialNum: Int = 0) {
         _isPresenting = isPresenting
         _shuffledQuizList = State(initialValue: quizBeginnerList.shuffled())
+        self.initialTutorialNum = initialTutorialNum
     }
     @StateObject var sharedInterstitial = Interstitial()
     var body: some View {
-        QuizView(quizzes: shuffledQuizList, quizLevel: .itBasic, authManager: authManager, audioManager: audioManager, isPresenting: $isPresenting, interstitial: sharedInterstitial)
+        QuizView(quizzes: shuffledQuizList, quizLevel: .itBasic, authManager: authManager, audioManager: audioManager, isPresenting: $isPresenting, interstitial: sharedInterstitial, initialTutorialNum: initialTutorialNum)
     }
 }
 

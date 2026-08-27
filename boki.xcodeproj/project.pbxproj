@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		180A29C72F8BBBF600EA6453 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 180A29C62F8BBBF600EA6453 /* FirebaseAnalytics */; };
+		180A29C92F8BBBF600EA6453 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 180A29C82F8BBBF600EA6453 /* FirebaseAuth */; };
+		180A29CB2F8BBBF600EA6453 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 180A29CA2F8BBBF600EA6453 /* FirebaseDatabase */; };
+		180A29CD2F8BBBF600EA6453 /* FirebaseInAppMessaging-Beta in Frameworks */ = {isa = PBXBuildFile; productRef = 180A29CC2F8BBBF600EA6453 /* FirebaseInAppMessaging-Beta */; };
+		180A29D02F8BCE1400EA6453 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 180A29CF2F8BCE1400EA6453 /* GoogleMobileAds */; };
+		180A29D22F8BCE3700EA6453 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 180A29D12F8BCE3700EA6453 /* FirebaseMessaging */; };
 		180A9FBB2CD640ED00B35C83 /* ChangeNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180A9FBA2CD640ED00B35C83 /* ChangeNameView.swift */; };
 		180A9FBD2CD66C5A00B35C83 /* TutorialModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180A9FBC2CD66C5A00B35C83 /* TutorialModalView.swift */; };
 		180A9FC72CDF5CCA00B35C83 /* StampAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180A9FC62CDF5CCA00B35C83 /* StampAnimationView.swift */; };
@@ -16,23 +22,24 @@
 		181B25662CE8A43C00F8419B /* StoryQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181B25652CE8A43C00F8419B /* StoryQuizView.swift */; };
 		181B25682CE987D900F8419B /* StoryQuizResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181B25672CE987D900F8419B /* StoryQuizResultView.swift */; };
 		181B256A2CE99CE700F8419B /* StoryCoinModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181B25692CE99CE700F8419B /* StoryCoinModalView.swift */; };
-		1820AE172B518D8D00BBA679 /* 正解.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE092B518D8C00BBA679 /* 正解.mp3 */; };
-		1820AE182B518D8D00BBA679 /* カウントダウン.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE0A2B518D8C00BBA679 /* カウントダウン.mp3 */; };
-		1820AE192B518D8D00BBA679 /* 倒れる.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE0B2B518D8C00BBA679 /* 倒れる.mp3 */; };
-		1820AE1B2B518D8D00BBA679 /* おとも切り替え.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE0D2B518D8C00BBA679 /* おとも切り替え.mp3 */; };
-		1820AE1D2B518D8D00BBA679 /* キャンセル.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE0F2B518D8D00BBA679 /* キャンセル.mp3 */; };
-		1820AE1E2B518D8D00BBA679 /* soundKettei.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE102B518D8D00BBA679 /* soundKettei.mp3 */; };
-		1820AE1F2B518D8D00BBA679 /* 不正解.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE112B518D8D00BBA679 /* 不正解.mp3 */; };
-		1820AE202B518D8D00BBA679 /* 味方攻撃.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE122B518D8D00BBA679 /* 味方攻撃.mp3 */; };
-		1820AE212B518D8D00BBA679 /* 敵攻撃.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE132B518D8D00BBA679 /* 敵攻撃.mp3 */; };
-		1820AE222B518D8D00BBA679 /* ホームに戻る.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE142B518D8D00BBA679 /* ホームに戻る.mp3 */; };
-		1820AE232B518D8D00BBA679 /* レベルアップ.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1820AE152B518D8D00BBA679 /* レベルアップ.mp3 */; };
+		181E23FD2F7FBD3D00693FE0 /* キャンセル.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F02F7FBD3D00693FE0 /* キャンセル.mp3 */; };
+		181E23FE2F7FBD3D00693FE0 /* 正解.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F72F7FBD3D00693FE0 /* 正解.mp3 */; };
+		181E23FF2F7FBD3D00693FE0 /* ホームに戻る.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F32F7FBD3D00693FE0 /* ホームに戻る.mp3 */; };
+		181E24002F7FBD3D00693FE0 /* ガチャる.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23EF2F7FBD3D00693FE0 /* ガチャる.mp3 */; };
+		181E24012F7FBD3D00693FE0 /* ゲームクリア.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F22F7FBD3D00693FE0 /* ゲームクリア.mp3 */; };
+		181E24022F7FBD3D00693FE0 /* 倒した.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F92F7FBD3D00693FE0 /* 倒した.mp3 */; };
+		181E24032F7FBD3D00693FE0 /* 敵攻撃.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F82F7FBD3D00693FE0 /* 敵攻撃.mp3 */; };
+		181E24042F7FBD3D00693FE0 /* 称号.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F62F7FBD3D00693FE0 /* 称号.mp3 */; };
+		181E24052F7FBD3D00693FE0 /* 倒れる.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23FA2F7FBD3D00693FE0 /* 倒れる.mp3 */; };
+		181E24062F7FBD3D00693FE0 /* レベルアップ.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F42F7FBD3D00693FE0 /* レベルアップ.mp3 */; };
+		181E24072F7FBD3D00693FE0 /* ゲームオーバー.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F12F7FBD3D00693FE0 /* ゲームオーバー.mp3 */; };
+		181E24082F7FBD3D00693FE0 /* レベルアップ回復.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23F52F7FBD3D00693FE0 /* レベルアップ回復.mp3 */; };
+		181E24092F7FBD3D00693FE0 /* 味方攻撃.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23FC2F7FBD3D00693FE0 /* 味方攻撃.mp3 */; };
+		181E240A2F7FBD3D00693FE0 /* 不正解.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23FB2F7FBD3D00693FE0 /* 不正解.mp3 */; };
+		181E240B2F7FBD3D00693FE0 /* カウントダウン.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 181E23EE2F7FBD3D00693FE0 /* カウントダウン.mp3 */; };
 		18236D642BC195F3009C6CEB /* TermsOfServiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18236D632BC195F3009C6CEB /* TermsOfServiceView.swift */; };
 		18236D662BC19613009C6CEB /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18236D652BC19613009C6CEB /* PrivacyView.swift */; };
 		18236D682BC1964A009C6CEB /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18236D672BC1964A009C6CEB /* TimerView.swift */; };
-		18236D6B2BC1967E009C6CEB /* ゲームオーバー.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 18236D692BC1967E009C6CEB /* ゲームオーバー.mp3 */; };
-		18236D6C2BC1967E009C6CEB /* ゲームクリア.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 18236D6A2BC1967E009C6CEB /* ゲームクリア.mp3 */; };
-		18236D6E2BC1968B009C6CEB /* 称号.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 18236D6D2BC1968B009C6CEB /* 称号.mp3 */; };
 		18236D722BC26BC8009C6CEB /* QuizGoburinListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18236D712BC26BC8009C6CEB /* QuizGoburinListView.swift */; };
 		18236D742BC26DFA009C6CEB /* QuizBossView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18236D732BC26DFA009C6CEB /* QuizBossView.swift */; };
 		18236D762BC27810009C6CEB /* QuizKaijyuListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18236D752BC27810009C6CEB /* QuizKaijyuListView.swift */; };
@@ -71,6 +78,22 @@
 		1867D3B42B8847E60021ED5D /* HelpModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1867D3B32B8847E60021ED5D /* HelpModalView.swift */; };
 		186C39AA2B70B576007F625E /* StoreKitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186C39A92B70B576007F625E /* StoreKitView.swift */; };
 		186C39AC2B71235B007F625E /* CoinModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186C39AB2B71235B007F625E /* CoinModalView.swift */; };
+		186E80A32F7FCEB900853D7F /* AppVersionMonitorSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 186E80A22F7FCEB900853D7F /* AppVersionMonitorSwiftUI */; };
+		186E80B62F7FD74700853D7F /* MissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80B52F7FD74700853D7F /* MissionView.swift */; };
+		186E80B82F7FD74E00853D7F /* MissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80B72F7FD74E00853D7F /* MissionManager.swift */; };
+		186E80BA2F7FD75700853D7F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80B92F7FD75700853D7F /* ContentView.swift */; };
+		186E80BC2F7FD76000853D7F /* LoginBonusListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80BB2F7FD76000853D7F /* LoginBonusListView.swift */; };
+		186E80BE2F7FD76500853D7F /* LoginBonusModernView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80BD2F7FD76500853D7F /* LoginBonusModernView.swift */; };
+		186E80C02F7FD76C00853D7F /* LoginBonusConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80BF2F7FD76C00853D7F /* LoginBonusConfig.swift */; };
+		186E80C22F7FD77300853D7F /* Mission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80C12F7FD77300853D7F /* Mission.swift */; };
+		186E80C42F7FD77900853D7F /* InventoryTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80C32F7FD77900853D7F /* InventoryTypes.swift */; };
+		186E80C62F7FD78500853D7F /* soundKettei.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 186E80C52F7FD78500853D7F /* soundKettei.mp3 */; };
+		186E80CA2F7FD79300853D7F /* UsersWithoutAvatarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80C92F7FD79300853D7F /* UsersWithoutAvatarsView.swift */; };
+		186E80CC2F7FD79A00853D7F /* UsersListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80CB2F7FD79A00853D7F /* UsersListView.swift */; };
+		186E80D02F7FD7AD00853D7F /* QuizITBasicListView copy 2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80CF2F7FD7AD00853D7F /* QuizITBasicListView copy 2.swift */; };
+		186E80D22F7FD7B700853D7F /* LoginBonusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80D12F7FD7B700853D7F /* LoginBonusView.swift */; };
+		186E80D42F7FD7BD00853D7F /* QuizInfoManagementListView copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186E80D32F7FD7BD00853D7F /* QuizInfoManagementListView copy.swift */; };
+		186E80D62F7FD7C900853D7F /* おとも切り替え.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 186E80D52F7FD7C900853D7F /* おとも切り替え.mp3 */; };
 		1875D9562D1851A400386509 /* StoryUserQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1875D9552D1851A400386509 /* StoryUserQuizView.swift */; };
 		1875D9582D18595200386509 /* StoryUserQuizListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1875D9572D18595200386509 /* StoryUserQuizListView.swift */; };
 		1875D95A2D19953900386509 /* StoryUserModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1875D9592D19953900386509 /* StoryUserModalView.swift */; };
@@ -108,9 +131,12 @@
 		18B371B62CFAAC1D0016AEEF /* StoryMonsterModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B371B52CFAAC1D0016AEEF /* StoryMonsterModalView.swift */; };
 		18B371B82CFC5B140016AEEF /* StorySutaminaModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B371B72CFC5B140016AEEF /* StorySutaminaModalView.swift */; };
 		18B371BA2CFDC2B60016AEEF /* StoryInfoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B371B92CFDC2B60016AEEF /* StoryInfoListView.swift */; };
-		18BD10B82B6B601500ABB28F /* sound.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 18BD10B72B6B601500ABB28F /* sound.mp3 */; };
 		18C03EAE2D2A8B6800046539 /* PentagonITStrategyShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C03EAD2D2A8B6800046539 /* PentagonITStrategyShape.swift */; };
 		18C37B132D0DF9D600326A2E /* CheckUsersListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C37B122D0DF9D600326A2E /* CheckUsersListView.swift */; };
+		18DC41A42F813ABB00350B0A /* BokiStudyDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC41A32F813ABB00350B0A /* BokiStudyDesign.swift */; };
+		18DC41A62F81C5B200350B0A /* MonsterCombo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC41A52F81C5B200350B0A /* MonsterCombo.swift */; };
+		18DC41A82F8406E100350B0A /* BokiTutorialOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DC41A72F8406E100350B0A /* BokiTutorialOverlay.swift */; };
+		18DC41B22F85465700350B0A /* sound.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 18DC41B12F85465700350B0A /* sound.mp3 */; };
 		18DE99712D211AB2003E315A /* StoryAppliedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DE99702D211AB2003E315A /* StoryAppliedListView.swift */; };
 		18E818572B5EBDFC00595669 /* RewardTimesModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E818562B5EBDFC00595669 /* RewardTimesModal.swift */; };
 		18EA883E2B8C48AE00067FE7 /* SubModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18EA883D2B8C48AE00067FE7 /* SubModalView.swift */; };
@@ -128,7 +154,6 @@
 		260E44252AB59A7900FBB487 /* QuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260E44242AB59A7900FBB487 /* QuizView.swift */; };
 		261387022B3D5819003495AB /* QuizIncorrectAnswerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261387012B3D5819003495AB /* QuizIncorrectAnswerListView.swift */; };
 		261387042B3D7E14003495AB /* ModalReturnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261387032B3D7E14003495AB /* ModalReturnView.swift */; };
-		26266B292B4A5179007B5964 /* AppVersionMonitorSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 26266B282B4A5179007B5964 /* AppVersionMonitorSwiftUI */; };
 		26266B2B2B4A527F007B5964 /* ModalTitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26266B2A2B4A527F007B5964 /* ModalTitleView.swift */; };
 		26266B2D2B4A5395007B5964 /* GraphManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26266B2C2B4A5395007B5964 /* GraphManagerView.swift */; };
 		26266B2F2B4A53F8007B5964 /* BarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26266B2E2B4A53F8007B5964 /* BarChartView.swift */; };
@@ -163,7 +188,6 @@
 		26B9BA1D2AEFDEFD00AC7C40 /* RewardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B9BA1C2AEFDEFD00AC7C40 /* RewardView.swift */; };
 		26B9BA232AF2647300AC7C40 /* LoginModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B9BA222AF2647300AC7C40 /* LoginModalView.swift */; };
 		26D0C36E2AFE6F0600C6AF07 /* GachaManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26D0C36D2AFE6F0500C6AF07 /* GachaManagerView.swift */; };
-		3BA0428E619F21963E065AD5 /* Pods_boki.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 47EC5A37E5E6F09AE8C476D8 /* Pods_boki.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -176,23 +200,24 @@
 		181B25652CE8A43C00F8419B /* StoryQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryQuizView.swift; sourceTree = "<group>"; };
 		181B25672CE987D900F8419B /* StoryQuizResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryQuizResultView.swift; sourceTree = "<group>"; };
 		181B25692CE99CE700F8419B /* StoryCoinModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCoinModalView.swift; sourceTree = "<group>"; };
-		1820AE092B518D8C00BBA679 /* 正解.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "正解.mp3"; path = "../../../Downloads/it 効果音/正解.mp3"; sourceTree = "<group>"; };
-		1820AE0A2B518D8C00BBA679 /* カウントダウン.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "カウントダウン.mp3"; path = "../../../Downloads/it 効果音/カウントダウン.mp3"; sourceTree = "<group>"; };
-		1820AE0B2B518D8C00BBA679 /* 倒れる.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "倒れる.mp3"; path = "../../../Downloads/it 効果音/倒れる.mp3"; sourceTree = "<group>"; };
-		1820AE0D2B518D8C00BBA679 /* おとも切り替え.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "おとも切り替え.mp3"; path = "../../../Downloads/it 効果音/おとも切り替え.mp3"; sourceTree = "<group>"; };
-		1820AE0F2B518D8D00BBA679 /* キャンセル.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "キャンセル.mp3"; path = "../../../Downloads/it 効果音/キャンセル.mp3"; sourceTree = "<group>"; };
-		1820AE102B518D8D00BBA679 /* soundKettei.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = soundKettei.mp3; path = "../../../Downloads/it 効果音/soundKettei.mp3"; sourceTree = "<group>"; };
-		1820AE112B518D8D00BBA679 /* 不正解.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "不正解.mp3"; path = "../../../Downloads/it 効果音/不正解.mp3"; sourceTree = "<group>"; };
-		1820AE122B518D8D00BBA679 /* 味方攻撃.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "味方攻撃.mp3"; path = "../../../Downloads/it 効果音/味方攻撃.mp3"; sourceTree = "<group>"; };
-		1820AE132B518D8D00BBA679 /* 敵攻撃.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "敵攻撃.mp3"; path = "../../../Downloads/it 効果音/敵攻撃.mp3"; sourceTree = "<group>"; };
-		1820AE142B518D8D00BBA679 /* ホームに戻る.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "ホームに戻る.mp3"; path = "../../../Downloads/it 効果音/ホームに戻る.mp3"; sourceTree = "<group>"; };
-		1820AE152B518D8D00BBA679 /* レベルアップ.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "レベルアップ.mp3"; path = "../../../Downloads/it 効果音/レベルアップ.mp3"; sourceTree = "<group>"; };
+		181E23EE2F7FBD3D00693FE0 /* カウントダウン.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "カウントダウン.mp3"; sourceTree = "<group>"; };
+		181E23EF2F7FBD3D00693FE0 /* ガチャる.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "ガチャる.mp3"; sourceTree = "<group>"; };
+		181E23F02F7FBD3D00693FE0 /* キャンセル.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "キャンセル.mp3"; sourceTree = "<group>"; };
+		181E23F12F7FBD3D00693FE0 /* ゲームオーバー.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "ゲームオーバー.mp3"; sourceTree = "<group>"; };
+		181E23F22F7FBD3D00693FE0 /* ゲームクリア.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "ゲームクリア.mp3"; sourceTree = "<group>"; };
+		181E23F32F7FBD3D00693FE0 /* ホームに戻る.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "ホームに戻る.mp3"; sourceTree = "<group>"; };
+		181E23F42F7FBD3D00693FE0 /* レベルアップ.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "レベルアップ.mp3"; sourceTree = "<group>"; };
+		181E23F52F7FBD3D00693FE0 /* レベルアップ回復.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "レベルアップ回復.mp3"; sourceTree = "<group>"; };
+		181E23F62F7FBD3D00693FE0 /* 称号.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "称号.mp3"; sourceTree = "<group>"; };
+		181E23F72F7FBD3D00693FE0 /* 正解.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "正解.mp3"; sourceTree = "<group>"; };
+		181E23F82F7FBD3D00693FE0 /* 敵攻撃.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "敵攻撃.mp3"; sourceTree = "<group>"; };
+		181E23F92F7FBD3D00693FE0 /* 倒した.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "倒した.mp3"; sourceTree = "<group>"; };
+		181E23FA2F7FBD3D00693FE0 /* 倒れる.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "倒れる.mp3"; sourceTree = "<group>"; };
+		181E23FB2F7FBD3D00693FE0 /* 不正解.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "不正解.mp3"; sourceTree = "<group>"; };
+		181E23FC2F7FBD3D00693FE0 /* 味方攻撃.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "味方攻撃.mp3"; sourceTree = "<group>"; };
 		18236D632BC195F3009C6CEB /* TermsOfServiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsOfServiceView.swift; sourceTree = "<group>"; };
 		18236D652BC19613009C6CEB /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		18236D672BC1964A009C6CEB /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
-		18236D692BC1967E009C6CEB /* ゲームオーバー.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "ゲームオーバー.mp3"; path = "../../その他/音声 2/ゲームオーバー.mp3"; sourceTree = "<group>"; };
-		18236D6A2BC1967E009C6CEB /* ゲームクリア.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "ゲームクリア.mp3"; path = "../../その他/音声 2/ゲームクリア.mp3"; sourceTree = "<group>"; };
-		18236D6D2BC1968B009C6CEB /* 称号.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "称号.mp3"; path = "../../その他/音声 2/称号.mp3"; sourceTree = "<group>"; };
 		18236D712BC26BC8009C6CEB /* QuizGoburinListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizGoburinListView.swift; sourceTree = "<group>"; };
 		18236D732BC26DFA009C6CEB /* QuizBossView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizBossView.swift; sourceTree = "<group>"; };
 		18236D752BC27810009C6CEB /* QuizKaijyuListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizKaijyuListView.swift; sourceTree = "<group>"; };
@@ -233,6 +258,21 @@
 		186C39A92B70B576007F625E /* StoreKitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitView.swift; sourceTree = "<group>"; };
 		186C39AB2B71235B007F625E /* CoinModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinModalView.swift; sourceTree = "<group>"; };
 		186C39AD2B71D2B3007F625E /* boki.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = boki.entitlements; sourceTree = "<group>"; };
+		186E80B52F7FD74700853D7F /* MissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionView.swift; sourceTree = "<group>"; };
+		186E80B72F7FD74E00853D7F /* MissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionManager.swift; sourceTree = "<group>"; };
+		186E80B92F7FD75700853D7F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		186E80BB2F7FD76000853D7F /* LoginBonusListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginBonusListView.swift; sourceTree = "<group>"; };
+		186E80BD2F7FD76500853D7F /* LoginBonusModernView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginBonusModernView.swift; sourceTree = "<group>"; };
+		186E80BF2F7FD76C00853D7F /* LoginBonusConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginBonusConfig.swift; sourceTree = "<group>"; };
+		186E80C12F7FD77300853D7F /* Mission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mission.swift; sourceTree = "<group>"; };
+		186E80C32F7FD77900853D7F /* InventoryTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryTypes.swift; sourceTree = "<group>"; };
+		186E80C52F7FD78500853D7F /* soundKettei.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = soundKettei.mp3; sourceTree = "<group>"; };
+		186E80C92F7FD79300853D7F /* UsersWithoutAvatarsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsersWithoutAvatarsView.swift; sourceTree = "<group>"; };
+		186E80CB2F7FD79A00853D7F /* UsersListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsersListView.swift; sourceTree = "<group>"; };
+		186E80CF2F7FD7AD00853D7F /* QuizITBasicListView copy 2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuizITBasicListView copy 2.swift"; sourceTree = "<group>"; };
+		186E80D12F7FD7B700853D7F /* LoginBonusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginBonusView.swift; sourceTree = "<group>"; };
+		186E80D32F7FD7BD00853D7F /* QuizInfoManagementListView copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuizInfoManagementListView copy.swift"; sourceTree = "<group>"; };
+		186E80D52F7FD7C900853D7F /* おとも切り替え.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "おとも切り替え.mp3"; sourceTree = "<group>"; };
 		1875D9552D1851A400386509 /* StoryUserQuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryUserQuizView.swift; sourceTree = "<group>"; };
 		1875D9572D18595200386509 /* StoryUserQuizListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryUserQuizListView.swift; sourceTree = "<group>"; };
 		1875D9592D19953900386509 /* StoryUserModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryUserModalView.swift; sourceTree = "<group>"; };
@@ -270,9 +310,12 @@
 		18B371B52CFAAC1D0016AEEF /* StoryMonsterModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryMonsterModalView.swift; sourceTree = "<group>"; };
 		18B371B72CFC5B140016AEEF /* StorySutaminaModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySutaminaModalView.swift; sourceTree = "<group>"; };
 		18B371B92CFDC2B60016AEEF /* StoryInfoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryInfoListView.swift; sourceTree = "<group>"; };
-		18BD10B72B6B601500ABB28F /* sound.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = sound.mp3; path = ../../../Downloads/sound.mp3; sourceTree = "<group>"; };
 		18C03EAD2D2A8B6800046539 /* PentagonITStrategyShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PentagonITStrategyShape.swift; sourceTree = "<group>"; };
 		18C37B122D0DF9D600326A2E /* CheckUsersListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckUsersListView.swift; sourceTree = "<group>"; };
+		18DC41A32F813ABB00350B0A /* BokiStudyDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BokiStudyDesign.swift; sourceTree = "<group>"; };
+		18DC41A52F81C5B200350B0A /* MonsterCombo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonsterCombo.swift; sourceTree = "<group>"; };
+		18DC41A72F8406E100350B0A /* BokiTutorialOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BokiTutorialOverlay.swift; sourceTree = "<group>"; };
+		18DC41B12F85465700350B0A /* sound.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = sound.mp3; sourceTree = "<group>"; };
 		18DE99702D211AB2003E315A /* StoryAppliedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryAppliedListView.swift; sourceTree = "<group>"; };
 		18E818562B5EBDFC00595669 /* RewardTimesModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardTimesModal.swift; sourceTree = "<group>"; };
 		18EA883D2B8C48AE00067FE7 /* SubModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubModalView.swift; sourceTree = "<group>"; };
@@ -327,11 +370,6 @@
 		26B9BA1C2AEFDEFD00AC7C40 /* RewardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardView.swift; sourceTree = "<group>"; };
 		26B9BA222AF2647300AC7C40 /* LoginModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginModalView.swift; sourceTree = "<group>"; };
 		26D0C36D2AFE6F0500C6AF07 /* GachaManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GachaManagerView.swift; sourceTree = "<group>"; };
-		3F92CC5499F13923EA3EAB7C /* Pods-it.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-it.debug.xcconfig"; path = "Target Support Files/Pods-it/Pods-it.debug.xcconfig"; sourceTree = "<group>"; };
-		47EC5A37E5E6F09AE8C476D8 /* Pods_boki.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_boki.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		8E133E70B4E498AAB512EE94 /* Pods-it.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-it.release.xcconfig"; path = "Target Support Files/Pods-it/Pods-it.release.xcconfig"; sourceTree = "<group>"; };
-		DED5F46158D7B0EC97C49333 /* Pods-boki.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-boki.debug.xcconfig"; path = "Target Support Files/Pods-boki/Pods-boki.debug.xcconfig"; sourceTree = "<group>"; };
-		F5CE6449E66BEC94A654A45B /* Pods-boki.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-boki.release.xcconfig"; path = "Target Support Files/Pods-boki/Pods-boki.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -341,9 +379,14 @@
 			files = (
 				262F0FF42B1ADB85004C0C47 /* StoreKit.framework in Frameworks */,
 				26A25D4C2AB9613A006B368F /* AVKit.framework in Frameworks */,
+				180A29D22F8BCE3700EA6453 /* FirebaseMessaging in Frameworks */,
+				180A29CD2F8BBBF600EA6453 /* FirebaseInAppMessaging-Beta in Frameworks */,
+				180A29D02F8BCE1400EA6453 /* GoogleMobileAds in Frameworks */,
+				180A29C72F8BBBF600EA6453 /* FirebaseAnalytics in Frameworks */,
 				26266B352B4A5802007B5964 /* Charts.framework in Frameworks */,
-				26266B292B4A5179007B5964 /* AppVersionMonitorSwiftUI in Frameworks */,
-				3BA0428E619F21963E065AD5 /* Pods_boki.framework in Frameworks */,
+				186E80A32F7FCEB900853D7F /* AppVersionMonitorSwiftUI in Frameworks */,
+				180A29C92F8BBBF600EA6453 /* FirebaseAuth in Frameworks */,
+				180A29CB2F8BBBF600EA6453 /* FirebaseDatabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -378,6 +421,7 @@
 				18A81E432C8C77A7007A91E1 /* PreView.swift */,
 				180A9FBA2CD640ED00B35C83 /* ChangeNameView.swift */,
 				180A9FBC2CD66C5A00B35C83 /* TutorialModalView.swift */,
+				18DC41A72F8406E100350B0A /* BokiTutorialOverlay.swift */,
 				18B24A052D0357EA002F7BC8 /* TutorialStoryModalView.swift */,
 				26B9BA1C2AEFDEFD00AC7C40 /* RewardView.swift */,
 				26B5BEF32AB6CFA600056E79 /* RootView.swift */,
@@ -386,6 +430,7 @@
 				186C39A92B70B576007F625E /* StoreKitView.swift */,
 				1867D3B32B8847E60021ED5D /* HelpModalView.swift */,
 				18B24A072D03FA2E002F7BC8 /* HelpStoryModalView.swift */,
+				18DC41A32F813ABB00350B0A /* BokiStudyDesign.swift */,
 				183A778C2CBA8D270000B839 /* ReviewView.swift */,
 				266A07292AC6FBC800B85D4E /* AnswerSelectionView.swift */,
 				189F82C32BA4689D00C0247A /* RankMatchListView.swift */,
@@ -439,6 +484,7 @@
 				181B25652CE8A43C00F8419B /* StoryQuizView.swift */,
 				181B25672CE987D900F8419B /* StoryQuizResultView.swift */,
 				18A8D06B2C1B044B004DB532 /* MugenQuizView.swift */,
+				18DC41A52F81C5B200350B0A /* MonsterCombo.swift */,
 				26071BF32B2B4BC60012B836 /* ModalExplanationView.swift */,
 				26AA130B2ACD74660035F5F4 /* ModalView.swift */,
 				1852AA162BA867CD0022BD75 /* RankModalView.swift */,
@@ -456,14 +502,30 @@
 				262F0FED2B178F02004C0C47 /* Banner.swift */,
 				18A5A4BB2B7C859C009EFAB6 /* QuizBeginnerStoryView.swift */,
 				18A5A4B32B7C6918009EFAB6 /* Story.swift */,
+				186E80B52F7FD74700853D7F /* MissionView.swift */,
 				182899C92CC36733001BD535 /* SplashScreenView.swift */,
 				260E44222AB5963A00FBB487 /* AuthManager.swift */,
 				189F951D2D36975F0066E6CF /* CotentView.swift */,
+				186E80C52F7FD78500853D7F /* soundKettei.mp3 */,
 				181B25692CE99CE700F8419B /* StoryCoinModalView.swift */,
+				186E80D12F7FD7B700853D7F /* LoginBonusView.swift */,
+				186E80D32F7FD7BD00853D7F /* QuizInfoManagementListView copy.swift */,
 				18B371B52CFAAC1D0016AEEF /* StoryMonsterModalView.swift */,
+				18DC41B12F85465700350B0A /* sound.mp3 */,
+				186E80D52F7FD7C900853D7F /* おとも切り替え.mp3 */,
+				186E80CF2F7FD7AD00853D7F /* QuizITBasicListView copy 2.swift */,
+				186E80CB2F7FD79A00853D7F /* UsersListView.swift */,
+				186E80C32F7FD77900853D7F /* InventoryTypes.swift */,
+				186E80C92F7FD79300853D7F /* UsersWithoutAvatarsView.swift */,
 				1875D9592D19953900386509 /* StoryUserModalView.swift */,
 				26A25D4F2AB9FB1A006B368F /* TitleListView.swift */,
+				186E80BF2F7FD76C00853D7F /* LoginBonusConfig.swift */,
 				2641992B2AC2572F002013B9 /* AvatarListView.swift */,
+				186E80B92F7FD75700853D7F /* ContentView.swift */,
+				186E80C12F7FD77300853D7F /* Mission.swift */,
+				186E80BB2F7FD76000853D7F /* LoginBonusListView.swift */,
+				186E80BD2F7FD76500853D7F /* LoginBonusModernView.swift */,
+				186E80B72F7FD74E00853D7F /* MissionManager.swift */,
 				267283122AFA84C600549219 /* IllustratedView.swift */,
 				269A87892AB86FC900F33C9E /* GachaView.swift */,
 				18F95C452B51AB7200F8DBBB /* TittlesView.swift */,
@@ -508,22 +570,22 @@
 				18FE84F72CF190ED006968F9 /* ProgressStoryView.swift */,
 				180C1C602D0C681C004C4728 /* ProgressExpBar.swift */,
 				18C37B122D0DF9D600326A2E /* CheckUsersListView.swift */,
+				181E23EE2F7FBD3D00693FE0 /* カウントダウン.mp3 */,
+				181E23EF2F7FBD3D00693FE0 /* ガチャる.mp3 */,
+				181E23F02F7FBD3D00693FE0 /* キャンセル.mp3 */,
+				181E23F12F7FBD3D00693FE0 /* ゲームオーバー.mp3 */,
+				181E23F22F7FBD3D00693FE0 /* ゲームクリア.mp3 */,
+				181E23F32F7FBD3D00693FE0 /* ホームに戻る.mp3 */,
+				181E23F42F7FBD3D00693FE0 /* レベルアップ.mp3 */,
+				181E23F52F7FBD3D00693FE0 /* レベルアップ回復.mp3 */,
+				181E23F62F7FBD3D00693FE0 /* 称号.mp3 */,
+				181E23F72F7FBD3D00693FE0 /* 正解.mp3 */,
+				181E23F82F7FBD3D00693FE0 /* 敵攻撃.mp3 */,
+				181E23F92F7FBD3D00693FE0 /* 倒した.mp3 */,
+				181E23FA2F7FBD3D00693FE0 /* 倒れる.mp3 */,
+				181E23FB2F7FBD3D00693FE0 /* 不正解.mp3 */,
+				181E23FC2F7FBD3D00693FE0 /* 味方攻撃.mp3 */,
 				260E44162AB572DE00FBB487 /* Assets.xcassets */,
-				1820AE102B518D8D00BBA679 /* soundKettei.mp3 */,
-				1820AE0D2B518D8C00BBA679 /* おとも切り替え.mp3 */,
-				1820AE0A2B518D8C00BBA679 /* カウントダウン.mp3 */,
-				18BD10B72B6B601500ABB28F /* sound.mp3 */,
-				1820AE0F2B518D8D00BBA679 /* キャンセル.mp3 */,
-				18236D6D2BC1968B009C6CEB /* 称号.mp3 */,
-				1820AE142B518D8D00BBA679 /* ホームに戻る.mp3 */,
-				18236D692BC1967E009C6CEB /* ゲームオーバー.mp3 */,
-				18236D6A2BC1967E009C6CEB /* ゲームクリア.mp3 */,
-				1820AE152B518D8D00BBA679 /* レベルアップ.mp3 */,
-				1820AE132B518D8D00BBA679 /* 敵攻撃.mp3 */,
-				1820AE092B518D8C00BBA679 /* 正解.mp3 */,
-				1820AE0B2B518D8C00BBA679 /* 倒れる.mp3 */,
-				1820AE112B518D8D00BBA679 /* 不正解.mp3 */,
-				1820AE122B518D8D00BBA679 /* 味方攻撃.mp3 */,
 				260E44202AB5958300FBB487 /* GoogleService-Info.plist */,
 				260E44182AB572DE00FBB487 /* Preview Content */,
 			);
@@ -545,7 +607,6 @@
 				26266B342B4A5802007B5964 /* Charts.framework */,
 				262F0FF32B1ADB85004C0C47 /* StoreKit.framework */,
 				26A25D4B2AB9613A006B368F /* AVKit.framework */,
-				47EC5A37E5E6F09AE8C476D8 /* Pods_boki.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -553,10 +614,6 @@
 		73DAD98A7E510BE078FCEB44 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				3F92CC5499F13923EA3EAB7C /* Pods-it.debug.xcconfig */,
-				8E133E70B4E498AAB512EE94 /* Pods-it.release.xcconfig */,
-				DED5F46158D7B0EC97C49333 /* Pods-boki.debug.xcconfig */,
-				F5CE6449E66BEC94A654A45B /* Pods-boki.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -568,13 +625,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 260E441D2AB572DE00FBB487 /* Build configuration list for PBXNativeTarget "boki" */;
 			buildPhases = (
-				2F06B7AE78EEFA6989CAE758 /* [CP] Check Pods Manifest.lock */,
 				260E440B2AB572DC00FBB487 /* Sources */,
 				260E440C2AB572DC00FBB487 /* Frameworks */,
 				260E440D2AB572DC00FBB487 /* Resources */,
-				8A5EDD85F2649026A9588FA2 /* [CP] Embed Pods Frameworks */,
 				189F82C22BA44F9D00C0247A /* ShellScript */,
-				F47CD8693FC4DAB29A44E0D2 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -582,7 +636,13 @@
 			);
 			name = boki;
 			packageProductDependencies = (
-				26266B282B4A5179007B5964 /* AppVersionMonitorSwiftUI */,
+				186E80A22F7FCEB900853D7F /* AppVersionMonitorSwiftUI */,
+				180A29C62F8BBBF600EA6453 /* FirebaseAnalytics */,
+				180A29C82F8BBBF600EA6453 /* FirebaseAuth */,
+				180A29CA2F8BBBF600EA6453 /* FirebaseDatabase */,
+				180A29CC2F8BBBF600EA6453 /* FirebaseInAppMessaging-Beta */,
+				180A29CF2F8BCE1400EA6453 /* GoogleMobileAds */,
+				180A29D12F8BCE3700EA6453 /* FirebaseMessaging */,
 			);
 			productName = it;
 			productReference = 260E440F2AB572DC00FBB487 /* boki.app */;
@@ -613,8 +673,9 @@
 			);
 			mainGroup = 260E44062AB572DC00FBB487;
 			packageReferences = (
-				26266B272B4A5179007B5964 /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */,
-				189F82B72BA4444400C0247A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				186E80A12F7FCEB900853D7F /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */,
+				180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				180A29CE2F8BCE1400EA6453 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 			);
 			productRefGroup = 260E44102AB572DC00FBB487 /* Products */;
 			projectDirPath = "";
@@ -630,24 +691,27 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1820AE172B518D8D00BBA679 /* 正解.mp3 in Resources */,
-				1820AE202B518D8D00BBA679 /* 味方攻撃.mp3 in Resources */,
 				260E441A2AB572DE00FBB487 /* Preview Assets.xcassets in Resources */,
-				18236D6E2BC1968B009C6CEB /* 称号.mp3 in Resources */,
-				1820AE1F2B518D8D00BBA679 /* 不正解.mp3 in Resources */,
-				1820AE192B518D8D00BBA679 /* 倒れる.mp3 in Resources */,
-				1820AE1B2B518D8D00BBA679 /* おとも切り替え.mp3 in Resources */,
-				1820AE1D2B518D8D00BBA679 /* キャンセル.mp3 in Resources */,
-				18236D6B2BC1967E009C6CEB /* ゲームオーバー.mp3 in Resources */,
-				1820AE232B518D8D00BBA679 /* レベルアップ.mp3 in Resources */,
-				1820AE182B518D8D00BBA679 /* カウントダウン.mp3 in Resources */,
-				18BD10B82B6B601500ABB28F /* sound.mp3 in Resources */,
-				1820AE222B518D8D00BBA679 /* ホームに戻る.mp3 in Resources */,
-				18236D6C2BC1967E009C6CEB /* ゲームクリア.mp3 in Resources */,
+				18DC41B22F85465700350B0A /* sound.mp3 in Resources */,
+				186E80D62F7FD7C900853D7F /* おとも切り替え.mp3 in Resources */,
 				260E44172AB572DE00FBB487 /* Assets.xcassets in Resources */,
 				260E44212AB5958300FBB487 /* GoogleService-Info.plist in Resources */,
-				1820AE1E2B518D8D00BBA679 /* soundKettei.mp3 in Resources */,
-				1820AE212B518D8D00BBA679 /* 敵攻撃.mp3 in Resources */,
+				181E23FD2F7FBD3D00693FE0 /* キャンセル.mp3 in Resources */,
+				181E23FE2F7FBD3D00693FE0 /* 正解.mp3 in Resources */,
+				181E23FF2F7FBD3D00693FE0 /* ホームに戻る.mp3 in Resources */,
+				181E24002F7FBD3D00693FE0 /* ガチャる.mp3 in Resources */,
+				181E24012F7FBD3D00693FE0 /* ゲームクリア.mp3 in Resources */,
+				181E24022F7FBD3D00693FE0 /* 倒した.mp3 in Resources */,
+				181E24032F7FBD3D00693FE0 /* 敵攻撃.mp3 in Resources */,
+				181E24042F7FBD3D00693FE0 /* 称号.mp3 in Resources */,
+				181E24052F7FBD3D00693FE0 /* 倒れる.mp3 in Resources */,
+				181E24062F7FBD3D00693FE0 /* レベルアップ.mp3 in Resources */,
+				186E80C62F7FD78500853D7F /* soundKettei.mp3 in Resources */,
+				181E24072F7FBD3D00693FE0 /* ゲームオーバー.mp3 in Resources */,
+				181E24082F7FBD3D00693FE0 /* レベルアップ回復.mp3 in Resources */,
+				181E24092F7FBD3D00693FE0 /* 味方攻撃.mp3 in Resources */,
+				181E240A2F7FBD3D00693FE0 /* 不正解.mp3 in Resources */,
+				181E240B2F7FBD3D00693FE0 /* カウントダウン.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -674,62 +738,6 @@
 			shellScript = "
 ";
 		};
-		2F06B7AE78EEFA6989CAE758 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-boki-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8A5EDD85F2649026A9588FA2 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-boki/Pods-boki-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-boki/Pods-boki-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-boki/Pods-boki-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		F47CD8693FC4DAB29A44E0D2 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-boki/Pods-boki-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-boki/Pods-boki-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-boki/Pods-boki-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -745,9 +753,11 @@
 				1832116F2B9CB8570064F10A /* QuizITManagementListView.swift in Sources */,
 				187E7C932C57BD110071621F /* QuizITStrategyIncorrectAnswerListView.swift in Sources */,
 				183211692B9CB8130064F10A /* QuizITTechnologyListView.swift in Sources */,
+				186E80BA2F7FD75700853D7F /* ContentView.swift in Sources */,
 				1875D9562D1851A400386509 /* StoryUserQuizView.swift in Sources */,
 				262F0FF62B1ADBC5004C0C47 /* SubscriptionView.swift in Sources */,
 				184555062D27CB8E006048AA /* QuizSystemZeimuListView.swift in Sources */,
+				186E80D42F7FD7BD00853D7F /* QuizInfoManagementListView copy.swift in Sources */,
 				1832117B2B9DC0280064F10A /* PentagonManagerView.swift in Sources */,
 				264F19152AF2824700B6FB10 /* RankingView.swift in Sources */,
 				187E7C952C57BD7C0071621F /* QuizESIncorrectAnswerListView.swift in Sources */,
@@ -768,7 +778,9 @@
 				269D44E22AB60D6800CAA91A /* SignUp.swift in Sources */,
 				183A778B2CBA3D1D0000B839 /* MockView.swift in Sources */,
 				18236D642BC195F3009C6CEB /* TermsOfServiceView.swift in Sources */,
+				186E80D22F7FD7B700853D7F /* LoginBonusView.swift in Sources */,
 				1896A2052BAD7BD30072F12B /* ManagerTabView.swift in Sources */,
+				186E80CA2F7FD79300853D7F /* UsersWithoutAvatarsView.swift in Sources */,
 				189892562C526FA500970794 /* QuizSystemSekkeiListView.swift in Sources */,
 				18A81E442C8C77A7007A91E1 /* PreView.swift in Sources */,
 				189892522C52677400970794 /* ITStoratagyManagerListView.swift in Sources */,
@@ -780,7 +792,9 @@
 				18A5A4B82B7C728C009EFAB6 /* TestModalView.swift in Sources */,
 				26071BF42B2B4BC60012B836 /* ModalExplanationView.swift in Sources */,
 				18236D722BC26BC8009C6CEB /* QuizGoburinListView.swift in Sources */,
+				186E80BC2F7FD76000853D7F /* LoginBonusListView.swift in Sources */,
 				189F82CA2BA5B56000C0247A /* RankMatchQuizResultView.swift in Sources */,
+				186E80B82F7FD74E00853D7F /* MissionManager.swift in Sources */,
 				1852AA152BA84DEF0022BD75 /* RankMatchHelpView.swift in Sources */,
 				2650137F2B3FE04B006B81D6 /* HelpView1.swift in Sources */,
 				183211652B9CB7DF0064F10A /* QuizInfoStrategyListView.swift in Sources */,
@@ -788,19 +802,24 @@
 				18F95C462B51AB7200F8DBBB /* TittlesView.swift in Sources */,
 				26266B2D2B4A5395007B5964 /* GraphManagerView.swift in Sources */,
 				26266B2F2B4A53F8007B5964 /* BarChartView.swift in Sources */,
+				186E80CC2F7FD79A00853D7F /* UsersListView.swift in Sources */,
 				189892482C4FD84A00970794 /* ESManagerListView.swift in Sources */,
 				269A878A2AB86FC900F33C9E /* GachaView.swift in Sources */,
 				26A026DE2ABDD1EB00119F2B /* TopView.swift in Sources */,
+				18DC41A82F8406E100350B0A /* BokiTutorialOverlay.swift in Sources */,
 				1875D9582D18595200386509 /* StoryUserQuizListView.swift in Sources */,
 				183211712B9CB87D0064F10A /* QuizInfoZeimuListView.swift in Sources */,
 				18E818572B5EBDFC00595669 /* RewardTimesModal.swift in Sources */,
 				183211852BA0138E0064F10A /* QuizITBasicListView.swift in Sources */,
 				1898924C2C51132600970794 /* QuizSoftHardListView.swift in Sources */,
 				1896A1FF2BAD3B170072F12B /* ManagerView.swift in Sources */,
+				186E80C22F7FD77300853D7F /* Mission.swift in Sources */,
+				186E80BE2F7FD76500853D7F /* LoginBonusModernView.swift in Sources */,
 				183211892BA0142D0064F10A /* QuizAppliedBasicListView.swift in Sources */,
 				183211752B9DB3880064F10A /* PentagonITShape.swift in Sources */,
 				26A25D502AB9FB1A006B368F /* TitleListView.swift in Sources */,
 				183211672B9CB7F00064F10A /* QuizAppliedStrategyListView.swift in Sources */,
+				186E80D02F7FD7AD00853D7F /* QuizITBasicListView copy 2.swift in Sources */,
 				18DE99712D211AB2003E315A /* StoryAppliedListView.swift in Sources */,
 				18236D7A2BC27A07009C6CEB /* BossManagerListView.swift in Sources */,
 				18A5A4B42B7C6918009EFAB6 /* Story.swift in Sources */,
@@ -811,6 +830,7 @@
 				26B9BA1D2AEFDEFD00AC7C40 /* RewardView.swift in Sources */,
 				183211612B9CA0420064F10A /* AppliedManagerListView.swift in Sources */,
 				263C6AC32AFD1DC400564FF2 /* RareGachaView.swift in Sources */,
+				18DC41A42F813ABB00350B0A /* BokiStudyDesign.swift in Sources */,
 				1832115F2B9C9E1D0064F10A /* InfoManagerListView.swift in Sources */,
 				18F126792D27C68D00331E70 /* QuizAppliedZeimuListView.swift in Sources */,
 				18C03EAE2D2A8B6800046539 /* PentagonITStrategyShape.swift in Sources */,
@@ -820,6 +840,7 @@
 				182899CA2CC36733001BD535 /* SplashScreenView.swift in Sources */,
 				260E44252AB59A7900FBB487 /* QuizView.swift in Sources */,
 				18F1266F2D27832A00331E70 /* QuizITZeimuListView.swift in Sources */,
+				18DC41A62F81C5B200350B0A /* MonsterCombo.swift in Sources */,
 				1875D95A2D19953900386509 /* StoryUserModalView.swift in Sources */,
 				26AA130C2ACD74660035F5F4 /* ModalView.swift in Sources */,
 				189892582C526FFC00970794 /* QuizSystemKaihatuListView.swift in Sources */,
@@ -841,6 +862,7 @@
 				18B24A082D03FA2E002F7BC8 /* HelpStoryModalView.swift in Sources */,
 				181B25642CE8A3B400F8419B /* StoryITListView.swift in Sources */,
 				183211832B9DD54A0064F10A /* QuizAppliedIncorrectAnswerListView.swift in Sources */,
+				186E80B62F7FD74700853D7F /* MissionView.swift in Sources */,
 				261387042B3D7E14003495AB /* ModalReturnView.swift in Sources */,
 				18A8D06A2C19C453004DB532 /* MugenQuizListView.swift in Sources */,
 				1867D3B22B8844790021ED5D /* ContactView.swift in Sources */,
@@ -849,6 +871,7 @@
 				186C39AA2B70B576007F625E /* StoreKitView.swift in Sources */,
 				189892542C526DB800970794 /* QuizSystemKikakuListView.swift in Sources */,
 				260E44132AB572DC00FBB487 /* bokiApp.swift in Sources */,
+				186E80C42F7FD77900853D7F /* InventoryTypes.swift in Sources */,
 				266A07282AC6E10200B85D4E /* ProgressBar3.swift in Sources */,
 				1898925A2C52729200970794 /* QuizSystemUnyouHoshuListView.swift in Sources */,
 				26B9BA232AF2647300AC7C40 /* LoginModalView.swift in Sources */,
@@ -867,6 +890,7 @@
 				26D0C36E2AFE6F0600C6AF07 /* GachaManagerView.swift in Sources */,
 				18B371B62CFAAC1D0016AEEF /* StoryMonsterModalView.swift in Sources */,
 				18FE84F82CF190ED006968F9 /* ProgressStoryView.swift in Sources */,
+				186E80C02F7FD76C00853D7F /* LoginBonusConfig.swift in Sources */,
 				180A9FC72CDF5CCA00B35C83 /* StampAnimationView.swift in Sources */,
 				1867D3B42B8847E60021ED5D /* HelpModalView.swift in Sources */,
 				1852AA172BA867CD0022BD75 /* RankModalView.swift in Sources */,
@@ -993,14 +1017,13 @@
 		};
 		260E441E2AB572DE00FBB487 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DED5F46158D7B0EC97C49333 /* Pods-boki.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = boki/boki.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1.6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"boki/Preview Content\"";
 				DEVELOPMENT_TEAM = F3XS565TSX;
@@ -1018,7 +1041,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "Swift-Beginners-app.boki";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1030,14 +1053,13 @@
 		};
 		260E441F2AB572DE00FBB487 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F5CE6449E66BEC94A654A45B /* Pods-boki.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = boki/boki.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1.6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"boki/Preview Content\"";
 				DEVELOPMENT_TEAM = F3XS565TSX;
@@ -1055,7 +1077,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "Swift-Beginners-app.boki";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1089,15 +1111,23 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		189F82B72BA4444400C0247A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+		180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 10.22.1;
+				minimumVersion = 12.12.0;
 			};
 		};
-		26266B272B4A5179007B5964 /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */ = {
+		180A29CE2F8BCE1400EA6453 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.2.0;
+			};
+		};
+		186E80A12F7FCEB900853D7F /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SNQ-2001/AppVersionMonitorSwiftUI";
 			requirement = {
@@ -1108,9 +1138,39 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		26266B282B4A5179007B5964 /* AppVersionMonitorSwiftUI */ = {
+		180A29C62F8BBBF600EA6453 /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 26266B272B4A5179007B5964 /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */;
+			package = 180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		180A29C82F8BBBF600EA6453 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		180A29CA2F8BBBF600EA6453 /* FirebaseDatabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDatabase;
+		};
+		180A29CC2F8BBBF600EA6453 /* FirebaseInAppMessaging-Beta */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseInAppMessaging-Beta";
+		};
+		180A29CF2F8BCE1400EA6453 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 180A29CE2F8BCE1400EA6453 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		180A29D12F8BCE3700EA6453 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 180A29C52F8BBBF600EA6453 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		186E80A22F7FCEB900853D7F /* AppVersionMonitorSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 186E80A12F7FCEB900853D7F /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */;
 			productName = AppVersionMonitorSwiftUI;
 		};
 /* End XCSwiftPackageProductDependency section */

@@ -8,7 +8,7 @@
 import GoogleMobileAds
 import SwiftUI
 
-struct BannerView: UIViewControllerRepresentable {
+struct AdBannerView: UIViewControllerRepresentable {
     func makeUIViewController(context _: Context) -> UIViewController {
         let viewController = GADBannerViewController()
         return viewController
@@ -17,7 +17,7 @@ struct BannerView: UIViewControllerRepresentable {
     func updateUIViewController(_: UIViewController, context _: Context) {}
 }
 
-struct BannerStoryView: UIViewControllerRepresentable {
+struct AdBannerStoryView: UIViewControllerRepresentable {
     func makeUIViewController(context _: Context) -> UIViewController {
         let viewController = GADBannerStoryViewController()
         return viewController
@@ -26,117 +26,133 @@ struct BannerStoryView: UIViewControllerRepresentable {
     func updateUIViewController(_: UIViewController, context _: Context) {}
 }
 
-class GADBannerViewController: UIViewController, GADBannerViewDelegate {
-    var bannerView: GADBannerView!
+class GADBannerViewController: UIViewController, BannerViewDelegate {
+    var bannerView: GoogleMobileAds.BannerView!
     let adUnitID = "ca-app-pub-4898800212808837/5710038003"
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        configureBannerView()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        loadBanner()
+        loadBanner(for: view.frame.size.width)
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self else { return }
-            self.loadBanner()
+            self.loadBanner(for: size.width)
         }
     }
 
-    private func loadBanner() {
-        bannerView = GADBannerView(adSize: GADAdSizeBanner)
+    private func configureBannerView() {
+        bannerView = GoogleMobileAds.BannerView()
         bannerView.adUnitID = adUnitID
-
         bannerView.delegate = self
         bannerView.rootViewController = self
-
-        let bannerWidth = view.frame.size.width
-        bannerView.adSize = GADCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(bannerWidth)
-
-        let request = GADRequest()
-        request.scene = view.window?.windowScene
-        bannerView.load(request)
-
         setAdView(bannerView)
     }
 
-    func setAdView(_ view: GADBannerView) {
+    private func loadBanner(for bannerWidth: CGFloat) {
+        guard bannerWidth > 0 else { return }
+        bannerView.adSize = currentOrientationAnchoredAdaptiveBanner(width: bannerWidth)
+
+        let request = Request()
+        request.scene = view.window?.windowScene
+        bannerView.load(request)
+    }
+
+    func setAdView(_ view: GoogleMobileAds.BannerView) {
         bannerView = view
+        guard bannerView.superview == nil else { return }
+
         self.view.addSubview(bannerView)
         bannerView.translatesAutoresizingMaskIntoConstraints = false
+
         let viewDictionary = ["_bannerView": bannerView!]
         self.view.addConstraints(
             NSLayoutConstraint.constraints(
                 withVisualFormat: "H:|[_bannerView]|",
-                options: NSLayoutConstraint.FormatOptions(rawValue: 0), metrics: nil, views: viewDictionary
+                options: NSLayoutConstraint.FormatOptions(rawValue: 0),
+                metrics: nil,
+                views: viewDictionary
             )
         )
         self.view.addConstraints(
             NSLayoutConstraint.constraints(
                 withVisualFormat: "V:|[_bannerView]|",
-                options: NSLayoutConstraint.FormatOptions(rawValue: 0), metrics: nil, views: viewDictionary
+                options: NSLayoutConstraint.FormatOptions(rawValue: 0),
+                metrics: nil,
+                views: viewDictionary
             )
         )
     }
 }
 
-class GADBannerStoryViewController: UIViewController, GADBannerViewDelegate {
-    var bannerView: GADBannerView!
+class GADBannerStoryViewController: UIViewController, BannerViewDelegate {
+    var bannerView: GoogleMobileAds.BannerView!
     let adUnitID = "ca-app-pub-4898800212808837/1483884358"
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        configureBannerView()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        loadBanner()
+        loadBanner(for: view.frame.size.width)
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
             guard let self else { return }
-            self.loadBanner()
+            self.loadBanner(for: size.width)
         }
     }
 
-    private func loadBanner() {
-        bannerView = GADBannerView(adSize: GADAdSizeBanner)
+    private func configureBannerView() {
+        bannerView = GoogleMobileAds.BannerView()
         bannerView.adUnitID = adUnitID
-
         bannerView.delegate = self
         bannerView.rootViewController = self
-
-        let bannerWidth = view.frame.size.width
-        bannerView.adSize = GADCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(bannerWidth)
-
-        let request = GADRequest()
-        request.scene = view.window?.windowScene
-        bannerView.load(request)
-
         setAdView(bannerView)
     }
 
-    func setAdView(_ view: GADBannerView) {
+    private func loadBanner(for bannerWidth: CGFloat) {
+        guard bannerWidth > 0 else { return }
+        bannerView.adSize = currentOrientationAnchoredAdaptiveBanner(width: bannerWidth)
+
+        let request = Request()
+        request.scene = view.window?.windowScene
+        bannerView.load(request)
+    }
+
+    func setAdView(_ view: GoogleMobileAds.BannerView) {
         bannerView = view
+        guard bannerView.superview == nil else { return }
+
         self.view.addSubview(bannerView)
         bannerView.translatesAutoresizingMaskIntoConstraints = false
+
         let viewDictionary = ["_bannerView": bannerView!]
         self.view.addConstraints(
             NSLayoutConstraint.constraints(
                 withVisualFormat: "H:|[_bannerView]|",
-                options: NSLayoutConstraint.FormatOptions(rawValue: 0), metrics: nil, views: viewDictionary
+                options: NSLayoutConstraint.FormatOptions(rawValue: 0),
+                metrics: nil,
+                views: viewDictionary
             )
         )
         self.view.addConstraints(
             NSLayoutConstraint.constraints(
                 withVisualFormat: "V:|[_bannerView]|",
-                options: NSLayoutConstraint.FormatOptions(rawValue: 0), metrics: nil, views: viewDictionary
+                options: NSLayoutConstraint.FormatOptions(rawValue: 0),
+                metrics: nil,
+                views: viewDictionary
             )
         )
     }

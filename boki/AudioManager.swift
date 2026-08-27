@@ -10,6 +10,8 @@ import AVFoundation
 
 class AudioManager: ObservableObject {
     static let shared = AudioManager()
+    private let buttonSoundVolume: Float = 0.4
+    private let ketteiSoundVolume: Float = 0.4
     var audioPlayer: AVPlayer?
     var audioKetteiPlayer: AVPlayer?
     var audioCorrectPlayer: AVPlayer?
@@ -74,21 +76,13 @@ class AudioManager: ObservableObject {
         if let soundURL = Bundle.main.url(forResource: "称号", withExtension: "mp3") {
             audioTittlePlayer = AVPlayer(url: soundURL)
         }
+
+        applyDefaultVolumes()
     }
     
     func toggleSound() {
-        let players = [audioPlayer, audioKetteiPlayer, audioCorrectPlayer,audioUnCorrectPlayer,audioAttackPlayer,audioMonsterAttackPlayer,audioCountdownPlayer,audioCancelPlayer,audioChangePlayer,audioReturnPlayer,audioDownPlayer,audioLevelUpPlayer,audioGameClearPlayer,audioGameOverPlayer]
-        for player in players {
-            if let player = player {
-                if player.volume == 0 {
-                    player.volume = 1.0
-                    isMuted = false
-                } else {
-                    player.volume = 0
-                    isMuted = true
-                }
-            }
-        }
+        isMuted.toggle()
+        applyCurrentVolumes()
     }
 
     func playSound() {
@@ -160,5 +154,52 @@ class AudioManager: ObservableObject {
     func playTittleSound() {
         audioTittlePlayer?.seek(to: CMTime.zero) // 再生位置を先頭に戻す
         audioTittlePlayer?.play()
+    }
+
+    private func applyDefaultVolumes() {
+        audioPlayer?.volume = buttonSoundVolume
+        audioKetteiPlayer?.volume = ketteiSoundVolume
+        audioCorrectPlayer?.volume = 1.0
+        audioUnCorrectPlayer?.volume = 1.0
+        audioAttackPlayer?.volume = 1.0
+        audioMonsterAttackPlayer?.volume = 1.0
+        audioCountdownPlayer?.volume = 1.0
+        audioCancelPlayer?.volume = 1.0
+        audioChangePlayer?.volume = 1.0
+        audioReturnPlayer?.volume = 1.0
+        audioDownPlayer?.volume = 1.0
+        audioLevelUpPlayer?.volume = 1.0
+        audioGameClearPlayer?.volume = 1.0
+        audioGameOverPlayer?.volume = 1.0
+        audioTittlePlayer?.volume = 1.0
+    }
+
+    private func applyCurrentVolumes() {
+        if isMuted {
+            allPlayers.forEach { $0.volume = 0 }
+        } else {
+            applyDefaultVolumes()
+        }
+    }
+
+    private var allPlayers: [AVPlayer] {
+        [
+            audioPlayer,
+            audioKetteiPlayer,
+            audioCorrectPlayer,
+            audioUnCorrectPlayer,
+            audioAttackPlayer,
+            audioMonsterAttackPlayer,
+            audioCountdownPlayer,
+            audioCancelPlayer,
+            audioChangePlayer,
+            audioReturnPlayer,
+            audioDownPlayer,
+            audioLevelUpPlayer,
+            audioGameClearPlayer,
+            audioGameOverPlayer,
+            audioTittlePlayer
+        ]
+        .compactMap { $0 }
     }
 }

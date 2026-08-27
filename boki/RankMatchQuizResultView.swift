@@ -49,7 +49,7 @@ struct RankMatchQuizResultView: View {
     @State private var answer100flag: Bool = false
     @State private var rankUpFlag: Bool = false
     @State private var rankDownFlag: Bool = false
-    @State private var userPreFlag: Int = 0
+    @ObservedObject var appState = AppState.shared
 //    @Int var elapsedTime = 1
     @Binding var isPresenting: Bool
 
@@ -76,29 +76,36 @@ struct RankMatchQuizResultView: View {
         _victoryFlag = victoryFlag
 //        print("self.elapsedTime init:\(self.elapsedTime)")
     }
+
+    private var shouldShowAds: Bool {
+        appState.shouldShowAds
+    }
     
     var body: some View {
         ZStack {
         NavigationView{
                 VStack{
-                    VStack{
-                        HStack{
-                            Spacer()
-                            Button(action: {
-                                showSubFlag = true
-                                audioManager.playSound()
-                            }) {
-                                Image("プレミアムプランボタン")
-                                    .resizable()
-                                    .frame(width:250,height:80)
+                    if shouldShowAds {
+                        VStack{
+                            HStack{
+                                Spacer()
+                                Button(action: {
+                                    showSubFlag = true
+                                    audioManager.playSound()
+                                }) {
+                                    Image("プレミアムプランボタン")
+                                        .resizable()
+                                        .frame(width:250,height:80)
+                                }
+                                .shadow(radius: 3)
+                                .fullScreenCover(isPresented: $showSubFlag) {
+                                    SubscriptionView(audioManager: audioManager)
+                                }
+                                Spacer()
                             }
-                            .shadow(radius: 3)
-                            .fullScreenCover(isPresented: $showSubFlag) {
-                                SubscriptionView(audioManager: audioManager)
-                            }
-                            Spacer()
-                        }.padding(5)
-                                                }
+                        }
+                        .padding(5)
+                    }
                         if elapsedTime != 0 {
 //                            Spacer()
                             Spacer()
@@ -232,23 +239,15 @@ struct RankMatchQuizResultView: View {
                     }
                 }
                 .onAppear {
-                    authManager.fetchPreFlag()
                     authManager.fetchUserStory()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        userPreFlag = authManager.userPreFlag
-                    }
-                    
-//                    interstitial.loadInterstitial()
-                        if !interstitial.interstitialAdLoaded {
-                            interstitial.loadInterstitial(completion: { isLoaded in
-                                if isLoaded {
-                                    self.interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
-                                }
-                            })
-                        } else if !interstitial.wasAdDismissed {
-                            interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
+                    Task {
+                        await appState.refreshSubscriptionState()
+                        await MainActor.run {
+                            if shouldShowAds {
+                                presentInterstitialIfNeeded()
+                            }
                         }
-//                    interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
+                    }
                     authManager.fetchUserExperienceAndLevel()
                       DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                           if authManager.level > 2 {
@@ -312,7 +311,7 @@ struct RankMatchQuizResultView: View {
                 }
             }
             .background {
-                if userPreFlag != 1 {
+                if shouldShowAds {
                     adViewControllerRepresentable
                         .frame(width: .zero, height: .zero)
                 }
@@ -365,6 +364,21 @@ struct RankMatchQuizResultView: View {
 //                RankDownModalView(showLevelUpModal: $rankDownFlag, authManager: authManager)
 //            }
             NavigationLink("", destination: ContentView().navigationBarBackButtonHidden(true), isActive: $isContentView)
+        }
+    }
+
+    @MainActor
+    private func presentInterstitialIfNeeded() {
+        guard shouldShowAds else { return }
+
+        if !interstitial.interstitialAdLoaded && !interstitial.wasAdDismissed {
+            interstitial.loadInterstitial(completion: { isLoaded in
+                if isLoaded {
+                    self.interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
+                }
+            })
+        } else if !interstitial.wasAdDismissed {
+            interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
         }
     }
     

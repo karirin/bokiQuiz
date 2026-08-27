@@ -72,6 +72,7 @@ struct ManagerListView: View {
     @ObservedObject var audioManager = AudioManager.shared
     @Environment(\.presentationMode) var presentationMode
     @Binding var isPresenting: Bool
+    private let initialTutorialNum: Int
     @State private var tutorialNum: Int = 0
     @State private var buttonRect: CGRect = .zero
     @State private var bubbleHeight: CGFloat = 0.0
@@ -81,257 +82,163 @@ struct ManagerListView: View {
     @State private var isButtonClickable: Bool = false
     @State private var showAlert: Bool = false
     
-    init(isPresenting: Binding<Bool>) {
+    init(isPresenting: Binding<Bool>, initialTutorialNum: Int = 0) {
         _isPresenting = isPresenting
+        self.initialTutorialNum = initialTutorialNum
+        _tutorialNum = State(initialValue: initialTutorialNum)
         _lastClickedDate = State(initialValue: Date())
     }
 
+    private let courseCards: [BokiStudyCardItem] = [
+        BokiStudyCardItem(
+            title: "簿記4級",
+            subtitle: "仕訳と勘定科目の基礎",
+            colors: BokiStudyPalette.mint
+        ),
+        BokiStudyCardItem(
+            title: "簿記3級",
+            subtitle: "商品売買・帳簿・決算整理",
+            colors: BokiStudyPalette.cyan
+        ),
+        BokiStudyCardItem(
+            title: "簿記2級",
+            subtitle: "商業簿記と工業簿記の応用",
+            colors: BokiStudyPalette.peach
+        ),
+        BokiStudyCardItem(
+            title: "簿記1級",
+            subtitle: "原価計算と高度な会計論点",
+            colors: BokiStudyPalette.lavender
+        )
+    ]
 
     var body: some View {
-//        NavigationView{
-            ZStack{
-                    ScrollView{
-                        VStack {
-                        
-                            HStack{
-                                Text(" ")
-                                    .frame(width:isIPad() ? 10 : 5,height: isIPad() ? 40 : 20)
-                                    .background(.gray)
-                                Text("問題の種類を選ぶことができます")
-                                    .font(.system(size: isIPad() ? 40 : 16))
-                                    .foregroundColor(Color("fontGray"))
-                                Spacer()
-                            }
-                            .padding(.leading,30)
-                            .padding(.bottom)
-                            .padding(.top)
-                                Button(action: {
-                                    audioManager.playSound()
-                                    // 画面遷移のトリガーをオンにする
-                                    self.isPresentingITView = true
-                                }) {
-                                    //                        Image("IT基礎知識の問題の初級")
-                                    Image("ITパスポートボタン")
-                                        .resizable()
-                                        .frame(height: isIPad() ? 200 : 70)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.horizontal)
-                                .padding(.bottom)
-                                .shadow(radius: 3)
-                            .background(GeometryReader { geometry in
-                                Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                            })
-                            Button(action: {
-                                audioManager.playSound()
-                                self.isPresentingInfoView = true
-                            }) {
-                                //                    Image("IT基礎知識の問題の中級")
-                                Image("基本情報技術者ボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            Button(action: {
-                                audioManager.playSound()
-                                self.isPresentingAppliedView = true
-                            }) {
-                                //                    Image("IT基礎知識の問題の上級")
-                                Image("応用情報技術者ボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            Button(action: {
-                                audioManager.playSound()
-                                self.isPresentingSystemArchitectView = true
-                            }) {
-                                Image("ITストラテジの問題")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            
-                            Button(action: {
-                                audioManager.playSound()
-                                self.isPresentingESView = true
-                            }) {
-                                Image("ESボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                           
-                        }
-                        .padding(.bottom,70)
-                        NavigationLink("", destination: ITManagerListView(isPresenting: $isPresentingITView).navigationBarBackButtonHidden(true), isActive: $isPresentingITView)
-                        NavigationLink("", destination: InfoManagerListView(isPresenting: $isPresentingInfoView).navigationBarBackButtonHidden(true), isActive: $isPresentingInfoView)
-                        NavigationLink("", destination: AppliedManagerListView(isPresenting: $isPresentingAppliedView).navigationBarBackButtonHidden(true), isActive: $isPresentingAppliedView)
-                        NavigationLink("", destination: ESManagerListView(isPresenting: $isPresentingESView).navigationBarBackButtonHidden(true), isActive: $isPresentingESView)
-                        NavigationLink("", destination: ITStoratagyManagerListView(isPresenting: $isPresentingSystemArchitectView).navigationBarBackButtonHidden(true), isActive: $isPresentingSystemArchitectView)
-                    }
-                    .overlay(
-                        ZStack {
-                            Spacer()
-                            HStack {
-                                Spacer()
-                                VStack{
-                                    Spacer()
-                                    HStack {
-                                        Button(action: {
-                                            reward.ExAndMoReward()
-                                        }, label: {
-                                            if reward.rewardLoaded{
-                                                Image("倍ボタン")
-                                                    .resizable()
-                                                    .frame(width: 110, height: 110)
-                                            }else{
-                                                Image("倍ボタン白黒")
-                                                    .resizable()
-                                                    .frame(width: 110, height: 110)
-                                            }
-                                        })
-                                            .shadow(radius: 5)
-                                            .disabled(!reward.rewardLoaded)
-                                            .onChange(of: reward.rewardEarned) { rewardEarned in
-                                                showAlert = rewardEarned
-                                                print("onchange reward.rewardEarned:\(showAlert)")
-                                            }
-                                            .alert(isPresented: $showAlert) {
-                                                Alert(
-                                                    title: Text("報酬獲得！"),
-                                                    message: Text("1時間だけ獲得した経験値とコインが2倍"),
-                                                    dismissButton: .default(Text("OK"), action: {
-                                                        showAlert = false
-                                                        reward.rewardEarned = false
-                                                    })
-                                                )
-                                            }
-                                            .background(GeometryReader { geometry in
-                                                Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                                            })
-                                            .padding(.bottom)
-                                        
-                                            Spacer()
-                                    }
+        ZStack {
+            BokiStudyBackground()
+
+            VStack(spacing: 0) {
+                BokiStudyHeader(title: "学習モード") {
+                    presentationMode.wrappedValue.dismiss()
+                    audioManager.playCancelSound()
+                }
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 18) {
+                        BokiStudyIntroText(text: "学習する級を選択してください")
+
+                        Button(action: {
+                            audioManager.playSound()
+                            if tutorialNum == 2 {
+                                tutorialNum = 3
+                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 3) { _ in
                                 }
                             }
+                            isPresentingITView = true
+                        }) {
+                            BokiStudyCard(item: courseCards[0], size: .compact)
                         }
-                    )
-                .onPreferenceChange(ViewPositionKey.self) { positions in
-                    self.buttonRect = positions.first ?? .zero
-                }
-                if showLoginModal {
-                    ZStack {
-                        Color.black.opacity(0.7)
-                            .edgesIgnoringSafeArea(.all)
-                        RewardTimesModal(audioManager: audioManager, isPresented: $showLoginModal)
-                    }
-                }
-                if tutorialNum == 2 {
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                        // スポットライトの領域をカットアウ
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect.width - 20, height: buttonRect.height)
-                                    .position(x: buttonRect.midX, y: isSmallDevice() ? buttonRect.midY-120 : buttonRect.midY-155)
-                                    .blendMode(.destinationOut)
-                            )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height:isSmallDevice() ? buttonRect.minY + bubbleHeight-50 : buttonRect.minY + bubbleHeight-90)
-                        VStack(alignment: .trailing, spacing: .zero) {
-//                            Image("上矢印")
-//                                .resizable()
-//                                .frame(width: 20, height: 20)
-//                                .padding(.trailing, 306.0)
-                            Text("「ITパスポートの問題」をクリックしてください。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
-                        }
+                        .buttonStyle(.plain)
                         .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    self.bubbleHeight = geometry.size.height - 40
-                                }
-                            }
+                            Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
                         })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        Spacer()
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                                    .padding(.leading)
-                            }
-                            Spacer()
+
+                        Button(action: {
+                            audioManager.playSound()
+                            isPresentingInfoView = true
+                        }) {
+                            BokiStudyCard(item: courseCards[1], size: .compact)
                         }
-                        .padding(.bottom)
-//                        Spacer()
+                        .buttonStyle(.plain)
+
+                        Button(action: {
+                            audioManager.playSound()
+                            isPresentingAppliedView = true
+                        }) {
+                            BokiStudyCard(item: courseCards[2], size: .compact)
+                        }
+                        .buttonStyle(.plain)
+
+                        Button(action: {
+                            audioManager.playSound()
+                            isPresentingSystemArchitectView = true
+                        }) {
+                            BokiStudyCard(item: courseCards[3], size: .compact)
+                        }
+                        .buttonStyle(.plain)
                     }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 208)
                 }
-                    
             }
-            .onTapGesture {
-                if tutorialNum == 2 {
-                        audioManager.playSound()
+            .onPreferenceChange(ViewPositionKey.self) { positions in
+                self.buttonRect = positions.first ?? .zero
+            }
+
+            VStack {
+                Spacer()
+                HStack {
+                    BokiStudyBoostButton(isEnabled: reward.rewardLoaded) {
+                        reward.ExAndMoReward()
+                    }
+                    .padding(.leading, 24)
+                    .padding(.bottom, 28)
+
+                    Spacer()
+                }
+            }
+            .onChange(of: reward.rewardEarned) { rewardEarned in
+                showAlert = rewardEarned
+            }
+            .alert(isPresented: $showAlert) {
+                Alert(
+                    title: Text("報酬獲得！"),
+                    message: Text("1時間だけ獲得した経験値とコインが2倍"),
+                    dismissButton: .default(Text("OK"), action: {
+                        showAlert = false
+                        reward.rewardEarned = false
+                    })
+                )
+            }
+
+            Group {
+                NavigationLink("", destination: ITManagerListView(isPresenting: $isPresentingITView, initialTutorialNum: tutorialNum == 2 ? 3 : tutorialNum).navigationBarBackButtonHidden(true), isActive: $isPresentingITView)
+                NavigationLink("", destination: InfoManagerListView(isPresenting: $isPresentingInfoView).navigationBarBackButtonHidden(true), isActive: $isPresentingInfoView)
+                NavigationLink("", destination: AppliedManagerListView(isPresenting: $isPresentingAppliedView).navigationBarBackButtonHidden(true), isActive: $isPresentingAppliedView)
+                NavigationLink("", destination: ITStoratagyManagerListView(isPresenting: $isPresentingSystemArchitectView).navigationBarBackButtonHidden(true), isActive: $isPresentingSystemArchitectView)
+                NavigationLink("", destination: ESManagerListView(isPresenting: $isPresentingESView).navigationBarBackButtonHidden(true), isActive: $isPresentingESView)
+            }
+
+            if showLoginModal {
+                ZStack {
+                    Color.black.opacity(0.7)
+                        .edgesIgnoringSafeArea(.all)
+                    RewardTimesModal(audioManager: audioManager, isPresented: $showLoginModal)
+                }
+            }
+
+            if tutorialNum == 2 {
+                BokiTutorialSpotlightOverlay(
+                    highlightRect: buttonRect,
+                    stepNumber: 2,
+                    message: "「簿記4級」をタップ",
+                    subtitle: "学習したい級を選択しましょう"
+                ) {
                     tutorialNum = 0
-                    authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 3) { success in
-                        // データベースのアップデートが成功したかどうかをハンドリング
+                    authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in
                     }
                 }
             }
+        }
             .frame(maxWidth:.infinity,maxHeight: .infinity)
-            .background(Color("Color2"))
+            .background(Color.clear)
             .onAppear {
-//                print("isButtonClickable:\(isButtonClickable)")
                 reward.LoadReward()
-                fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-//                self.incorrectAnswerCount = count
-//                incorrectCount = count
-                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { // 1秒後に
                     self.isButtonClickable = true // ボタンをクリック可能に設定
                 }
                 authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
                     if let fetchedTutorialNum = tutorialNum {
-                        self.tutorialNum = fetchedTutorialNum
+                        self.tutorialNum = max(fetchedTutorialNum, self.initialTutorialNum)
                     }
                 }
                 if let userId = authManager.currentUserId {
@@ -361,6 +268,7 @@ struct ManagerListView: View {
                     audioPlayerKettei?.volume = 1.0
                 }
             }
+            .navigationBarHidden(true)
         .navigationViewStyle(StackNavigationViewStyle())
         }
     func isIPad() -> Bool {

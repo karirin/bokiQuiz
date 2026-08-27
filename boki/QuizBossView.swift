@@ -76,8 +76,10 @@ struct QuizBossView: View {
 //        @EnvironmentObject var appState: AppState
     @StateObject var appState = AppState()
     @State private var rewardFlag: Int = 0
-    
-    
+    @State private var comboCount: Int = 0
+    @State private var comboPulse: Bool = false
+
+
     var currentQuiz: QuizQuestion {
         quizzes[currentQuizIndex]
     }
@@ -226,12 +228,9 @@ struct QuizBossView: View {
                     correctAnswerCount += 1 // 正解の場合、正解数をインクリメント
                     incorrectCount -= 1
                     answerCount += 1
-//                        print("correctAnswerCount:\(correctAnswerCount)")
-//                        print("AnswerCount:\(answerCount)")
-                    //                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-//                    if quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer {
-                        monsterHP -= userAttack
-//                    }
+                    registerSuccessfulCombo()
+                    let damage = Int(Double(userAttack) * MonsterComboSystem.multiplier(for: comboCount))
+                    monsterHP -= damage
                     if monsterHP <= 0 {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                             audioManager.playDownSound()
@@ -290,6 +289,7 @@ struct QuizBossView: View {
 //                    }
 //                }
                 answerCount += 1
+                resetCombo()
                 audioManager.playUnCorrectSound()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     audioManager.playMonsterAttackSound()
@@ -404,12 +404,17 @@ struct QuizBossView: View {
                             showHomeModal.toggle()
                             audioManager.playSound()
                         }) {
-                            Image(systemName: "gearshape.fill")
-                                .resizable()
-                                .frame(width: 40, height: 40)
+                            ZStack {
+                                Circle()
+                                    .fill(Color.white)
+                                    .frame(width: 52, height: 52)
+                                    .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+                                Image(systemName: "gearshape.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundColor(Color("fontGray"))
+                            }
                         }
                         .padding(.leading)
-                        .foregroundColor(.gray)
                         Spacer()
                         // 正解の場合の赤い円
                         if let selected = selectedAnswerIndex, selected == currentQuiz.correctAnswerIndex {
@@ -422,65 +427,48 @@ struct QuizBossView: View {
                     .padding(.trailing)
                     Spacer()
                     VStack{
-                        ZStack {
-                            VStack{
-                                Text(currentQuiz.question)
-                                    .font(.headline)
-                                    .frame(height: tutorialNum == 0 ? 120 : nil)
-                                    .padding(.horizontal)
-                                    .foregroundColor(Color("fontGray"))
-                                
-                            }.background(GeometryReader { geometry in
+                        QuestionCardView(question: currentQuiz.question, selectedAnswerIndex: selectedAnswerIndex, correctAnswerIndex: currentQuiz.correctAnswerIndex)
+                            .background(GeometryReader { geometry in
                                 Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                            })//
-                            
-                            // 正解の場合の赤い円
-                            if let selected = selectedAnswerIndex, selected == currentQuiz.correctAnswerIndex {
-                                Circle()
-                                    .stroke(style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-                                    .opacity(0.7)
-                                    .foregroundColor(.red)
-                                    .frame(width: 70)
-                            }
-                            // 不正解の場合の青いバツマーク
-                            else if let selected = selectedAnswerIndex, selected != currentQuiz.correctAnswerIndex {
-                                Image(systemName: "xmark")
-                                    .resizable()
-                                    .opacity(0.7)
-                                    .foregroundColor(.blue)
-                                    .frame(width: 70,height:70)
-                            }
-                        }
+                            })
                         ZStack{
-                            Image("\(monsterBackground)")
-                                .resizable()
-                                .frame(height:100)
-                                .opacity(1)
-                            VStack() {
-                                ZStack{
+                            ZStack{
+                                Image("\(monsterBackground)")
+                                    .resizable()
+                                    .frame(height:100)
+                                    .opacity(1)
+                                VStack() {
                                     ZStack{
-                                        Image("\(quizLevel)Monster\(monsterType)")
-                                            .resizable()
-                                            .frame(width:100,height:100)
-                                        // 敵キャラを倒した
-                                        if showMonsterDownImage && monsterHP <= 0 {
-                                            Image("倒す")
+                                        ZStack{
+                                            Image("\(quizLevel)Monster\(monsterType)")
                                                 .resizable()
                                                 .frame(width:100,height:100)
-                                        }
-                                    }
-                                    
-                                    // 問題に正解して敵キャラにダメージ
-                                    if let selected = selectedAnswerIndex {
-                                        if selected == currentQuiz.correctAnswerIndex {
-                                            if showAttackImage {
-                                                Image("attack1")
+                                                .scaleEffect(comboPulse ? 1.04 : 1.0)
+                                                .animation(.easeInOut(duration: 0.15), value: comboPulse)
+                                            // 敵キャラを倒した
+                                            if showMonsterDownImage && monsterHP <= 0 {
+                                                Image("倒す")
                                                     .resizable()
-                                                    .frame(width:80,height:80)
+                                                    .frame(width:100,height:100)
+                                            }
+                                        }
+
+                                        // 問題に正解して敵キャラにダメージ
+                                        if let selected = selectedAnswerIndex {
+                                            if selected == currentQuiz.correctAnswerIndex {
+                                                if showAttackImage {
+                                                    Image("attack1")
+                                                        .resizable()
+                                                        .frame(width:80,height:80)
+                                                }
                                             }
                                         }
                                     }
                                 }
+                            }
+                            if comboCount >= 2 {
+                                MonsterComboBadgeView(comboCount: comboCount, multiplier: MonsterComboSystem.multiplier(for: comboCount), isPulsing: comboPulse)
+                                    .offset(x: isSmallDevice() ? 90 : 120, y: 40)
                             }
                         }
                             
@@ -953,11 +941,6 @@ struct QuizBossView: View {
                         startTimer() // Viewが表示されたときにタイマーを開始
                         //                        }
                     }
-                    if self.tutorialNum == 2 {
-                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                            // データベースのアップデートが成功したかどうかをハンドリング
-                        }
-                    }
                 }
                 self.startTime = Date()
                 authManager.fetchUserRewardFlag()
@@ -1118,6 +1101,25 @@ struct QuizBossView: View {
             //            .navigationViewStyle(StackNavigationViewStyle())
             .navigationBarBackButtonHidden(true)
             
+        }
+    }
+}
+
+extension QuizBossView {
+    func registerSuccessfulCombo() {
+        comboCount += 1
+        triggerComboPulse()
+    }
+
+    func resetCombo() {
+        comboCount = 0
+        comboPulse = false
+    }
+
+    func triggerComboPulse() {
+        comboPulse = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            comboPulse = false
         }
     }
 }

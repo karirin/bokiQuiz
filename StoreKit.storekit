@@ -1,4 +1,14 @@
 {
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
   "identifier" : "D7209E2D",
   "nonRenewingSubscriptions" : [
 
@@ -117,7 +127,7 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "2.00",
+          "displayPrice" : "9.80",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "8EAB9A82",
@@ -129,17 +139,76 @@
               "locale" : "ja"
             }
           ],
-          "productID" : "BOKI",
+          "productID" : "boki_premium_monthly_980",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "広告非表示プラン",
+          "referenceName" : "広告非表示プラン（月額）",
           "subscriptionGroupID" : "054ABA2C",
-          "type" : "RecurringSubscription"
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.80",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "5BE2824E",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "広告非表示",
+              "displayName" : "広告非表示",
+              "locale" : "ja"
+            }
+          ],
+          "productID" : "boki_premium_weekly_480",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "広告非表示プラン（週額）",
+          "subscriptionGroupID" : "054ABA2C",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "98.0",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "951C0160",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "広告非表示",
+              "displayName" : "広告非表示",
+              "locale" : "ja"
+            }
+          ],
+          "productID" : "boki_premium_yearly_9800",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "広告非表示プラン（年額）",
+          "subscriptionGroupID" : "054ABA2C",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
         }
       ]
     }
   ],
   "version" : {
-    "major" : 3,
+    "major" : 4,
     "minor" : 0
   }
 }

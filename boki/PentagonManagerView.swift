@@ -24,9 +24,9 @@ struct PentagonManagerView: View {
                     TopTabView(list: list, selectedTab: $selectedTab)
                     TabView(selection: $selectedTab,
                                         content: {
-                        PentagonITView(authManager: authManager, flag: .constant(false))
-                            .padding(.top)
-                                        .tag(0)
+                        //PentagonITView(authManager: authManager, flag: .constant(false))
+//                            .padding(.top)
+//                                        .tag(0)
                         PentagonInfoView(authManager: authManager, flag: .constant(false))
                             .padding(.top)
                                         .tag(1)

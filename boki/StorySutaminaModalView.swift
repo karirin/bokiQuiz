@@ -12,107 +12,93 @@ struct StorySutaminaModalView: View {
     @State private var showAlert: Bool = false
     @Binding var isPresented: Bool
     @ObservedObject var audioManager = AudioManager()
-    
+
     var body: some View {
-        ZStack{
-            Color.black.opacity(0.6)
-                .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    isPresented = false
-                }
-            VStack{
-                HStack{
-                    Spacer()
-                        .frame(width:270)
-                    Button(action: {
-                        isPresented = false
-                        audioManager.playCancelSound()
-                    }) {
-                        Image(systemName: "xmark.circle.fill")
-                            .resizable()
-                            .frame(width: 60, height: 60)
-                            .foregroundColor(.gray)
-                            .background(.white)
-                            .cornerRadius(50)
-                    }
-                }
-                .padding(.top, -50)
-                VStack{
-                    Text("スタミナがありません")
-                    Text("1分に1スタミナ回復します")
-                }
-                .font(.system(size: 30))
-                .foregroundStyle(.white)
-                .fontWeight(.bold)
-                Button(action: {
-                    reward.ShowSutaminaReward()
-                }) {
+        StoryModalContainer(width: isSmallDevice() ? 330 : 356, onClose: closeModal) {
+            StoryModalBadge(text: "スタミナ不足")
+
+            ZStack {
+                Circle()
+                    .fill(Color.blue.opacity(0.10))
+                    .frame(width: 170, height: 170)
+
+                Image(systemName: "bolt.heart.fill")
+                    .font(.system(size: 74, weight: .bold))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: StoryModalPalette.primary,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            }
+
+            VStack(spacing: 8) {
+                Text("スタミナがありません")
+                    .font(.system(size: isSmallDevice() ? 24 : 28, weight: .black))
+                    .foregroundColor(Color("fontGray"))
+
+                Text("1分ごとに1スタミナ回復します")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(Color("fontGray").opacity(0.68))
+            }
+
+            StoryModalNoteBox(text: "広告を見ると30スタミナをすぐ回復できます")
+
+            Button(action: {
+                reward.ShowSutaminaReward()
+            }) {
+                Group {
                     if reward.rewardLoaded {
-                        Image("スタミナボタン")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 300)
+                        HStack(spacing: 10) {
+                            Image(systemName: "play.rectangle.fill")
+                                .font(.system(size: 20, weight: .bold))
+                            Text("広告を見て回復")
+                        }
                     } else {
-                        ZStack {
-                            Image("スタミナボタン白黒")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 300)
+                        HStack(spacing: 12) {
                             ProgressView()
-                                .scaleEffect(3)
+                                .tint(.white)
+                            Text("広告を準備中")
                         }
                     }
                 }
-                .disabled(!reward.rewardLoaded)
-                .onChange(of: reward.rewardEarned) { rewardEarned in
-                    showAlert = rewardEarned
-                }
-                .alert(isPresented: $showAlert) {
-                    Alert(
-                        title: Text("報酬獲得！"),
-                        message: Text("30スタミナが回復しました"),
-                        dismissButton: .default(Text("OK"), action: {
-                            showAlert = false
-                            isPresented = false
-                            reward.rewardEarned = false
-                        })
-                    )
-                }
-                
-//                Button(action: {
-//                    reward.ShowReward()
-//                }) {
-//                    if reward.rewardLoaded {
-//                        Image("獲得")
-//                            .resizable()
-//                            .frame(maxWidth:110,maxHeight:110)
-//                    } else {
-//                        Image("獲得白黒")
-//                            .resizable()
-//                            .frame(maxWidth:110,maxHeight:110)
-//                    }
-//                }
-//                .disabled(!reward.rewardLoaded) // rewardLoadedを使用してボタンの活性状態を制御
-//                .onChange(of: reward.rewardEarned) { rewardEarned in
-//                    showAlert = rewardEarned
-//                    print("onChange reward.rewardEarned:\(reward.rewardEarned)")
-//                }
-//                .alert(isPresented: $showAlert) {
-//                    Alert(
-//                        title: Text("報酬獲得！"),
-//                        message: Text("300コイン獲得しました。"),
-//                        dismissButton: .default(Text("OK"), action: {
-//                            // アラートを閉じるアクション
-//                            showAlert = false // アラートの表示状態を更新
-//                            reward.rewardEarned = false // 必要に応じてrewardEarnedも更新
-//                        })
-//                    )
-//                }
             }
+            .buttonStyle(StoryModalPrimaryButtonStyle())
+            .disabled(!reward.rewardLoaded)
+            .opacity(reward.rewardLoaded ? 1 : 0.72)
+            .onChange(of: reward.rewardEarned) { rewardEarned in
+                showAlert = rewardEarned
+            }
+            .alert(isPresented: $showAlert) {
+                Alert(
+                    title: Text("報酬獲得！"),
+                    message: Text("30スタミナが回復しました"),
+                    dismissButton: .default(Text("OK"), action: {
+                        showAlert = false
+                        isPresented = false
+                        reward.rewardEarned = false
+                    })
+                )
+            }
+
+            Button(action: closeModal) {
+                Text("閉じる")
+            }
+            .buttonStyle(StoryModalSecondaryButtonStyle())
         }
-        .onAppear() {
+        .onAppear {
             reward.LoadStoryReward()
         }
+    }
+
+    private func closeModal() {
+        isPresented = false
+        audioManager.playCancelSound()
+    }
+
+    private func isSmallDevice() -> Bool {
+        UIScreen.main.bounds.width < 390
     }
 }
 

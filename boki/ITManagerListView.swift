@@ -28,498 +28,325 @@ struct ITManagerListView: View {
     @ObservedObject var audioManager = AudioManager.shared
     @Environment(\.presentationMode) var presentationMode
     @Binding var isPresenting: Bool
-    @State private var tutorialNum: Int = 0
+    @State private var tutorialNum: Int
     @State private var buttonRect: CGRect = .zero
     @State private var bubbleHeight: CGFloat = 0.0
     @State private var isIncorrectAnswersEmpty: Bool = true
-//    @ObservedObject var reward = Reward()
     @StateObject var reward = Reward()
     @State private var showLoginModal: Bool = false
     @State private var isButtonClickable: Bool = false
     @State private var showAlert: Bool = false
+    @State private var quizTutorialNum: Int = 0
     @State private var preFlag: Bool = false
-    @State private var userPreFlag: Int = 0
+    @ObservedObject var appState = AppState.shared
     @State private var isLoading: Bool = true
-    
-    init(isPresenting: Binding<Bool>) {
+
+    private let lessonCards: [BokiStudyCardItem] = [
+        BokiStudyCardItem(
+            title: "仕訳の基本",
+            subtitle: "現金・費用・収益の基本取引",
+            colors: BokiStudyPalette.mint
+        ),
+        BokiStudyCardItem(
+            title: "帳簿と取引",
+            subtitle: "預金・手形・帳簿組織の基礎",
+            colors: BokiStudyPalette.cyan
+        ),
+        BokiStudyCardItem(
+            title: "財務諸表",
+            subtitle: "貸借対照表・損益計算書の基礎",
+            colors: BokiStudyPalette.lavender
+        ),
+        BokiStudyCardItem(
+            title: "原価と管理",
+            subtitle: "利益率・固定費・管理会計の考え方",
+            colors: BokiStudyPalette.peach
+        ),
+        BokiStudyCardItem(
+            title: "日常取引",
+            subtitle: "広告費・通信費・消耗品費の処理",
+            colors: BokiStudyPalette.blush
+        )
+    ]
+
+    private let initialTutorialNum: Int
+
+    init(isPresenting: Binding<Bool>, initialTutorialNum: Int = 0) {
         _isPresenting = isPresenting
+        self.initialTutorialNum = initialTutorialNum
+        _tutorialNum = State(initialValue: initialTutorialNum)
         _lastClickedDate = State(initialValue: Date())
     }
 
+    private var hasPremiumAccess: Bool {
+        appState.hasPremiumAccess
+    }
 
     var body: some View {
-//        NavigationView{
-            ZStack{
-                    ScrollView{
-                        VStack {
-                            HStack {
-                                Text(" ")
-                                    .frame(width:isIPad() ? 10 : 5,height: isIPad() ? 40 : 15)
-                                    .background(.gray)
-                                Text("不正解した問題だけを解くことができます")
-                                    .font(.system(size: isIPad() ? 40 : 15))
-                                    .foregroundColor(Color("fontGray"))
-                                Spacer()
-                            }
-                            .padding(.leading,30)
-                            .padding(.bottom)
-                            .padding(.top)
-                            Button(action: {
-                                audioManager.playKetteiSound()
-                                // 画面遷移のトリガーをオンにする
-                                if userPreFlag != 1 {
-                                    preFlag = true
-                                } else {
-                                    if !isIncorrectAnswersEmpty {
-                                        self.isPresentingQuizIncorrectAnswer = true
-                                    }
-                                }
-                            }) {
-                                if isLoading {
-                                    ZStack{
-                                        Image("ITパスポート復習ボタン白黒")
-                                            .resizable()
-                                            .frame(height: isIPad() ? 200 : 70)
-                                        ProgressView()
-                                            .scaleEffect(2)
-                                    }
-                                } else {
-                                    ZStack {
-                                        if isIncorrectAnswersEmpty == true {
-                                            Image("ITパスポート復習ボタン白黒")
-                                                .resizable()
-                                                .frame(height: isIPad() ? 200 : 70)
-                                        }else{
-                                            Image("ITパスポート復習ボタン")
-                                                .resizable()
-                                                .frame(height: isIPad() ? 200 : 70)
-                                        }
-                                        if userPreFlag != 1 {
-                                            
-                                            ZStack{
-                                                Color.black.opacity(0.45)
-                                                    .cornerRadius(30)
-                                                Text("プレミアムプランを登録すると\n復習機能が開放されます")
-                                                    .font(.system(size: isIPad() ? 50 : 20))
-                                                    .foregroundStyle(.white)
-                                                    .bold()
-                                                    .multilineTextAlignment(.center)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            .fullScreenCover(isPresented: $isPresentingQuizIncorrectAnswer) {
-                                QuizITIncorrectAnswerListView(isPresenting: $isPresentingQuizIncorrectAnswer)
-                                        }
-                            .onChange(of: isPresentingQuizBeginner) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizIncorrectAnswer) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizIntermediate) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizAdvanced) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizGod) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizNetwork) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizSecurity) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                            .onChange(of: isPresentingQuizDatabase) { isPresenting in
-                                    fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                                }
-                            }
-                        
-                            HStack {
-                                Text(" ")
-                                    .frame(width:isIPad() ? 10 : 5,height: isIPad() ? 40 : 15)
-                                    .background(.gray)
-                                Text("問題の種類を選ぶことができます")
-                                    .font(.system(size: isIPad() ? 40 : 16))
-                                    .foregroundColor(Color("fontGray"))
-                                Spacer()
-                            }
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .padding(.leading,15)
-                                Button(action: {
-                                    audioManager.playKetteiSound()
-                                    // 画面遷移のトリガーをオンにする
-                                    self.isPresentingQuizBeginner = true
-                                }) {
-                                    //                        Image("IT基礎知識の問題の初級")
-                                    Image("ITパスポート基礎理解ボタン")
-                                        .resizable()
-                                        .frame(height: isIPad() ? 200 : 70)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.horizontal)
-                            
-                            .background(GeometryReader { geometry in
-                                Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                            })
-                                .padding(.bottom)
-                                .shadow(radius: 3)
-                                .fullScreenCover(isPresented: $isPresentingQuizBeginner) {
-                                                QuizITBasicList(isPresenting: $isPresentingQuizBeginner)
-                                            }
-                            
-                            Button(action: {
-                                audioManager.playKetteiSound()
-                                self.isPresentingQuizIntermediate = true
-                            }) {
-                                //                    Image("IT基礎知識の問題の中級")
-                                Image("ITパスポートストラテジボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            .fullScreenCover(isPresented: $isPresentingQuizIntermediate) {
-                                QuizITStrategyListView(isPresenting: $isPresentingQuizIntermediate)
-                                        }
-                            
-                            Button(action: {
-                                audioManager.playKetteiSound()
-                                self.isPresentingQuizGod = true
-                            }) {
-                                //                    Image("データベース系の問題")
-                                Image("ITパスポートテクノロジボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            .fullScreenCover(isPresented: $isPresentingQuizGod) {
-                                QuizITTechnologyListView(isPresenting: $isPresentingQuizGod)
-                                        }
-                            Button(action: {
-                                audioManager.playKetteiSound()
-                                self.isPresentingQuizAdvanced = true
-                            }) {
-                                //                    Image("IT基礎知識の問題の上級")
-                                Image("ITパスポートマネジメントボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 3)
-                            .fullScreenCover(isPresented: $isPresentingQuizAdvanced) {
-                                QuizITManagementListView(isPresenting: $isPresentingQuizAdvanced)
-                                        }
-                            // ネットワーク系の問題
-                            Button(action: {
-                                audioManager.playKetteiSound()
-                                self.isPresentingQuizNetwork = true
-                            }) {
-                                //                    Image("ネットワーク系の問題")
-                                Image("ITパスポート税務ボタン")
-                                    .resizable()
-                                    .frame(height: isIPad() ? 200 : 70)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal)
-                            .padding(.bottom)
-                            .shadow(radius: 1)
-                            .fullScreenCover(isPresented: $isPresentingQuizNetwork) {
-                                            QuizITZeimuListView(isPresenting: $isPresentingQuizNetwork)
-                                        }
-//                            
-//                            // セキュリティ系の問題
-//                            Button(action: {
-//                                audioManager.playKetteiSound()
-//                                self.isPresentingQuizSecurity = true
-//                            }) {
-//                                //                    Image("セキュリティ系の問題")
-//                                Image("選択肢5")
-//                                    .resizable()
-//                                    .frame(height: isIPad() ? 200 : 70)
-//                            }
-//                            .frame(maxWidth: .infinity)
-//                            .padding(.horizontal)
-//                            .padding(.bottom)
-//                            .shadow(radius: 3)
-//                            .fullScreenCover(isPresented: $isPresentingQuizSecurity) {
-//                                            QuizSecurityList(isPresenting: $isPresentingQuizSecurity)
-//                                        }
-//                            
-//                            // データベース系の問題
-//                            Button(action: {
-//                                audioManager.playKetteiSound()
-//                                self.isPresentingQuizDatabase = true
-//                            }) {
-//                                //                    Image("データベース系の問題")
-//                                Image("選択肢6")
-//                                    .resizable()
-//                                    .frame(height: isIPad() ? 200 : 70)
-//                            }
-//                            .frame(maxWidth: .infinity)
-//                            .padding(.horizontal)
-//                            .padding(.bottom,120)
-//                            .shadow(radius: 3)
-//                            .fullScreenCover(isPresented: $isPresentingQuizDatabase) {
-//                                            QuizDatabaseList(isPresenting: $isPresentingQuizDatabase)
-//                                        }
-//                            
-                            
-                            .padding(.bottom,130)
-                        }
-                    }
-                    .overlay(
-                        ZStack {
-                            Spacer()
-                            HStack {
-                                Spacer()
-                                VStack{
-                                    Spacer()
-                                    HStack {
-                                        Button(action: {
-                                            reward.ExAndMoReward()
-                                        }, label: {
-                                            if reward.rewardLoaded{
-                                                Image("倍ボタン")
-                                                    .resizable()
-                                                    .frame(width: 110, height: 110)
-                                            }else{
-                                                Image("倍ボタン白黒")
-                                                    .resizable()
-                                                    .frame(width: 110, height: 110)
-                                            }
-                                        })
-                                            .shadow(radius: 5)
-                                            .disabled(!reward.rewardLoaded)
-                                            .onChange(of: reward.rewardEarned) { rewardEarned in
-                                                showAlert = rewardEarned
-                                                print("onchange reward.rewardEarned:\(showAlert)")
-                                            }
-                                            .alert(isPresented: $showAlert) {
-                                                Alert(
-                                                    title: Text("報酬獲得！"),
-                                                    message: Text("1時間だけ獲得した経験値とコインが2倍"),
-                                                    dismissButton: .default(Text("OK"), action: {
-                                                        showAlert = false
-                                                        reward.rewardEarned = false
-                                                    })
-                                                )
-                                            }
-                                            .padding(.bottom)
-//                                                .fullScreenCover(isPresented: $showAnotherView_post, content: {
-//                                                    RewardRegistrationView()
-//                                                })
-                                        
-                                            Spacer()
-                                    }
-                                }
-                            }
-                        }
-                    )
-                .onPreferenceChange(ViewPositionKey.self) { positions in
-                    self.buttonRect = positions.first ?? .zero
+        ZStack {
+            BokiStudyBackground()
+
+            VStack(spacing: 0) {
+                BokiStudyHeader(title: "簿記4級") {
+                    presentationMode.wrappedValue.dismiss()
+                    audioManager.playCancelSound()
                 }
-                if showLoginModal {
-                    ZStack {
-                        Color.black.opacity(0.7)
-                            .edgesIgnoringSafeArea(.all)
-                        RewardTimesModal(audioManager: audioManager, isPresented: $showLoginModal)
-                    }
-                }
-                if tutorialNum == 2 {
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect.width, height: buttonRect.height)
-                                    .position(x: buttonRect.midX, y: isSmallDevice() ? buttonRect.midY - 120 : buttonRect.midY - 155)
-                                    .blendMode(.destinationOut)
-//                                    .padding(.horizontal)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 18) {
+                        BokiStudySectionHeader(
+                            icon: "arrow.counterclockwise.circle.fill",
+                            title: "不正解した問題を復習",
+                            accent: Color(red: 0.93, green: 0.52, blue: 0.98)
+                        )
+
+                        Button(action: {
+                            audioManager.playKetteiSound()
+                            if !hasPremiumAccess {
+                                preFlag = true
+                            } else if !isIncorrectAnswersEmpty {
+                                isPresentingQuizIncorrectAnswer = true
+                            }
+                        }) {
+                            BokiStudyReviewCard(
+                                title: "復習問題",
+                                isLoading: isLoading,
+                                isPremiumLocked: !hasPremiumAccess,
+                                isAvailable: !isIncorrectAnswersEmpty,
+                                size: .compact
                             )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height:isSmallDevice() ? buttonRect.minY + bubbleHeight - 120 : buttonRect.minY + bubbleHeight - 140)
-                        VStack(alignment: .trailing, spacing: .zero) {
-                            Text("「基礎知識と仕訳」をクリックしてください。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
                         }
+                        .buttonStyle(.plain)
+                        .fullScreenCover(isPresented: $isPresentingQuizIncorrectAnswer) {
+                            QuizITIncorrectAnswerListView(isPresenting: $isPresentingQuizIncorrectAnswer)
+                        }
+
+                        BokiStudySectionHeader(
+                            icon: "folder.fill",
+                            title: "問題カテゴリを選択",
+                            accent: Color(red: 0.15, green: 0.82, blue: 0.56)
+                        )
+
+                        Button(action: {
+                            audioManager.playKetteiSound()
+                            if tutorialNum == 3 {
+                                quizTutorialNum = 4
+                                tutorialNum = 0
+                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 4) { _ in }
+                            }
+                            isPresentingQuizBeginner = true
+                        }) {
+                            BokiStudyCard(item: lessonCards[0], size: .compact)
+                        }
+                        .buttonStyle(.plain)
                         .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    self.bubbleHeight = geometry.size.height
-                                }
-                            }
+                            Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
                         })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                                    .padding(.leading)
-                            }
-                            Spacer()
+                        .fullScreenCover(isPresented: $isPresentingQuizBeginner) {
+                            QuizITBasicList(isPresenting: $isPresentingQuizBeginner, initialTutorialNum: quizTutorialNum)
                         }
-                        .padding(.top, 20)
-                        Spacer()
+
+                        Button(action: {
+                            audioManager.playKetteiSound()
+                            isPresentingQuizIntermediate = true
+                        }) {
+                            BokiStudyCard(item: lessonCards[1], size: .compact)
+                        }
+                        .buttonStyle(.plain)
+                        .fullScreenCover(isPresented: $isPresentingQuizIntermediate) {
+                            QuizITStrategyListView(isPresenting: $isPresentingQuizIntermediate)
+                        }
+
+                        Button(action: {
+                            audioManager.playKetteiSound()
+                            isPresentingQuizGod = true
+                        }) {
+                            BokiStudyCard(item: lessonCards[2], size: .compact)
+                        }
+                        .buttonStyle(.plain)
+                        .fullScreenCover(isPresented: $isPresentingQuizGod) {
+                            QuizITTechnologyListView(isPresenting: $isPresentingQuizGod)
+                        }
+
+                        Button(action: {
+                            audioManager.playKetteiSound()
+                            isPresentingQuizAdvanced = true
+                        }) {
+                            BokiStudyCard(item: lessonCards[3], size: .compact)
+                        }
+                        .buttonStyle(.plain)
+                        .fullScreenCover(isPresented: $isPresentingQuizAdvanced) {
+                            QuizITManagementListView(isPresenting: $isPresentingQuizAdvanced)
+                        }
+
+                        Button(action: {
+                            audioManager.playKetteiSound()
+                            isPresentingQuizNetwork = true
+                        }) {
+                            BokiStudyCard(item: lessonCards[4], size: .compact)
+                        }
+                        .buttonStyle(.plain)
+                        .fullScreenCover(isPresented: $isPresentingQuizNetwork) {
+                            QuizITZeimuListView(isPresenting: $isPresentingQuizNetwork)
+                        }
                     }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 16)
+                    .padding(.bottom, 208)
                 }
-                    
             }
-            
-            .onTapGesture {
-                if tutorialNum == 2 {
-                        audioManager.playSound()
+            .onPreferenceChange(ViewPositionKey.self) { positions in
+                buttonRect = positions.first ?? .zero
+            }
+
+            VStack {
+                Spacer()
+                HStack {
+                    BokiStudyBoostButton(isEnabled: reward.rewardLoaded) {
+                        reward.ExAndMoReward()
+                    }
+                    .padding(.leading, 24)
+                    .padding(.bottom, 28)
+
+                    Spacer()
+                }
+            }
+            .onChange(of: reward.rewardEarned) { rewardEarned in
+                showAlert = rewardEarned
+            }
+            .alert(isPresented: $showAlert) {
+                Alert(
+                    title: Text("報酬獲得！"),
+                    message: Text("1時間だけ獲得した経験値とコインが2倍"),
+                    dismissButton: .default(Text("OK"), action: {
+                        showAlert = false
+                        reward.rewardEarned = false
+                    })
+                )
+            }
+
+            if showLoginModal {
+                ZStack {
+                    Color.black.opacity(0.7)
+                        .edgesIgnoringSafeArea(.all)
+                    RewardTimesModal(audioManager: audioManager, isPresented: $showLoginModal)
+                }
+            }
+
+            if tutorialNum == 3 {
+                BokiTutorialSpotlightOverlay(
+                    highlightRect: buttonRect,
+                    stepNumber: 3,
+                    message: "「仕訳の基本」をタップ",
+                    subtitle: "学習する問題カテゴリを選択しましょう"
+                ) {
                     tutorialNum = 0
-                    authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 3) { success in
-                        // データベースのアップデートが成功したかどうかをハンドリング
+                    authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in
                     }
                 }
             }
-            .frame(maxWidth:.infinity,maxHeight: .infinity)
-            .background(Color("Color2"))
-            .onAppear {
-                reward.LoadReward()
-                fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                    authManager.fetchPreFlag()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        userPreFlag = authManager.userPreFlag
-                        isLoading = false
-                    }
+        }
+        .onChange(of: isPresentingQuizBeginner) { _ in
+            refreshIncorrectAnswers()
+        }
+        .onChange(of: isPresentingQuizIncorrectAnswer) { _ in
+            refreshIncorrectAnswers()
+        }
+        .onChange(of: isPresentingQuizIntermediate) { _ in
+            refreshIncorrectAnswers()
+        }
+        .onChange(of: isPresentingQuizAdvanced) { _ in
+            refreshIncorrectAnswers()
+        }
+        .onChange(of: isPresentingQuizGod) { _ in
+            refreshIncorrectAnswers()
+        }
+        .onChange(of: isPresentingQuizNetwork) { _ in
+            refreshIncorrectAnswers()
+        }
+        .onTapGesture {
+            if tutorialNum == 3 {
+                audioManager.playSound()
+                tutorialNum = 0
+                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 4) { _ in
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { // 1秒後に
-                    self.isButtonClickable = true // ボタンをクリック可能に設定
-                    
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.clear)
+        .onAppear {
+            reward.LoadReward()
+            refreshIncorrectAnswers()
+            Task {
+                await appState.refreshSubscriptionState()
+                await MainActor.run {
+                    isLoading = false
                 }
-                authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
-                    if let fetchedTutorialNum = tutorialNum {
-                        self.tutorialNum = fetchedTutorialNum
-                    }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                isButtonClickable = true
+            }
+            authManager.fetchUserInfo { (_, _, _, _, _, tutorialNum) in
+                if let fetchedTutorialNum = tutorialNum {
+                    self.tutorialNum = max(fetchedTutorialNum, self.initialTutorialNum)
                 }
-                if let userId = authManager.currentUserId {
-                    authManager.fetchLastClickedDate(userId: userId) { date in
-                        if let unwrappedDate = date {
-                            lastClickedDate = unwrappedDate
-                            let calendar = Calendar.current
-                            if calendar.isDateInToday(unwrappedDate) {
-                                isButtonEnabled = false
-                            }
-                        } else {
-                            print("lastClickedDate is nil")
+            }
+            if let userId = authManager.currentUserId {
+                authManager.fetchLastClickedDate(userId: userId) { date in
+                    if let unwrappedDate = date {
+                        lastClickedDate = unwrappedDate
+                        let calendar = Calendar.current
+                        if calendar.isDateInToday(unwrappedDate) {
+                            isButtonEnabled = false
                         }
                     }
                 }
-                isIntermediateQuizActive = authManager.level >= 10
-                if let soundURL = Bundle.main.url(forResource: "soundKettei", withExtension: "mp3") {
-                    do {
-                        audioPlayerKettei = try AVAudioPlayer(contentsOf: soundURL)
-                    } catch {
-                        print("Failed to initialize audio player: \(error)")
-                    }
-                }
-                if audioManager.isMuted {
-                    audioPlayerKettei?.volume = 0
-                } else {
-                    audioPlayerKettei?.volume = 1.0
+            }
+            isIntermediateQuizActive = authManager.level >= 10
+            if let soundURL = Bundle.main.url(forResource: "soundKettei", withExtension: "mp3") {
+                do {
+                    audioPlayerKettei = try AVAudioPlayer(contentsOf: soundURL)
+                } catch {
+                    print("Failed to initialize audio player: \(error)")
                 }
             }
-            .sheet(isPresented: $preFlag) {
-                PreView(audioManager: audioManager)
+            if audioManager.isMuted {
+                audioPlayerKettei?.volume = 0
+            } else {
+                audioPlayerKettei?.volume = 1.0
             }
-            .navigationBarBackButtonHidden(true)
-        
-//        .toolbar {
-//                ToolbarItem(placement: .principal) {
-//                    Text("問題一覧")
-//                        .font(.system(size: 20)) // ここでフォントサイズを指定
-//                        .foregroundStyle(Color("fontGray"))
-//                }
-//            }
-//            .navigationBarItems(leading: Button(action: {
-//                self.presentationMode.wrappedValue.dismiss()
-//                audioManager.playCancelSound()
-//            }) {
-//                Image(systemName: "chevron.left")
-//                    .foregroundColor(Color("fontGray"))
-//                Text("戻る")
-//                    .foregroundColor(Color("fontGray"))
-//            }.padding(.top))
-//            .toolbar {
-//                    ToolbarItem(placement: .principal) {
-//                        Text("ダンジョン一覧")
-//                            .font(.system(size: 20)) // ここでフォントサイズを指定
-//                            .foregroundStyle(Color("fontGray"))
-//                    }
-//                }
-//            }
-        .navigationViewStyle(StackNavigationViewStyle())
         }
-    func isIPad() -> Bool {
-        return UIDevice.current.userInterfaceIdiom == .pad
-    }
-    
-    func fetchNumberOfIncorrectAnswers(userId: String, completion: @escaping (Int) -> Void) {
-    let ref = Database.database().reference().child("IncorrectITAnswers").child(userId)
-    ref.observeSingleEvent(of: .value) { snapshot in
-        
-    let count = snapshot.childrenCount // 子ノードの数を取得
-    completion(Int(count))
-        print("count:\(count)")
-        self.isIncorrectAnswersEmpty = (count == 0)
-    }
-    }
-    func isSmallDevice() -> Bool {
-        return UIScreen.main.bounds.width < 390
-    }
+        .fullScreenCover(isPresented: $preFlag) {
+            PreView(audioManager: audioManager)
+        }
+        .navigationBarHidden(true)
+        .navigationViewStyle(StackNavigationViewStyle())
     }
 
+    func isIPad() -> Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    func refreshIncorrectAnswers() {
+        guard let userId = authManager.currentUserId else { return }
+        fetchNumberOfIncorrectAnswers(userId: userId) { _ in
+        }
+    }
+
+    func fetchNumberOfIncorrectAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        let ref = Database.database().reference().child("IncorrectITAnswers").child(userId)
+        ref.observeSingleEvent(of: .value) { snapshot in
+            let count = snapshot.childrenCount
+            completion(Int(count))
+            self.isIncorrectAnswersEmpty = (count == 0)
+        }
+    }
+
+    func isSmallDevice() -> Bool {
+        UIScreen.main.bounds.width < 390
+    }
+}
+
 #Preview {
-//    ITManagerListView(isPresenting: .constant(false))
-//    ManagerListView(isPresenting: .constant(false))
     TopView()
 }

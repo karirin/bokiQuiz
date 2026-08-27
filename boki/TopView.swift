@@ -45,15 +45,14 @@ struct TopView: View {
                                 .padding()
                         }
                         ZStack {
-                            StoryView(isReturnActive: .constant(false), isPresented: .constant(false))
+                            MissionView()
                         }
                         .tabItem {
-                            Image(systemName: "map")
-                            //                        .resizable()
-                                .frame(width:1,height:1)
-                            Text("学習モード")
+                            Image(systemName: "checklist")
+                            Text("ミッション")
                         }
-                        
+                        .badge(MissionManager.shared.totalClaimableCount)
+
                         AvatarListView(isPresenting: $isPresentingAvatarList)
                             .tabItem {
                                 Image(systemName: "square.grid.2x2")
@@ -75,6 +74,11 @@ struct TopView: View {
             }
         }
     }
+}
+
+func generateHapticFeedback() {
+    let generator = UIImpactFeedbackGenerator(style: .medium)
+    generator.impactOccurred()
 }
 
 struct TopView_Previews: PreviewProvider {

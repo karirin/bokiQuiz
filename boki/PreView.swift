@@ -1,426 +1,629 @@
 import SwiftUI
 import StoreKit
-import Combine
 
-struct Feature: Identifiable {
+struct PremiumFeature: Identifiable {
     let id = UUID()
     let imageName: String
     let title: String
     let description: String
+    let color: Color
 }
 
-struct FeatureView: View {
-    let feature: Feature
+struct PremiumFeatureCard: View {
+    let feature: PremiumFeature
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(feature.title)
-                .resizable()
-                .frame(height:120)
-            HStack {
-                    Spacer()
-                    Image(systemName: feature.imageName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                        .fontWeight(.bold)
-                    Text(feature.title)
-                        .font(.system(size: 14))
-                        .fontWeight(.bold)
-                    Spacer()
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [feature.color, feature.color.opacity(0.6)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 50, height: 50)
+
+                Image(systemName: feature.imageName)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundColor(.white)
             }
-            .padding(.horizontal)
+
+            Text(feature.title)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(.white)
+
             Text(feature.description)
-                .font(.caption)
-                .font(.footnote)
-                .padding(.bottom)
-                .padding(.horizontal)
+                .font(.system(size: 10))
+                .foregroundColor(.white.opacity(0.72))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .top)
         }
-        .background(Color.white)
-        .cornerRadius(10)
-        .shadow(radius: 5)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(Color.white.opacity(0.1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                )
+        )
+    }
+}
+
+struct PremiumPlanSelectionCard: View {
+    let product: Product
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    private var periodUnit: Product.SubscriptionPeriod.Unit? {
+        product.subscription?.subscriptionPeriod.unit
+    }
+
+    private var badgeInfo: (text: String, colors: [Color], icon: String)? {
+        guard let unit = periodUnit else { return nil }
+
+        switch unit {
+        case .week:
+            return ("お試し", [Color.teal, Color.green], "leaf.fill")
+        case .month:
+            return ("人気", [Color.blue, Color.indigo], "heart.fill")
+        case .year:
+            return ("最もお得", [Color.orange, Color.red], "star.fill")
+        default:
+            return ("お試し", [Color.teal, Color.green], "leaf.fill")
+        }
+    }
+
+    private var planLabel: String {
+        guard let unit = periodUnit else { return "プラン" }
+
+        switch unit {
+        case .week:
+            return "週間プラン"
+        case .month:
+            return "月額プラン"
+        case .year:
+            return "年額プラン"
+        default:
+            return "週間プラン"
+        }
+    }
+
+    private var periodText: String {
+        guard let unit = periodUnit else { return "" }
+
+        switch unit {
+        case .week:
+            return "/週"
+        case .month:
+            return "/月"
+        case .year:
+            return "/年"
+        default:
+            return ""
+        }
+    }
+
+    private var savingsText: String {
+        guard let unit = periodUnit else { return "" }
+
+        switch unit {
+        case .week:
+            return "まずは1週間から"
+        case .month:
+            return "週間プランの50%オフ"
+        case .year:
+            return "月払いの2ヶ月分が無料"
+        default:
+            return "まずは1週間から"
+        }
+    }
+
+    private var formattedPrice: String {
+        let price = product.displayPrice
+        let numericPrice = price.filter { "0123456789".contains($0) }
+
+        if let value = Int(numericPrice) {
+            let actualPrice: Int
+            switch value {
+            case 10:
+                actualPrice = 980
+            case 98:
+                actualPrice = 9800
+            case 5:
+                actualPrice = 480
+            default:
+                actualPrice = value
+            }
+            return "\(actualPrice)"
+        }
+
+        return price.replacingOccurrences(of: "¥", with: "")
+    }
+
+    var body: some View {
+        Button(action: {
+            generateHapticFeedback()
+            onSelect()
+        }) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .stroke(
+                            isSelected ?
+                            LinearGradient(colors: [.yellow, .orange], startPoint: .top, endPoint: .bottom) :
+                            LinearGradient(colors: [.white.opacity(0.3), .white.opacity(0.2)], startPoint: .top, endPoint: .bottom),
+                            lineWidth: isSelected ? 3 : 2
+                        )
+                        .frame(width: 26, height: 26)
+
+                    if isSelected {
+                        Circle()
+                            .fill(
+                                LinearGradient(colors: [.yellow, .orange], startPoint: .top, endPoint: .bottom)
+                            )
+                            .frame(width: 16, height: 16)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(planLabel)
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.white)
+
+                        if let badgeInfo {
+                            HStack(spacing: 3) {
+                                Image(systemName: badgeInfo.icon)
+                                    .font(.system(size: 9))
+                                Text(badgeInfo.text)
+                                    .font(.system(size: 10, weight: .bold))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(
+                                Capsule()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: badgeInfo.colors,
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                            )
+                        }
+                    }
+
+                    Text(savingsText)
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.7))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+
+                Spacer()
+
+                VStack(alignment: .trailing, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(formattedPrice)
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundColor(.white)
+                        Text("円")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(.white.opacity(0.9))
+                    }
+                    Text(periodText)
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.6))
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(
+                        isSelected ?
+                        LinearGradient(
+                            colors: [Color(hex: "4A3728").opacity(0.9), Color(hex: "2D1F14").opacity(0.95)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ) :
+                        LinearGradient(
+                            colors: [Color.black.opacity(0.5), Color.black.opacity(0.6)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(
+                        isSelected ?
+                        LinearGradient(colors: [.yellow, .orange, .yellow.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing) :
+                        LinearGradient(colors: [.white.opacity(0.2), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom),
+                        lineWidth: isSelected ? 2.5 : 1
+                    )
+            )
+            .shadow(color: isSelected ? .orange.opacity(0.3) : .clear, radius: 8, x: 0, y: 4)
+        }
+        .buttonStyle(.plain)
     }
 }
 
 struct PreView: View {
-    @State private var selectedPlan = 0
+    @State private var selectedProduct: Product?
     @StateObject private var viewModel = SubscriptionViewModel()
-    @StateObject var appState = AppState()
+    @ObservedObject var appState = AppState.shared
     @Environment(\.presentationMode) var presentationMode
     @ObservedObject var audioManager: AudioManager
     @State private var showAlert = false
     @State private var alertMessage = ""
-    @State private var currentIndex = 0
-    @State private var timer: Timer? = nil
-    
-    let features: [Feature] = [
-        Feature(imageName: "rectangle.badge.xmark",
-                title: "広告非表示",
-                description: "ホーム画面やダンジョンが終わった後の広告が非表示になります。"),
-        Feature(imageName: "chart.bar",
-                title: "グラフ機能追加",
-                description: "毎日の回答数や問題分野ごとの正答率をグラフで確認することができます。"),
-        Feature(imageName: "questionmark.circle",
-                title: "復習機能",
-                description: "１度間違えた問題をもう１度解くことができます。\n"),
-        Feature(imageName: "rectangle.badge.xmark",
-                title: "広告非表示",
-                description: "ホーム画面やダンジョンが終わった後の広告が非表示になります。")
-        
+    @State private var animateGlow = false
+
+    private let features: [PremiumFeature] = [
+        PremiumFeature(
+            imageName: "rectangle.badge.xmark",
+            title: "広告非表示",
+            description: "ホーム画面や問題後の広告をオフ",
+            color: .red
+        ),
+        PremiumFeature(
+            imageName: "chart.bar.fill",
+            title: "グラフ機能",
+            description: "回答数や正答率の推移を見える化",
+            color: .blue
+        ),
+        PremiumFeature(
+            imageName: "arrow.counterclockwise.circle.fill",
+            title: "復習機能",
+            description: "間違えた問題をまとめて解き直し",
+            color: .purple
+        )
     ]
-    
+
     var body: some View {
         NavigationView {
-        VStack {
-            // ヘッダー
-            HStack {
-                Button(action: {
-                    self.presentationMode.wrappedValue.dismiss()
-                    audioManager.playCancelSound()
-                }) {
-                    Image(systemName: "chevron.left")
-                        .foregroundColor(Color("fontGray"))
-                    Text("戻る")
-                        .foregroundColor(Color("fontGray"))
-                }
-                .padding(.leading)
-                Spacer()
-                Text("プレミアムプラン")
-                    .font(.headline)
-                Spacer()
-                // レイアウトの対称性を保つために非表示のボタン
-                Button(action: {
-                    self.presentationMode.wrappedValue.dismiss()
-                    audioManager.playCancelSound()
-                }) {
-                    Image(systemName: "chevron.left")
-                        .foregroundColor(Color("fontGray"))
-                    Text("戻る")
-                        .foregroundColor(Color("fontGray"))
-                }
-                .padding(.leading)
-                .opacity(0)
-            }
-            .padding(.top)
-            
-            // ScrollView のコンテンツ
-            ScrollView {
-                // プレミアム画像
-                Image("プレミアム")
-                    .resizable()
-                    .frame(height: isSmallDevice() ? 140 : 150)
-                
-                // キャッチフレーズ
-                VStack(spacing: 5) {
-                    Text("飲み物1本で")
-                    HStack {
-                        Text("アプリでの学習効率アップ")
-                        Image(systemName: "arrow.up.forward")
-                            .padding(.leading, -10)
-                    }
-                }
-                .padding(5)
-                .font(.system(size: 16))
-                .bold()
-                
-                // 料金比較
-                HStack {
-                    Spacer()
-                    Text("　　　　　       ")
-                    Spacer()
-                    Text("通常")
-                        .font(.system(size: 18))
-                        .bold()
-                    Spacer()
-                    Spacer()
-                    Spacer()
-                    Image(systemName: "crown.fill")
-                        .foregroundStyle(.red)
-                        .padding(.trailing, -5)
-                        .padding(.bottom, 2)
-                    Text("プレミアム")
-                        .font(.system(size: 18))
-                        .bold()
-                    Spacer()
-                }
-                .padding(.horizontal)
-                .padding(.top, 5)
-                
-                // 特徴の比較
-                VStack {
-                    HStack {
-                        Text("広告非表示")
-                        HStack{
-                            Spacer()
-                            Image(systemName: "xmark")
-                                .bold()
-                            Spacer()
-                        }
-                        HStack{
-                            Spacer()
-                            Image(systemName: "circle")
-                                .foregroundStyle(.red)
-                                .bold()
-                            Spacer()
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top)
-                    Divider()
-                    
-                    HStack {
-                        Text("グラフ機能")
-                        HStack{
-                            Spacer()
-                            Image(systemName: "xmark")
-                                .bold()
-                            Spacer()
-                        }
-                        HStack{
-                            Spacer()
-                            Image(systemName: "circle")
-                                .foregroundStyle(.red)
-                                .bold()
-                            Spacer()
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 5)
-                    Divider()
-                    
-                    HStack {
-                        Text("復習機能　")
-                        HStack{
-                            Spacer()
-                            Image(systemName: "xmark")
-                                .bold()
-                            Spacer()
-                        }
-                        HStack{
-                            Spacer()
-                            Image(systemName: "circle")
-                                .foregroundStyle(.red)
-                                .bold()
-                            Spacer()
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 5)
-                    .padding(.bottom)
-                }
-                .frame(maxWidth: .infinity)
-                .background(Color.white)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.gray, lineWidth: 1)
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(hex: "87CEEB"),
+                        Color(hex: "98D982"),
+                        Color(hex: "7CB342")
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
-                .padding(.horizontal)
-                .padding(.bottom)
-                
-                // 自動スクロール付きカルーセルセクション
-                TabView(selection: $currentIndex) {
-                    ForEach(Array(features.enumerated()), id: \.1.id) { index, feature in
-                        FeatureView(feature: feature)
-                            .frame(width: UIScreen.main.bounds.width * 0.9,height: 220)
-                            .padding(.horizontal, 10)
-                            .tag(index)
-                    }
-                }
-                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                .frame(height: 230)
-                .onAppear {
-                    startTimer()
-                }
-                .onDisappear {
-                    stopTimer()
-                }
-                .gesture(
-                    DragGesture()
-                        .onChanged { _ in
-                            stopTimer()
-                        }
-                        .onEnded { _ in
-                            startTimer()
-                        }
-                )
-                
-                // ページインジケーターの追加
-                HStack(spacing: 8) {
-                    ForEach(0..<features.count-1, id: \.self) { index in
-                        Circle()
-                            .fill(index == (currentIndex == features.count - 1 ? 0 : currentIndex) ? Color.blue : Color.gray)
-                            .frame(width: 8, height: 8)
-                            .animation(.easeInOut(duration: 0.3), value: currentIndex)
-                    }
-                }.padding(.bottom)
-                
-                // 購入復元と解約リンク
-                HStack {
-                    Text("購入復元時は")
-                    Button(action: {
-                        Task {
-                            do {
-                                try await AppStore.sync()
-                            } catch {
-                                print("購入処理中にエラーが発生しました: \(error)")
+                .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    HStack {
+                        Button(action: {
+                            generateHapticFeedback()
+                            presentationMode.wrappedValue.dismiss()
+                            audioManager.playCancelSound()
+                        }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left")
+                                    .font(.system(size: 14, weight: .bold))
+                                Text("戻る")
+                                    .font(.system(size: 14, weight: .bold))
                             }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule()
+                                    .fill(Color.black.opacity(0.5))
+                                    .overlay(
+                                        Capsule()
+                                            .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                                    )
+                            )
                         }
-                    }) {
-                        Text("こちら　")
-                            .foregroundStyle(Color.blue)
+                        .padding(.leading, 16)
+                        .buttonStyle(.plain)
+
+                        Spacer()
                     }
-                    Text("から")
-                }
-                HStack {
-                    Text("解約時は")
-                    NavigationLink(destination: WebView(urlString: "https://support.apple.com/ja-jp/HT202039")) {
-                        Text("こちら")
-                            .foregroundStyle(Color.blue)
-                    }
-                    Text("をご参考ください")
-                }
-                .padding(.top, 5)
-                
-                // 利用規約とプライバシーポリシーリンク
-                HStack {
-                    Spacer()
-                    NavigationLink(destination: TermsOfServiceView()) {
-                        Text("利用規約")
-                    }
-                    Spacer()
-                    NavigationLink(destination: PrivacyView()) {
-                        Text("プライバシーポリシー")
-                    }
-                    Spacer()
-                }
-                .padding(.top, 5)
-                .foregroundStyle(Color.blue)
-            }
-            
-            // 購入セクション
-            VStack(spacing: 1) {
-                HStack {
-                    Spacer()
-                    Text("月額 ¥")
-                        .bold()
-                        .padding(.top, 8)
-                    Text("200")
-                        .font(.system(size: 30))
-                        .bold()
-                        .padding(.leading, -5)
-                }
-                .padding(.top, 10)
-                .padding(.trailing)
-                
-                ForEach(viewModel.products, id: \.id) { product in
-                    Button(action: {
-                        Task {
-                            do {
-                                try await AppStore.sync()
-                                try await viewModel.purchaseProduct(product, showAlert: $showAlert)
-                                appState.isBannerVisible = false
-                                alertMessage = "広告非表示の反映に少しお時間がかかる場合がございます。\nご了承ください"
-                            } catch StoreKitError.userCancelled {
-                                print("StoreKitError.userCancelled")
-                                // 必要に応じてメッセージを表示
-                            } catch {
-                                print("購入処理中にエラーが発生しました: \(error)")
+                    .padding(.top, 8)
+
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 18) {
+                            Image("プレミアム")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity)
+                                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                                )
+                                .shadow(color: .black.opacity(0.18), radius: 12, x: 0, y: 6)
+                                .padding(.horizontal, 10)
+                                .padding(.top, 12)
+
+                            VStack(spacing: 16) {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    HStack {
+                                        Image(systemName: "crown.fill")
+                                            .foregroundStyle(
+                                                LinearGradient(colors: [.yellow, .orange], startPoint: .top, endPoint: .bottom)
+                                            )
+                                            .font(.system(size: 16))
+
+                                        Text("プレミアム特典")
+                                            .font(.system(size: 16, weight: .bold))
+                                            .foregroundColor(.white)
+                                    }
+                                    .padding(.horizontal, 4)
+
+                                    HStack(alignment: .top, spacing: 10) {
+                                        ForEach(features) { feature in
+                                            PremiumFeatureCard(feature: feature)
+                                        }
+                                    }
+                                    .padding(.horizontal, 4)
+                                }
+                                .padding(.top, 16)
+
+                                Rectangle()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [.clear, .white.opacity(0.3), .clear],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                                    .frame(height: 1)
+                                    .padding(.vertical, 4)
+
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text("プランを選択")
+                                        .font(.system(size: 16, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 4)
+
+                                    if viewModel.isLoadingProducts && viewModel.products.isEmpty {
+                                        HStack {
+                                            Spacer()
+                                            ProgressView()
+                                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                            Text("読み込み中...")
+                                                .foregroundColor(.white.opacity(0.7))
+                                            Spacer()
+                                        }
+                                        .padding(.vertical, 30)
+                                    } else if !viewModel.products.isEmpty {
+                                        ForEach(sortedProducts(), id: \.id) { product in
+                                            PremiumPlanSelectionCard(
+                                                product: product,
+                                                isSelected: selectedProduct?.id == product.id
+                                            ) {
+                                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                                    selectedProduct = product
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        VStack(spacing: 12) {
+                                            Text(viewModel.productLoadErrorMessage ?? "商品情報を取得できませんでした。")
+                                                .font(.system(size: 13, weight: .semibold))
+                                                .foregroundColor(.white.opacity(0.78))
+                                                .multilineTextAlignment(.center)
+
+                                            Button("再読み込み") {
+                                                loadProducts()
+                                            }
+                                            .font(.system(size: 13, weight: .bold))
+                                            .foregroundColor(Color(hex: "2D1F14"))
+                                            .padding(.horizontal, 18)
+                                            .padding(.vertical, 10)
+                                            .background(
+                                                Capsule()
+                                                    .fill(Color.white.opacity(0.92))
+                                            )
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 20)
+                                    }
+                                }
+
+                                Button(action: {
+                                    guard let product = selectedProduct else { return }
+
+                                    Task {
+                                        do {
+                                            try await AppStore.sync()
+                                            try await viewModel.purchaseProduct(product, showAlert: $showAlert)
+                                            await appState.refreshSubscriptionState()
+                                            alertMessage = "広告非表示の反映に少しお時間がかかる場合がございます。\nご了承ください"
+                                        } catch StoreKitError.userCancelled {
+                                            print("StoreKitError.userCancelled")
+                                        } catch {
+                                            print("購入処理中にエラーが発生しました: \(error)")
+                                        }
+                                    }
+                                }) {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "crown.fill")
+                                            .font(.system(size: 18))
+
+                                        VStack(spacing: 2) {
+                                            Text("プレミアムプランに登録")
+                                                .font(.system(size: 17, weight: .bold))
+                                            Text("いつでも解約できます")
+                                                .font(.system(size: 11))
+                                                .opacity(0.8)
+                                        }
+                                    }
+                                    .foregroundColor(Color(hex: "2D1F14"))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 16)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .fill(
+                                                LinearGradient(
+                                                    colors: [Color(hex: "FFD700"), Color(hex: "FFA500")],
+                                                    startPoint: .topLeading,
+                                                    endPoint: .bottomTrailing
+                                                )
+                                            )
+                                            .shadow(color: .orange.opacity(0.5), radius: animateGlow ? 12 : 6, x: 0, y: 4)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(Color.white.opacity(0.5), lineWidth: 1)
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(selectedProduct == nil)
+                                .opacity(selectedProduct == nil ? 0.6 : 1)
+                                .padding(.top, 8)
+
+                                VStack(spacing: 10) {
+                                    HStack(spacing: 4) {
+                                        Text("購入復元は")
+                                            .foregroundColor(.white.opacity(0.7))
+
+                                        Button("こちら") {
+                                            Task {
+                                                do {
+                                                    try await AppStore.sync()
+                                                    await appState.refreshSubscriptionState()
+                                                } catch {
+                                                    print("購入復元中にエラーが発生しました: \(error)")
+                                                }
+                                            }
+                                        }
+                                        .foregroundColor(.cyan)
+
+                                        Text("・解約は")
+                                            .foregroundColor(.white.opacity(0.7))
+
+                                        NavigationLink(destination: WebView(urlString: "https://support.apple.com/ja-jp/HT202039")) {
+                                            Text("こちら")
+                                                .foregroundColor(.cyan)
+                                        }
+                                    }
+                                    .font(.system(size: 13))
+
+                                    HStack(spacing: 16) {
+                                        NavigationLink(destination: TermsOfServiceView()) {
+                                            Text("利用規約")
+                                                .foregroundColor(.white.opacity(0.6))
+                                        }
+
+                                        Text("・")
+                                            .foregroundColor(.white.opacity(0.4))
+
+                                        NavigationLink(destination: PrivacyView()) {
+                                            Text("プライバシーポリシー")
+                                                .foregroundColor(.white.opacity(0.6))
+                                        }
+                                    }
+                                    .font(.system(size: 12))
+                                }
+                                .padding(.top, 12)
+                                .padding(.bottom, 30)
                             }
+                            .background(
+                                RoundedRectangle(cornerRadius: 24)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(hex: "1A1A2E").opacity(0.95),
+                                                Color(hex: "16213E").opacity(0.98)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                                    .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: -10)
+                                    .padding(-10)
+                            )
+                            .padding(10)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 24)
+                                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                            )
+                            .padding(.horizontal, 14)
+                            .padding(.bottom, 24)
                         }
-                    }) {
-                        VStack {
-                            Text("プレミアムプランに登録する")
-                                .padding(.bottom, 1)
-                            Text("※いつでも解約することができます")
-                                .font(.system(size: 12))
-                        }
-                        .font(.system(size: 16))
-                        .bold()
-                        .foregroundColor(.white)
-                        .padding(10)
-                        .frame(maxWidth: .infinity)
-                        .background(Color("preAdd"))
-                        .cornerRadius(10)
-                        .padding(.horizontal)
                     }
                 }
             }
-            .padding(.top, 1)
-            .background(
-                RoundedRectangle(cornerRadius: 18)
-                    .frame(height: 1),
-                alignment: .top
-            )
-            .padding(.bottom)
-        }
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .alert(isPresented: $showAlert) {
-            Alert(title: Text("プレミアムプラン登録ありがとうございます！"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
+            Alert(
+                title: Text("プレミアムプラン登録ありがとうございます！"),
+                message: Text(alertMessage),
+                dismissButton: .default(Text("OK"))
+            )
         }
-        .background(Color("Color2"))
-        .foregroundColor(Color("fontGray"))
         .onAppear {
-            Task {
-                await viewModel.loadProducts()
+            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                animateGlow = true
             }
+
+            loadProducts()
+        }
+    }
+
+    private func sortedProducts() -> [Product] {
+        let order: [Product.SubscriptionPeriod.Unit: Int] = [
+            .week: 0,
+            .month: 1,
+            .year: 2
+        ]
+
+        return viewModel.products.sorted { product1, product2 in
+            let unit1 = product1.subscription?.subscriptionPeriod.unit
+            let unit2 = product2.subscription?.subscriptionPeriod.unit
+            let priority1 = order[unit1 ?? .day] ?? 999
+            let priority2 = order[unit2 ?? .day] ?? 999
+            return priority1 < priority2
+        }
+    }
+
+    private func loadProducts() {
+        Task {
+            await viewModel.loadProducts()
+            syncSelectedProduct()
+        }
+    }
+
+    private func syncSelectedProduct() {
+        guard !viewModel.products.isEmpty else {
+            selectedProduct = nil
+            return
+        }
+
+        if let selectedProduct,
+           viewModel.products.contains(where: { $0.id == selectedProduct.id }) {
+            return
+        }
+
+        if let weeklyProduct = viewModel.products.first(where: {
+            $0.subscription?.subscriptionPeriod.unit == .week
+        }) {
+            selectedProduct = weeklyProduct
+        } else {
+            selectedProduct = viewModel.products.first
         }
     }
 }
-    
-    // カルーセルのタイマーと無限ループの実装
-    extension PreView {
-        func startTimer() {
-            timer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { _ in
-                withAnimation {
-                    currentIndex += 1
-                }
-                
-                // 無限ループの実装
-                if currentIndex >= features.count {
-                    currentIndex = 0
-                }
-            }
-        }
-        
-        func stopTimer() {
-            timer?.invalidate()
-            timer = nil
-        }
+
+struct PreView_Previews: PreviewProvider {
+    static var previews: some View {
+        PreView(audioManager: AudioManager())
     }
-    
-    // ヘルパー関数
-    extension PreView {
-        func isSmallDevice() -> Bool {
-            return UIScreen.main.bounds.width < 390
-        }
-        
-        func fontSizeSE(for text: String, isIPad: Bool) -> CGFloat {
-            let baseFontSize: CGFloat = isIPad ? 34 : 30
-            
-            let englishAlphabet = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-            let textCharacterSet = CharacterSet(charactersIn: text)
-            
-            if englishAlphabet.isSuperset(of: textCharacterSet) {
-                return baseFontSize
-            } else {
-                if text.count >= 14 {
-                    return baseFontSize - 12
-                } else if text.count >= 12 {
-                    return baseFontSize - 10
-                } else if text.count >= 10 {
-                    return baseFontSize - 8
-                } else if text.count >= 8 {
-                    return baseFontSize - 6
-                } else {
-                    return baseFontSize
-                }
-            }
-        }
-    }
-    
-    struct PreView_Previews: PreviewProvider {
-        static var previews: some View {
-            PreView(audioManager: AudioManager())
-        }
-    }
+}

@@ -17,7 +17,7 @@ struct UsersWithoutAvatarsView: View {
             Group {
                 if isLoading {
 //                    ProgressView("読み込み中...")
-                } else if authManager.userNameTest == "" {
+                } else if authManager.usersWithoutAvatars.isEmpty {
                     Text("アバターを持っていないユーザーはいません。")
                         .foregroundColor(.gray)
                 } else {
@@ -57,12 +57,8 @@ struct UsersWithoutAvatarsView: View {
     /// ユーザー一覧を取得する
     func fetchUsers() {
         isLoading = true
-        authManager.fetchUsersWithoutAvatars { success in
-            isLoading = false
-            if !success {
-                showError = true
-            }
-        }
+        // fetchUsersWithoutAvatars は未実装のため暫定スキップ
+        isLoading = false
     }
 }
 

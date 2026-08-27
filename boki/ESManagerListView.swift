@@ -37,12 +37,16 @@ struct ESManagerListView: View {
     @State private var isButtonClickable: Bool = false
     @State private var showAlert: Bool = false
     @State private var preFlag: Bool = false
-    @State private var userPreFlag: Int = 0
+    @ObservedObject var appState = AppState.shared
     @State private var isLoading: Bool = true
 
     init(isPresenting: Binding<Bool>) {
         _isPresenting = isPresenting
         _lastClickedDate = State(initialValue: Date())
+    }
+
+    private var hasPremiumAccess: Bool {
+        appState.hasPremiumAccess
     }
 
 
@@ -66,7 +70,7 @@ struct ESManagerListView: View {
                             .padding(.top)
                             Button(action: {
                                 audioManager.playKetteiSound()
-                                if userPreFlag != 1 {
+                                if !hasPremiumAccess {
                                     preFlag = true
                                 } else {
                                     if !isIncorrectAnswersEmpty {
@@ -93,7 +97,7 @@ struct ESManagerListView: View {
                                                 .resizable()
                                                 .frame(height: isIPad() ? 200 : 70)
                                         }
-                                        if userPreFlag != 1 {
+                                        if !hasPremiumAccess {
                                             ZStack{
                                                 Color.black.opacity(0.45)
                                                     .cornerRadius(30)
@@ -293,67 +297,15 @@ struct ESManagerListView: View {
                     }
                 }
                 if tutorialNum == 2 {
-                    GeometryReader { geometry in
-                        Color.black.opacity(0.5)
-                        // スポットライトの領域をカットアウ
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .frame(width: buttonRect.width - 20, height: buttonRect.height)
-                                    .position(x: buttonRect.midX, y: isSmallDevice() ? buttonRect.midY-120 : buttonRect.midY-155)
-                                    .blendMode(.destinationOut)
-                            )
-                            .ignoresSafeArea()
-                            .compositingGroup()
-                            .background(.clear)
-                    }
-                    VStack {
-                        Spacer()
-                            .frame(height:isSmallDevice() ? buttonRect.minY + bubbleHeight-50 : buttonRect.minY + bubbleHeight-90)
-                        VStack(alignment: .trailing, spacing: .zero) {
-    //                            Image("上矢印")
-    //                                .resizable()
-    //                                .frame(width: 20, height: 20)
-    //                                .padding(.trailing, 306.0)
-                            Text("「IT基礎知識の問題（初級）」をクリックしてください。")
-                                .font(.callout)
-                                .padding(5)
-                                .font(.system(size: 24.0))
-                                .padding(.all, 16.0)
-                                .background(Color("Color2"))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Color.gray, lineWidth: 15)
-                                )
-                                .cornerRadius(20)
-                                .padding(.horizontal, 16)
-                                .foregroundColor(Color("fontGray"))
-                                .shadow(radius: 10)
+                    BokiTutorialSpotlightOverlay(
+                        highlightRect: buttonRect,
+                        stepNumber: 3,
+                        message: "問題カテゴリをタップ",
+                        subtitle: "学習する問題カテゴリを選択しましょう"
+                    ) {
+                        tutorialNum = 0
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in
                         }
-                        .background(GeometryReader { geometry in
-                            Path { _ in
-                                DispatchQueue.main.async {
-                                    self.bubbleHeight = geometry.size.height - 40
-                                }
-                            }
-                        })
-                        Spacer()
-                    }
-                    .ignoresSafeArea()
-                    VStack{
-                        HStack{
-                            Button(action: {
-                                tutorialNum = 0 // タップでチュートリアルを終了
-                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                                }
-                            }) {
-                                Image("スキップ")
-                                    .resizable()
-                                    .frame(width:200,height:60)
-                                    .padding(.leading)
-                            }
-                            Spacer()
-                        }
-                        Spacer()
                     }
                 }
                     
@@ -374,10 +326,11 @@ struct ESManagerListView: View {
 //                print("isButtonClickable:\(isButtonClickable)")
                 reward.LoadReward()
                 fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
-                    authManager.fetchPreFlag()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        userPreFlag = authManager.userPreFlag
-                        isLoading = false
+                    Task {
+                        await appState.refreshSubscriptionState()
+                        await MainActor.run {
+                            isLoading = false
+                        }
                     }
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { // 1秒後に
@@ -415,7 +368,7 @@ struct ESManagerListView: View {
                     audioPlayerKettei?.volume = 1.0
                 }
             }
-            .sheet(isPresented: $preFlag) {
+            .fullScreenCover(isPresented: $preFlag) {
                 PreView(audioManager: audioManager)
             }
                 .navigationBarBackButtonHidden(true)

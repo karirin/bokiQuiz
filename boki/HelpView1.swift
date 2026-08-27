@@ -8,34 +8,31 @@
 import SwiftUI
 
 struct HelpView: View {
-    @State private var isSheetPresented = false
-    
+    var onTap: (() -> Void)? = nil
+
     var body: some View {
-        ZStack{
-            Image(systemName: "circle.fill")
-                .cornerRadius(30.0)
-                .font(.system(size: 30))
-                .foregroundColor(.white)
-            VStack {
-                Button(action: {
-                    self.isSheetPresented = true
-                }, label:  {
-//                    Image(systemName: "questionmark.circle")
-//                        .cornerRadius(30.0)
-//                        .foregroundColor(Color("fontGray"))
-//                        .font(.system(size: 40))
-                    Image("ハテナ")
-                        .resizable()
-                        .frame(width:50,height: 50)
-                })
-                
-                
-                //.shadow(color: Color(.black).opacity(0.2), radius: 8, x: 0, y: 4)
-                .sheet(isPresented: $isSheetPresented, content: {
-                    SwipeableView()
-                    
-                })
+        Button(action: {
+            generateHapticFeedback()
+            onTap?()
+        }) {
+            HStack(spacing: 6) {
+                Image(systemName: "questionmark.circle.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                Text("ヘルプ")
+                    .font(.system(size: 13, weight: .semibold))
             }
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(
+                LinearGradient(
+                    colors: [Color.blue, Color.cyan],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .cornerRadius(20)
+            .shadow(color: .blue.opacity(0.3), radius: 4, x: 0, y: 2)
         }
     }
 }

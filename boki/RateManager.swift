@@ -128,7 +128,7 @@ class RateManager {
 
             ratesRef.observeSingleEvent(of: .value, with: { snapshot in
                 var quizData = [QuizITLevel: QuizData]()
-print("snapshot:\(snapshot)")
+                print("snapshot:\(snapshot)")
                 print("QuizITLevel.allCases:\(QuizITLevel.allCases)")
                 for level in QuizITLevel.allCases {
                     if let levelData = snapshot.childSnapshot(forPath: level.description).value as? [String: Int],
