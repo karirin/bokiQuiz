@@ -8,6 +8,8 @@
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-4898800212808837~1597986300</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>お客様に合わせた広告の表示と広告効果の測定のために、端末識別子を使用します。</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

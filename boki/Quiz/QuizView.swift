@@ -1,0 +1,2122 @@
+//
+//  QuizView.swift main
+//  it
+//
+//  Created by hashimo ryoya on 2023/09/16.
+//
+
+import SwiftUI
+import AVFoundation
+import Firebase
+
+struct IncorrectAnswer {
+    var userId: String
+    var quizQuestion: String
+    var choices: [String]
+    var correctAnswerIndex: Int
+    var explanation: String
+    var sourceQuizLevel: String? = nil
+}
+
+struct ViewPositionKey0: PreferenceKey {
+    static var defaultValue: [CGRect] = []
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+struct ViewPositionKey1: PreferenceKey {
+    static var defaultValue: [CGRect] = []
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+struct ViewPositionKey2: PreferenceKey {
+    static var defaultValue: [CGRect] = []
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+struct ViewPositionKey3: PreferenceKey {
+    static var defaultValue: [CGRect] = []
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+    struct TimerArc: Shape {
+        var startAngle: Angle
+        var endAngle: Angle
+        
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: rect.width / 2, startAngle: startAngle, endAngle: endAngle, clockwise: false)
+            return path
+        }
+    }
+
+struct QuizView: View {
+    let quizzes: [QuizQuestion]
+    let quizLevel: QuizLevel
+    // `let` + 既定値だとメンバーワイズ初期化子から除外され、呼び出し側で指定できない
+    var isInfiniteMode: Bool = false
+    @State private var selectedAnswerIndex: Int? = nil
+    @State private var currentQuizIndex: Int = 0
+    @State private var showCompletionMessage: Bool = false
+    @State private var showSubFlag: Bool = false
+    @State private var remainingSeconds: Int = 30
+    @State private var timer: Timer? = nil
+    @State private var navigateToQuizResultView: Bool = false
+    @ObservedObject var authManager : AuthManager
+    @ObservedObject var audioManager : AudioManager
+    @State private var showModal: Bool = false
+    @State private var showTutorial: Bool = false
+    @State private var quizResults: [QuizResult] = []
+    @State private var answerCount: Int = 0
+    @State private var incorrectCount: Int = 0
+    @State private var incorrectAnswerCount: Int = 0
+    @State private var correctAnswerCount: Int = 0
+    @State private var leagueSessionId = UUID().uuidString
+    @State private var countdownValue: Int = 3
+    @State private var showCountdown: Bool = false
+    @State private var playerHP: Int = 1000
+    @State private var playerMaxHP: Int = 1000
+    @State private var monsterHP: Int = 3000
+    @State private var monsterUnderHP: Int = 30
+    @State private var monsterAttack: Int = 30
+    @State var showAlert: Bool = false
+    @State private var userName: String = ""
+    @State private var avator: [[String: Any]] = []
+    @State private var monsterBackground: String = ""
+    @State private var userMoney: Int = 0
+    @State private var userHp: Int = 100
+    @State private var userMaxHp: Int = 100
+    @State private var userFlag: Int = 0
+    @EnvironmentObject var appState: AppState
+    @EnvironmentObject private var connectivity: ConnectivityMonitor
+    @State private var avatarHp: Int = 100
+    @State private var userAttack: Int = 30
+    @State private var tutorialNum: Int = 0
+    @State private var monsterType: Int = 0
+    @State private var playerExperience: Int = 0
+    @State private var playerMoney: Int = 0
+    @State private var shakeEffect: Bool = false
+    @State private var showAttackImage: Bool = false
+    @State var showExplanationModal: Bool = false
+    @State private var showMonsterDownImage: Bool = false
+    @State private var showIncorrectBackground: Bool = false
+    @State private var hasAnswered: Bool = false
+    @Binding var isPresenting: Bool
+    @State var showHomeModal: Bool = false
+    @State private var isSoundOn: Bool = true
+    @State private var showTutorial1 = true
+    @State private var showTutorial2 = false
+    @State private var showTutorial3 = false
+    @State private var showTutorial4 = false
+    @State private var buttonRect: CGRect = .zero
+    @State private var buttonRect1: CGRect = .zero
+    @State private var buttonRect2: CGRect = .zero
+    @State private var buttonRect3: CGRect = .zero
+    @State private var tutorialPulse: Bool = false
+    @State private var bubbleHeight: CGFloat = 0.0
+    @State private var startTime = Date()
+    @State private var endTime: Date?
+    @State private var elapsedTime: TimeInterval?
+    @State private var navigateToQuizResult = false
+    @ObservedObject var interstitial: Interstitial
+    @State private var rewardFlag: Int = 0
+    @State private var comboCount: Int = 0
+    @State private var comboPulse: Bool = false
+    @State private var comboBurstTitle: String = ""
+    @State private var comboBurstSubtitle: String = ""
+    @State private var comboBurstColors: [Color] = [Color.blue, Color.cyan]
+    @State private var showComboBurst: Bool = false
+    
+    
+    var currentQuiz: QuizQuestion {
+        guard quizzes.indices.contains(currentQuizIndex) else {
+            return QuizQuestion(
+                question: "問題を読み込めませんでした",
+                choices: ["終了する"],
+                correctAnswerIndex: 0,
+                explanation: "問題データの読み込みに失敗しました。"
+            )
+        }
+        return quizzes[currentQuizIndex]
+    }
+
+    private var explanationQuizIndex: Binding<Int> {
+        Binding(
+            get: { currentQuizIndex },
+            set: { newIndex in
+                if isInfiniteMode, !quizzes.isEmpty {
+                    currentQuizIndex = newIndex % quizzes.count
+                } else {
+                    currentQuizIndex = newIndex
+                }
+            }
+        )
+    }
+    
+    var body: some View {
+        NavigationView{
+            ZStack{
+                Image("\(monsterBackground)")
+                     .resizable()
+                     .edgesIgnoringSafeArea(.all)
+                VStack {
+                    HStack {
+                        Button(action: {
+                            generateHapticFeedback()
+                            showHomeModal.toggle()
+                            audioManager.playSound()
+                        }) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.white)
+                                    .frame(width: 52, height: 52)
+                                    .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+
+                                Image(systemName: "gearshape.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundColor(Color("fontGray"))
+                            }
+                        }
+                        .padding(.leading)
+                        .foregroundColor(.gray)
+                        Spacer()
+                        if isInfiniteMode {
+                            HStack(spacing: 6) {
+                                Image(systemName: "infinity")
+                                Text("開発者モード")
+                            }
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Color(hex: "ff6b6b"))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color.white.opacity(0.9))
+                            .clipShape(Capsule())
+                        } else {
+                            TimerView(remainingSeconds: $remainingSeconds)
+                                .background(GeometryReader { geometry in
+                                    Color.clear.preference(key: ViewPositionKey3.self, value: [geometry.frame(in: .global)])
+                                })
+                        }
+                    }
+                    .padding(.trailing)
+                    //                    .padding(.top,40)
+                    Spacer()
+                    VStack{
+                        QuestionCardView(
+                            question: currentQuiz.question,
+                            selectedAnswerIndex: selectedAnswerIndex,
+                            correctAnswerIndex: currentQuiz.correctAnswerIndex
+                        )
+                        .background(GeometryReader { geometry in
+                            Color.clear.preference(key: ViewPositionKey0.self, value: [geometry.frame(in: .global)])
+                        })
+                        .padding(.horizontal, 16)
+                        ZStack {
+                            ZStack{
+                                Image("\(quizLevel)Monster\(monsterType)")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .shadow(radius: 10)
+                                    .scaleEffect(comboPulse ? 1.04 : 1.0)
+                                    .animation(.spring(response: 0.32, dampingFraction: 0.55), value: comboPulse)
+                                    .frame(width: isSmallDevice() ? 100 : 160)
+
+                                // 問題に正解して敵キャラにダメージ
+                                if let selected = selectedAnswerIndex {
+                                    if selected == currentQuiz.correctAnswerIndex {
+                                        if showAttackImage {
+                                            Image("attack1")
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(height:isSmallDevice() ? 80 : 130)
+                                        }
+                                    }
+                                }
+                                // 敵キャラを倒した
+                                if showMonsterDownImage && monsterHP <= 0 {
+                                    Image("倒す")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(height:80)
+                                }
+
+                            }
+
+                            // コンボバッジをモンスターの右に表示（ZStackで重ねて表示位置がずれない）
+                            if comboCount >= 2 {
+                                MonsterComboBadgeView(
+                                    comboCount: comboCount,
+                                    multiplier: MonsterComboSystem.multiplier(for: comboCount),
+                                    isPulsing: comboPulse
+                                )
+                                .offset(x: isSmallDevice() ? 90 : 120, y: 40)
+                                .transition(.scale.combined(with: .opacity))
+                                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: comboCount)
+                            }
+                        }
+                        if quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer && quizLevel != .incorrectESAnswer && quizLevel != .incorrectITStrategyAnswer {
+                            ZStack{
+                                VStack{
+                                    HStack{
+                                        ProgressBar3(value: Double(monsterHP), maxValue: Double(monsterUnderHP), color: Color("hpMonsterColor"))
+                                            .frame(height: 20)
+                                        Text("\(monsterHP)/\(monsterUnderHP)")
+                                            .padding(.horizontal,10)
+                                            .padding(.vertical, 3)
+                                            .foregroundColor(Color(.white))
+                                            .background(Color.black.opacity(0.5))
+                                            .cornerRadius(30)
+                                    }
+                                    .padding(.horizontal)
+                                    // 味方キャラのHP
+                                    HStack{
+                                        Image(avator.isEmpty ? "defaultIcon" : (avator.first?["name"] as? String) ?? "")
+                                            .resizable()
+                                            .frame(width: 30,height:30)
+                                        ProgressBar3(value: Double(playerHP), maxValue: Double(self.userMaxHp), color: Color("hpUserColor"))
+                                            .frame(height: 20)
+                                        Text("\(playerHP)/\(self.userMaxHp)")
+                                            .padding(.horizontal,10)
+                                            .padding(.vertical, 3)
+                                            .foregroundColor(Color(.white))
+                                            .background(Color.black.opacity(0.5))
+                                            .cornerRadius(30)
+                                    }
+                                    .padding(.horizontal)
+                                }
+                                    // 味方がダメージをくらう
+                                    if let selected = selectedAnswerIndex, selected != currentQuiz.correctAnswerIndex {
+                                        if showAttackImage{
+                                            //                                    Image("\(quizLevel)MonsterAttack\(monsterType)")
+                                            Image("beginnerMonsterAttack\(monsterType)")
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(height:90)
+         
+                                                .padding(.bottom, -30)
+                                    }
+                                }
+                            }
+                            .background(GeometryReader { geometry in
+                                Color.clear.preference(key: ViewPositionKey2.self, value: [geometry.frame(in: .global)])
+                            })
+                        } else {
+                            HStack {
+                                VStack{
+                                    Text("問題数")
+                                    Text("\(incorrectCount)")
+                                        .font(.system(size: 24))
+                                }
+                                .foregroundColor(Color("fontGray"))
+                                ProgressBar3(value: Double(incorrectCount), maxValue: Double(self.incorrectAnswerCount), color: Color("loading"))
+                                    .frame(height: 20)
+                            }
+                            .padding()
+                        }
+                    }
+                    Spacer()
+                    ScrollView{
+                        VStack{
+
+                            AnswerSelectionView(choices: currentQuiz.choices, correctAnswerIndex: hasAnswered ? currentQuiz.correctAnswerIndex : nil) { index in
+                                answerSelectionAction(index: index)
+                            }
+                            
+                            //            AnswerSelectionView(choices: currentQuiz.choices) { index in
+                            //                                            answerSelectionAction(index: index)
+                            //                                        }
+                            .onAppear{
+                                
+                                showTutorial = true
+                                //                print("AnswerSelectionView currentQuiz.choices:\(currentQuiz.choices)")
+                            }
+                            .frame(maxWidth: .infinity)
+                            .shadow(radius: 1)
+                            .background(GeometryReader { geometry in
+                                Color.clear.preference(key: ViewPositionKey1.self, value: [geometry.frame(in: .global)])
+                            })
+                            Spacer()
+                            
+                            if showCompletionMessage {
+                                    NavigationLink("", destination: QuizResultView(results: quizResults, authManager: authManager, isPresenting: $isPresenting, navigateToQuizResultView: $navigateToQuizResultView, playerExperience: playerExperience, playerMoney: playerMoney, elapsedTime: 0, quizBossLevel: .none, quizLevel: quizLevel, interstitial: interstitial).navigationBarBackButtonHidden(true), isActive: $navigateToQuizResultView)
+                            }
+                            Spacer()
+                        }
+                    }
+                    .frame(maxWidth: .infinity,maxHeight:.infinity)
+                    .padding(.bottom)
+                    
+                    .sheet(isPresented: $showModal) {
+                        ExperienceModalView(showModal: $showModal, addedExperience: 10, addedMoney: 10, authManager: authManager)
+                    }
+                }.background(showIncorrectBackground ? Color(.red).opacity(0.1) : Color(.white).opacity(0))
+                    .onPreferenceChange(ViewPositionKey0.self) { positions in
+                        self.buttonRect = positions.first ?? .zero
+                    }
+                    .onPreferenceChange(ViewPositionKey1.self) { positions in
+                        self.buttonRect1 = positions.first ?? .zero
+                    }
+                    .onPreferenceChange(ViewPositionKey2.self) { positions in
+                        self.buttonRect2 = positions.first ?? .zero
+                    }
+                    .onPreferenceChange(ViewPositionKey3.self) { positions in
+                        self.buttonRect3 = positions.first ?? .zero
+                    }
+                if showExplanationModal {
+                    ZStack {
+                        Color.black.opacity(0.7).edgesIgnoringSafeArea(.all)
+                        if let selectedIndex = selectedAnswerIndex, selectedIndex < currentQuiz.choices.count {
+                            ModalExplanationView(
+                                isPresented: $showExplanationModal,
+                                selectedAnswerIndex: $selectedAnswerIndex, showAlert: $showAlert, audioManager: audioManager , question: quizzes[currentQuizIndex].question, userAnswer: currentQuiz.choices[selectedIndex],
+                                correctAnswer: quizzes[currentQuizIndex].choices[quizzes[currentQuizIndex].correctAnswerIndex],
+                                explanation: quizzes[currentQuizIndex].explanation, currentQuizIndex: explanationQuizIndex,
+                                userFlag: $userFlag, pauseTimer:pauseTimer, startTimer: startTimer
+                            )
+                        }else{
+                            ModalReturnView(
+                                isPresented: $showExplanationModal, pauseTimer:pauseTimer, startTimer: startTimer)
+                        }
+                    }
+                }
+                if showHomeModal {
+                    ZStack {
+                        Color.black.opacity(0.7)
+                            .edgesIgnoringSafeArea(.all)
+                        ModalView(isSoundOn: $isSoundOn, isPresented: $showHomeModal, isPresenting: $isPresenting, audioManager: audioManager, showHomeModal: $showHomeModal,tutorialNum: $tutorialNum,pauseTimer:pauseTimer,resumeTimer: resumeTimer, userFlag: $userFlag)
+                    }
+                }
+                if showSubFlag {
+                    ZStack {
+                        Color.black.opacity(0.7)
+                            .edgesIgnoringSafeArea(.all)
+                        SubModalView(isSoundOn: $isSoundOn, isPresented: $showSubFlag, isPresenting: $isPresenting, audioManager: audioManager, showHomeModal: $showHomeModal,pauseTimer:pauseTimer,resumeTimer: resumeTimer, userFlag: $userFlag)
+                    }
+                }
+// MARK: - Quiz Tutorial Overlays
+                if tutorialNum == 4 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect,
+                        cornerRadius: 16,
+                        stepNumber: 4,
+                        icon: "doc.text.fill",
+                        title: "問題が出題されます",
+                        description: "ここに問題文が表示されます",
+                        accentColors: [Color(hex: "667eea"), Color(hex: "764ba2")],
+                        messagePlacement: .below
+                    )
+                }
+                if tutorialNum == 5 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect1,
+                        cornerRadius: 20,
+                        stepNumber: 5,
+                        icon: "hand.tap.fill",
+                        title: "選択肢をタップ",
+                        description: "正解と思うものを選んでください",
+                        accentColors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
+                        messagePlacement: .above
+                    )
+                }
+                if tutorialNum == 6 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect2,
+                        cornerRadius: 16,
+                        stepNumber: 6,
+                        icon: "heart.fill",
+                        title: "バトルのルール",
+                        description: "正解で敵にダメージ、不正解で自分がダメージ\nHPが0になるとゲームオーバーです",
+                        accentColors: [Color(hex: "fa709a"), Color(hex: "fee140")],
+                        messagePlacement: .below
+                    )
+                }
+                if tutorialNum == 7 && showTutorial == true {
+                    quizTutorialOverlay(
+                        spotlightRect: buttonRect3,
+                        cornerRadius: 30,
+                        stepNumber: 7,
+                        icon: "timer",
+                        title: "制限時間に注意",
+                        description: "時間切れになると自分がダメージを受けます",
+                        accentColors: [Color(hex: "f093fb"), Color(hex: "f5576c")],
+                        messagePlacement: .below
+                    )
+                }
+                if showCountdown {
+                    ZStack {
+                        // 背景
+                        Color.black.opacity(0.7)
+                            .edgesIgnoringSafeArea(.all)
+                        // カウントダウンの数字
+                        Text("\(countdownValue)")
+                            .font(.system(size: 100))
+                            .foregroundColor(.white)
+                            .bold()
+                    }
+                }
+            }
+            .fontWeight(.bold)
+            .onTapGesture {
+                //                audioManager.playSound()
+                if showCountdown == false {
+                    if tutorialNum == 4 {
+                        tutorialNum = 5
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 5) { success in
+                        }
+                    } else if tutorialNum == 5 {
+                        tutorialNum = 6
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 6) { success in
+                        }
+                    } else if tutorialNum == 6 {
+                        tutorialNum = 7
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 7) { success in
+                        }
+                    } else if tutorialNum == 7 {
+                        resumeTimer()
+                        tutorialNum = 0
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
+                        }
+                    }
+                }
+            }
+            .onAppear {
+                if connectivity.isConnected && appState.shouldShowAds {
+                    interstitial.preloadIfNeeded()
+                }
+                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                    tutorialPulse = true
+                }
+                if isInfiniteMode {
+                    showCountdown = false
+                } else {
+                    startCountdown()
+                }
+                self.monsterType = 1 // すぐに1に戻す
+                if !connectivity.isConnected {
+                    self.userMaxHp = self.userHp
+                    self.playerHP = self.userHp
+                    self.startTime = Date()
+                    return
+                }
+                authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
+                    self.userName = name ?? ""
+                    self.avator = avatar ?? [[String: Any]]()
+                    print("avator:\(avator)")
+                    self.userMoney = money ?? 0
+                    self.userHp = hp ?? 100
+                    self.userAttack = attack ?? 20
+                    self.tutorialNum = tutorialNum ?? 0
+                    if let additionalAttack = self.avator.first?["attack"] as? Int {
+                        self.userAttack = self.userAttack + additionalAttack
+                    }
+                    if let additionalHealth = self.avator.first?["health"] as? Int {
+                        self.userMaxHp = self.userHp + additionalHealth
+                    }
+                    if let additionalHealth = self.avator.first?["health"] as? Int {
+                        self.playerHP = self.userHp + additionalHealth
+                    } else {
+                        self.playerHP = self.userHp
+                    }
+                    if self.tutorialNum == 0 {
+                        //                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                        startTimer() // Viewが表示されたときにタイマーを開始
+                        //                        }
+                    }
+                    if self.tutorialNum == 2 {
+                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
+                            // データベースのアップデートが成功したかどうかをハンドリング
+                        }
+                    }
+                }
+                self.startTime = Date()
+                authManager.fetchUserRewardFlag()
+                
+                if let userId = authManager.currentUserId {
+                    if quizLevel == .incorrectITAnswer {
+                        fetchNumberOfIncorrectITAnswers(userId: userId) { count in
+                            self.incorrectAnswerCount = count
+                            incorrectCount = count
+                        }
+                        userAttack = 0
+                    } else if quizLevel == .incorrectInfoAnswer {
+                        fetchNumberOfIncorrectInfoAnswers(userId: userId) { count in
+                            self.incorrectAnswerCount = count
+                            incorrectCount = count
+                        }
+                        userAttack = 0
+                    } else if quizLevel == .incorrectAppliedAnswer {
+                        fetchNumberOfIncorrectAppliedAnswers(userId: userId) { count in
+                            self.incorrectAnswerCount = count
+                            incorrectCount = count
+                        }
+                        userAttack = 0
+                    } else if quizLevel == .incorrectESAnswer {
+                        fetchNumberOfIncorrectESAnswers(userId: userId) { count in
+                            self.incorrectAnswerCount = count
+                            incorrectCount = count
+                        }
+                        userAttack = 0
+                    } else if quizLevel == .incorrectITStrategyAnswer {
+                        fetchNumberOfIncorrectITStrategyAnswers(userId: userId) { count in
+                            self.incorrectAnswerCount = count
+                            incorrectCount = count
+                        }
+                        userAttack = 0
+                    } else if quizLevel == .incorrectAnswer {
+                        self.incorrectAnswerCount = quizzes.count
+                        incorrectCount = quizzes.count
+                        userAttack = 0
+                    }
+                }
+                
+                //                fetchNumberOfIncorrectAnswers(userId: authManager.currentUserId!) { count in
+                //                self.incorrectAnswerCount = count
+                //                incorrectCount = count
+                //                }
+                if quizLevel == .incorrectAnswer {
+                    userAttack = 0
+                }
+                authManager.fetchUserFlag()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    userFlag = authManager.userFlag
+                }            }
+            .onDisappear {
+                // 画面を離れるときは必ずタイマーを止める
+                timer?.invalidate()
+                timer = nil
+
+                // 経過時間の記録だけを行う（遷移はここでは行わない）
+                if playerExperience != 5 && playerMoney != 5 {
+                    self.endTime = Date()
+                    self.elapsedTime = self.endTime?.timeIntervalSince(self.startTime)
+                    // self.navigateToQuizResult = true  // ← ここは削除
+                }
+            }
+            .alert(isPresented: $showAlert) {
+                Alert(
+                    title: Text("通知"),
+                    message: Text("設定画面で切り替える事ができます"),
+                    dismissButton: .default(Text("OK"), action: {
+                        //                        isPresented = false
+                        startTimer()
+                        selectedAnswerIndex = nil
+                    })
+                )
+            }
+            .onChange(of: userFlag) { flag in
+                //                          print("onchange userFlag:\(userFlag)")
+                //                userFlag = authManager.userFlag
+            }
+            .onChange(of: selectedAnswerIndex) { newValue in
+                if let selected = newValue, selected != currentQuiz.correctAnswerIndex {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        self.showIncorrectBackground = true
+                    }
+                } else {
+                    self.showIncorrectBackground = false
+                }
+            }
+            .onChange(of: showCompletionMessage) { newValue in
+                if connectivity.isConnected {
+                    // 味方のHPが０以下のとき
+                    if newValue && playerHP <= 0 {
+                        DispatchQueue.global(qos: .background).async {
+                            authManager.addExperience(points: 5, onSuccess: {
+                                // 成功した時の処理をここに書きます
+                            }, onFailure: { error in
+                                // 失敗した時の処理をここに書きます。`error`は失敗の原因を示す情報が含まれている可能性があります。
+                            })
+                            authManager.addMoney(amount: 5)
+
+                            DispatchQueue.main.async {
+                            }
+                        }
+                    } else {
+                        DispatchQueue.global(qos: .background).async {
+                            authManager.addExperience(points: playerExperience * authManager.rewardFlag, onSuccess: {
+                                //                            print("addExperience \(authManager.rewardFlag)")
+                            }, onFailure: { error in
+                                // 失敗した時の処理をここに書きます。`error`は失敗の原因を示す情報が含まれている可能性があります。
+                            })
+                            authManager.addMoney(amount: playerMoney * authManager.rewardFlag)
+                            DispatchQueue.main.async {
+                                // ここでUIの更新を行います。
+                            }
+                        }
+                    }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    showModal = false
+                    navigateToQuizResultView = true
+                }
+            }
+            .onChange(of: monsterType) { newMonsterType in
+                switch quizLevel {
+                case .beginner:
+                    monsterBackground = "beginnerBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 10
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 15
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 20
+                    default:
+                        monsterHP = 30
+                    }
+                case .intermediate:
+                    monsterBackground = "intermediateBackground"
+                    playerExperience = 30
+                    playerMoney = 20
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 15
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    default:
+                        monsterHP = 50
+                    }
+                case .advanced:
+                    monsterBackground = "advancedBackground"
+                    playerExperience = 40
+                    playerMoney = 30
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 200
+                        monsterUnderHP = 200
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 80
+                    }
+                case .network:
+                    monsterBackground = "networkBackground"
+                    playerExperience = 40
+                    playerMoney = 30
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 200
+                        monsterUnderHP = 200
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 80
+                    }
+                case .security:
+                    monsterBackground = "securityBackground"
+                    playerExperience = 40
+                    playerMoney = 30
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 15
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    default:
+                        monsterHP = 50
+                    }
+                case .database:
+                    monsterBackground = "databaseBackground"
+                    playerExperience = 40
+                    playerMoney = 30
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 15
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    default:
+                        monsterHP = 50
+                    }
+                case .daily:
+                    monsterBackground = "dailyBackground"
+                    playerExperience = 60
+                    playerMoney = 60
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 50
+                        monsterUnderHP = 50
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 60
+                        monsterUnderHP = 60
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 70
+                        monsterUnderHP = 70
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 50
+                    }
+                case .god:
+                    monsterBackground = "godBackground"
+                    playerExperience = 200
+                    playerMoney = 200
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 500
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 1000
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 1500
+                    default:
+                        monsterHP = 1000
+                    }
+                    
+                case .timeBeginner:
+                    monsterBackground = "timeBeginnerBackground"
+                    playerExperience = 20
+                    playerMoney = 20
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 20
+                        monsterUnderHP = 20
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 30
+                        monsterUnderHP = 30
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 40
+                        monsterUnderHP = 40
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 1000
+                    }
+                case .timeIntermediate:
+                    monsterBackground = "timeIntermediateBackground"
+                    playerExperience = 30
+                    playerMoney = 30
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 40
+                        monsterUnderHP = 40
+                        monsterAttack = 40
+                    case 2:
+                        monsterHP = 50
+                        monsterUnderHP = 50
+                        monsterAttack = 50
+                    case 3:
+                        monsterHP = 60
+                        monsterUnderHP = 60
+                        monsterAttack = 60
+                    default:
+                        monsterHP = 1000
+                    }
+                case .timeAdvanced:
+                    monsterBackground = "timeAdvancedBackground"
+                    playerExperience = 40
+                    playerMoney = 40
+                    if userHp <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 50
+                        monsterUnderHP = 50
+                        monsterAttack = 50
+                    case 2:
+                        monsterHP = 60
+                        monsterUnderHP = 60
+                        monsterAttack = 60
+                    case 3:
+                        monsterHP = 70
+                        monsterUnderHP = 70
+                        monsterAttack = 70
+                    default:
+                        monsterHP = 1000
+                    }
+                case .incorrectAnswer,.incorrectITAnswer,.incorrectInfoAnswer,.incorrectAppliedAnswer,.incorrectESAnswer,.incorrectITStrategyAnswer:
+                    monsterBackground = "incorrectAnswerBackground"
+                    playerExperience = 0
+                    playerMoney = 0
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 10
+                        monsterUnderHP = 10
+                        monsterAttack = 0
+                    case 2:
+                        monsterHP = 10
+                        monsterUnderHP = 10
+                        monsterAttack = 0
+                    case 3:
+                        monsterHP = 10
+                        monsterUnderHP = 10
+                        monsterAttack = 0
+                    default:
+                        monsterHP = 10
+                    }
+                case .beginnerStory1:
+                    monsterBackground = "beginnerBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                case .beginnerStory2:
+                    monsterBackground = "beginnerBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                case .beginnerStory3:
+                    monsterBackground = "beginnerBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                case .itStrategy:
+                    monsterBackground = "itStrategyBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 15
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    default:
+                        monsterHP = 30
+                    }
+                case .infoStrategy:
+                    monsterBackground = "infoStrategyBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 15
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 20
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 25
+                    default:
+                        monsterHP = 30
+                    }
+                case .appliedStrategy:
+                    monsterBackground = "appliedStrategyBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                case .itTechnology:
+                    monsterBackground = "itTechnologyBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 30
+                    }
+                case .infoTechnology:
+                    monsterBackground = "infoTechnologyBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 30
+                    }
+                case .appliedTechnology:
+                    monsterBackground = "appliedTechnologyBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 30
+                    }
+                case .itManagement:
+                    monsterBackground = "itManagementBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 25
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 35
+                    default:
+                        monsterHP = 30
+                    }
+                case .infoManagement:
+                    monsterBackground = "infoManagementBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 25
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 35
+                    default:
+                        monsterHP = 30
+                    }
+                case .appliedManagement:
+                    monsterBackground = "appliedManagementBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 25
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 35
+                    default:
+                        monsterHP = 30
+                    }
+                case .itBasic:
+                    monsterBackground = "itBasicBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 10
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 15
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 20
+                    default:
+                        monsterHP = 30
+                    }
+                case .infoBasic:
+                    monsterBackground = "infoBasicBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 10
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 15
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 20
+                    default:
+                        monsterHP = 30
+                    }
+                case .appliedBasic:
+                    monsterBackground = "appliedBasicBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 10
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 15
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 20
+                    default:
+                        monsterHP = 30
+                    }
+                case .mugen:
+                    monsterBackground = "appliedBasicBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    // print(playerExperience)
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                case .computerSystem:
+                    monsterBackground = "computerSystemBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 30
+                    }
+                case .softHard:
+                    monsterBackground = "softHardBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 25
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 30
+                    default:
+                        monsterHP = 30
+                    }
+                case .netwarkTusin:
+                    monsterBackground = "netwarkTusinBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 25
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 35
+                    default:
+                        monsterHP = 30
+                    }
+                case .ESsecurity:
+                    monsterBackground = "ESsecurityBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 30
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 35
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                    case .kikaku:
+                        monsterBackground = "kikakuBackground"
+                        playerExperience = 20
+                        playerMoney = 10
+                        if playerHP <= 0 {
+                            playerExperience = 5
+                            playerMoney = 5
+                        }
+                        switch newMonsterType {
+                        case 1:
+                            monsterHP = 80
+                            monsterUnderHP = 80
+                            monsterAttack = 20
+                        case 2:
+                            monsterHP = 120
+                            monsterUnderHP = 120
+                            monsterAttack = 25
+                        case 3:
+                            monsterHP = 160
+                            monsterUnderHP = 160
+                            monsterAttack = 30
+                        default:
+                            monsterHP = 30
+                    }
+                case .sekkei:
+                    monsterBackground = "sekkeiBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 25
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack =  30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 35
+                    default:
+                        monsterHP = 30
+                }
+                case .kaihatu:
+                    monsterBackground = "kaihatuBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 30
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack =  35
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                }
+                case .unyouhoshu:
+                    monsterBackground = "unyouHoshuBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 35
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack =  40
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 45
+                    default:
+                        monsterHP = 30
+                }
+                case .itZeimu, .infoZeimu, .appliedZeimu, .zeimu:
+                    monsterBackground = "appliedManagementBackground"
+                    playerExperience = 20
+                    playerMoney = 10
+                    if playerHP <= 0 {
+                        playerExperience = 5
+                        playerMoney = 5
+                    }
+                    switch newMonsterType {
+                    case 1:
+                        monsterHP = 80
+                        monsterUnderHP = 80
+                        monsterAttack = 20
+                    case 2:
+                        monsterHP = 120
+                        monsterUnderHP = 120
+                        monsterAttack = 30
+                    case 3:
+                        monsterHP = 160
+                        monsterUnderHP = 160
+                        monsterAttack = 40
+                    default:
+                        monsterHP = 30
+                    }
+                }
+            }
+            .navigationBarBackButtonHidden(true)
+        }
+    }
+}
+
+struct QuestionCardView: View {
+    let question: String
+    let selectedAnswerIndex: Int?
+    let correctAnswerIndex: Int
+    @State private var appearAnimation = false
+    
+    var body: some View {
+        ZStack {
+            // カード背景
+            RoundedRectangle(cornerRadius: 20)
+                .fill(Color.white)
+                .shadow(color: Color.black.opacity(0.1), radius: 15, x: 0, y: 8)
+            
+            // 問題テキスト
+            VStack(spacing: 0) {
+                Text(question)
+                    .font(.system(size: isSmallDevice() ? 15 : 17, weight: .semibold))
+                    .foregroundColor(Color("fontGray"))
+                    .lineSpacing(4)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(nil)
+                    .minimumScaleFactor(0.75)
+            }
+            
+            // 正解/不正解マーク
+            if let selected = selectedAnswerIndex {
+                if selected == correctAnswerIndex {
+                    Circle()
+                        .stroke(Color.red, lineWidth: 8)
+                        .frame(width: 80, height: 80)
+                        .opacity(0.8)
+                        .transition(.scale.combined(with: .opacity))
+                } else {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 60, weight: .bold))
+                        .foregroundColor(.blue)
+                        .opacity(0.8)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+        }
+        .scaleEffect(appearAnimation ? 1.0 : 0.95)
+        .opacity(appearAnimation ? 1.0 : 0)
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                appearAnimation = true
+            }
+        }
+    }
+}
+
+struct QuizView_Previews: PreviewProvider {
+    static var previews: some View {
+        QuizITBasicList(isPresenting: .constant(false))
+            .environmentObject(AppState())
+            .environmentObject(ConnectivityMonitor.shared)
+//        QuizIncorrectAnswerListView(isPresenting: .constant(false))
+    }
+}
+
+extension QuizView {
+    func pauseTimer() {
+        timer?.invalidate()
+    }
+
+    func resumeTimer() {
+        timer?.invalidate()
+        guard !isInfiniteMode else {
+            timer = nil
+            return
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
+            if remainingSeconds > 0 {
+                remainingSeconds -= 1
+            } else {
+                timer.invalidate()
+                playerHP -= monsterAttack
+                moveToNextQuiz()
+            }
+        }
+    }
+
+    func startCountdown() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
+                if countdownValue > 1 {
+                    countdownValue -= 1
+                } else {
+                    timer.invalidate()
+                    showCountdown = false
+                    if tutorialNum != 3 && tutorialNum < 4 {
+                        startTimer()
+                    }
+                }
+            }
+        }
+    }
+
+    func fetchNumberOfIncorrectAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        fetchIncorrectAnswerCount(path: "IncorrectAnswers", userId: userId, completion: completion)
+    }
+
+    func fetchNumberOfIncorrectITAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        fetchIncorrectAnswerCount(path: "IncorrectITAnswers", userId: userId, completion: completion)
+    }
+
+    func fetchNumberOfIncorrectInfoAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        fetchIncorrectAnswerCount(path: "IncorrectInfoAnswers", userId: userId, completion: completion)
+    }
+
+    func fetchNumberOfIncorrectAppliedAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        fetchIncorrectAnswerCount(path: "IncorrectAppliedAnswers", userId: userId, completion: completion)
+    }
+
+    func fetchNumberOfIncorrectESAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        fetchIncorrectAnswerCount(path: "IncorrectESAnswers", userId: userId, completion: completion)
+    }
+
+    func fetchNumberOfIncorrectITStrategyAnswers(userId: String, completion: @escaping (Int) -> Void) {
+        fetchIncorrectAnswerCount(path: "IncorrectITStrategyAnswers", userId: userId, completion: completion)
+    }
+
+    func startTimer() {
+        timer?.invalidate()
+        guard !isInfiniteMode else {
+            timer = nil
+            remainingSeconds = currentQuiz.recommendedTimeLimit
+            return
+        }
+        remainingSeconds = currentQuiz.recommendedTimeLimit
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
+            if remainingSeconds > 0 {
+                remainingSeconds -= 1
+            } else {
+                timer.invalidate()
+                applyTimeoutComboPenalty()
+                recordReviewFailureIfNeeded()
+                playerHP -= monsterAttack
+                moveToNextQuiz()
+            }
+        }
+    }
+
+    func moveToNextQuiz() {
+        guard quizzes.indices.contains(currentQuizIndex) else {
+            showCompletionMessage = true
+            timer?.invalidate()
+            navigateToQuizResultView = true
+            return
+        }
+
+        if isInfiniteMode {
+            if userFlag == 0 {
+                showExplanationModal = true
+            } else {
+                currentQuizIndex = (currentQuizIndex + 1) % quizzes.count
+                selectedAnswerIndex = nil
+            }
+            hasAnswered = false
+            return
+        }
+
+        if monsterType == 2 && monsterHP <= 0 {
+            showCompletionMessage = true
+            timer?.invalidate()
+            persistQuizStatsIfPossible()
+            navigateToQuizResultView = true
+        } else if playerHP <= 0 {
+            showCompletionMessage = true
+            timer?.invalidate()
+            playerExperience = 5
+            playerMoney = 5
+            persistQuizStatsIfPossible()
+            navigateToQuizResultView = true
+        } else if remainingSeconds == 0 {
+            if currentQuizIndex + 1 < quizzes.count {
+                currentQuizIndex += 1
+                selectedAnswerIndex = nil
+                startTimer()
+                hasAnswered = false
+            } else {
+                showCompletionMessage = true
+                timer?.invalidate()
+                navigateToQuizResultView = true
+            }
+        } else if currentQuizIndex + 1 < quizzes.count {
+            if userFlag == 0 {
+                showExplanationModal = true
+            } else {
+                currentQuizIndex += 1
+                selectedAnswerIndex = nil
+                startTimer()
+            }
+            hasAnswered = false
+        } else {
+            showCompletionMessage = true
+            timer?.invalidate()
+            navigateToQuizResultView = true
+        }
+    }
+
+    // MARK: - Quiz Tutorial Overlay Builder
+    enum TutorialMessagePlacement {
+        case above, below
+    }
+
+    @ViewBuilder
+    private func quizTutorialOverlay(
+        spotlightRect: CGRect,
+        cornerRadius: CGFloat,
+        stepNumber: Int,
+        icon: String,
+        title: String,
+        description: String,
+        accentColors: [Color],
+        messagePlacement: TutorialMessagePlacement
+    ) -> some View {
+        TutorialSpotlight(
+            spotlight: spotlightRect,
+            cornerRadius: cornerRadius,
+            step: stepNumber,
+            icon: icon,
+            title: title,
+            message: description,
+            accent: accentColors,
+            placement: messagePlacement == .below ? .below : .above,
+            onSkip: {
+                generateHapticFeedback()
+                tutorialNum = 0
+                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in }
+            }
+        )
+    }
+
+    func answerSelectionAction(index: Int) {
+        guard !hasAnswered, quizzes.indices.contains(currentQuizIndex) else { return }
+
+        selectedAnswerIndex = index
+        timer?.invalidate()
+
+        let isAnswerCorrect = selectedAnswerIndex == currentQuiz.correctAnswerIndex
+        if !isInfiniteMode && connectivity.isConnected {
+            authManager.recordAnswer(isCorrect: isAnswerCorrect)
+        }
+        if isAnswerCorrect {
+            let damage = comboAdjustedDamage()
+            audioManager.playCorrectSound()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                audioManager.playAttackSound()
+                showAttackImage = true
+                registerSuccessfulCombo()
+                correctAnswerCount += 1
+                incorrectCount -= 1
+                answerCount += 1
+                if !isInfiniteMode && quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer && quizLevel != .incorrectESAnswer && quizLevel != .incorrectITStrategyAnswer {
+                    monsterHP -= damage
+                }
+                GuildManager.shared.attackRaidBossIfPossible(damage: damage)
+                if !isInfiniteMode && monsterHP <= 0 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        audioManager.playDownSound()
+                        showMonsterDownImage = true
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        showMonsterDownImage = false
+                        monsterType += 1
+                    }
+                } else if !isInfiniteMode && playerHP <= 0 {
+                    showCompletionMessage = true
+                    timer?.invalidate()
+                }
+            }
+
+            if !isInfiniteMode,
+               connectivity.isConnected,
+               let userId = authManager.currentUserId,
+               let questionId = currentQuiz.id {
+                switch quizLevel {
+                case .incorrectITAnswer:
+                    removeCorrectITAnswer(for: userId, questionId: questionId)
+                case .incorrectInfoAnswer:
+                    removeCorrectInfoAnswer(for: userId, questionId: questionId)
+                case .incorrectAppliedAnswer:
+                    removeCorrectAppliedAnswer(for: userId, questionId: questionId)
+                case .incorrectAnswer:
+                    ReviewScheduleService.recordCorrectReview(userId: userId, questionId: questionId)
+                case .incorrectESAnswer:
+                    removeCorrectESAnswer(for: userId, questionId: questionId)
+                case .incorrectITStrategyAnswer:
+                    removeCorrectITStrategyAnswer(for: userId, questionId: questionId)
+                default:
+                    break
+                }
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                moveToNextQuiz()
+            }
+        } else {
+            resetCombo(withTitle: "COMBO BREAK", subtitle: "倍率リセット", colors: [Color.gray, Color.black.opacity(0.8)])
+            if !isInfiniteMode, connectivity.isConnected, let userId = authManager.currentUserId {
+                if quizLevel == .incorrectAnswer, let questionId = currentQuiz.id {
+                    ReviewScheduleService.recordIncorrectReview(userId: userId, questionId: questionId)
+                } else {
+                    let incorrectAnswer = IncorrectAnswer(
+                        userId: userId,
+                        quizQuestion: currentQuiz.question,
+                        choices: currentQuiz.choices,
+                        correctAnswerIndex: currentQuiz.correctAnswerIndex,
+                        explanation: currentQuiz.explanation,
+                        sourceQuizLevel: quizLevel.description
+                    )
+                    if !appState.isBannerVisible {
+                        saveIncorrectAnswerIfNeeded(incorrectAnswer)
+                    }
+                }
+            }
+
+            answerCount += 1
+            audioManager.playUnCorrectSound()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                audioManager.playMonsterAttackSound()
+                if !isInfiniteMode {
+                    playerHP -= monsterAttack
+                }
+                showAttackImage = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                moveToNextQuiz()
+            }
+        }
+
+        let result = QuizResult(
+            question: currentQuiz.question,
+            userAnswer: currentQuiz.choices[index],
+            correctAnswer: currentQuiz.choices[currentQuiz.correctAnswerIndex],
+            explanation: currentQuiz.explanation,
+            isCorrect: isAnswerCorrect
+        )
+        if !isInfiniteMode {
+            quizResults.append(result)
+        }
+        showAttackImage = false
+        hasAnswered = true
+    }
+
+    private func comboAdjustedDamage() -> Int {
+        let multiplier = MonsterComboSystem.multiplier(for: comboCount + 1)
+        return max(Int((Double(userAttack) * multiplier).rounded()), userAttack)
+    }
+
+    private func registerSuccessfulCombo() {
+        let previousTier = MonsterComboSystem.tier(for: comboCount)
+        comboCount += 1
+        triggerComboPulse()
+
+        guard let currentTier = MonsterComboSystem.tier(for: comboCount) else { return }
+        // ティアが変わった時だけバーストを表示
+        guard previousTier?.requiredStreak != currentTier.requiredStreak else { return }
+        let subtitle = "\(comboCount) COMBO  ATK x\(String(format: "%.1f", currentTier.multiplier))"
+        presentComboBurst(title: currentTier.title, subtitle: subtitle, colors: currentTier.colors)
+    }
+
+    private func applyTimeoutComboPenalty() {
+        guard comboCount > 0 else { return }
+        let reducedCombo = MonsterComboSystem.reducedComboCountAfterTimeout(from: comboCount)
+        comboCount = reducedCombo
+        comboPulse = false
+
+        if reducedCombo >= 3, let tier = MonsterComboSystem.tier(for: reducedCombo) {
+            presentComboBurst(
+                title: "TIME OUT",
+                subtitle: "\(reducedCombo) COMBO まで減少",
+                colors: tier.colors
+            )
+        } else {
+            comboCount = 0
+            presentComboBurst(
+                title: "TIME OUT",
+                subtitle: "コンボ消失",
+                colors: [Color.gray, Color.black.opacity(0.8)]
+            )
+        }
+    }
+
+    private func resetCombo(withTitle title: String, subtitle: String, colors: [Color]) {
+        guard comboCount > 0 else { return }
+        comboCount = 0
+        comboPulse = false
+        presentComboBurst(title: title, subtitle: subtitle, colors: colors)
+    }
+
+    private func triggerComboPulse() {
+        comboPulse = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+            comboPulse = false
+        }
+    }
+
+    private func presentComboBurst(title: String, subtitle: String, colors: [Color]) {
+        comboBurstTitle = title
+        comboBurstSubtitle = subtitle
+        comboBurstColors = colors
+        showComboBurst = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+            showComboBurst = false
+        }
+    }
+
+    func saveIncorrectAnswer(_ answer: IncorrectAnswer) {
+        ReviewScheduleService.saveIncorrectAnswer(answer)
+    }
+
+    func saveIncorrectITAnswer(_ answer: IncorrectAnswer) {
+        saveIncorrectAnswer(answer, at: "IncorrectITAnswers")
+    }
+
+    func saveIncorrectInfoAnswer(_ answer: IncorrectAnswer) {
+        saveIncorrectAnswer(answer, at: "IncorrectInfoAnswers")
+    }
+
+    func saveIncorrectAppliedAnswer(_ answer: IncorrectAnswer) {
+        saveIncorrectAnswer(answer, at: "IncorrectAppliedAnswers")
+    }
+
+    func saveIncorrectESAnswer(_ answer: IncorrectAnswer) {
+        saveIncorrectAnswer(answer, at: "IncorrectESAnswers")
+    }
+
+    func saveIncorrectITStrategyAnswer(_ answer: IncorrectAnswer) {
+        saveIncorrectAnswer(answer, at: "IncorrectITStrategyAnswers")
+    }
+
+    func removeCorrectAnswer(for userId: String, questionId: String) {
+        removeCorrectAnswer(at: "IncorrectAnswers", userId: userId, questionId: questionId)
+    }
+
+    func removeCorrectITAnswer(for userId: String, questionId: String) {
+        removeCorrectAnswer(at: "IncorrectITAnswers", userId: userId, questionId: questionId)
+    }
+
+    func removeCorrectInfoAnswer(for userId: String, questionId: String) {
+        removeCorrectAnswer(at: "IncorrectInfoAnswers", userId: userId, questionId: questionId)
+    }
+
+    func removeCorrectAppliedAnswer(for userId: String, questionId: String) {
+        removeCorrectAnswer(at: "IncorrectAppliedAnswers", userId: userId, questionId: questionId)
+    }
+
+    func removeCorrectESAnswer(for userId: String, questionId: String) {
+        removeCorrectAnswer(at: "IncorrectESAnswers", userId: userId, questionId: questionId)
+    }
+
+    func removeCorrectITStrategyAnswer(for userId: String, questionId: String) {
+        removeCorrectAnswer(at: "IncorrectITStrategyAnswers", userId: userId, questionId: questionId)
+    }
+
+    private func fetchIncorrectAnswerCount(path: String, userId: String, completion: @escaping (Int) -> Void) {
+        let ref = Database.database().reference().child(path).child(userId)
+        ref.observeSingleEvent(of: .value) { snapshot in
+            completion(Int(snapshot.childrenCount))
+        }
+    }
+
+    private func persistQuizStatsIfPossible() {
+        guard connectivity.isConnected,
+              let userId = authManager.currentUserId else { return }
+        RateManager.shared.updateQuizData(
+            userId: userId,
+            quizType: quizLevel,
+            newCorrectAnswers: correctAnswerCount,
+            newTotalAnswers: answerCount
+        )
+        RateManager.shared.updateAnswerData(
+            userId: userId,
+            quizType: quizLevel,
+            newTotalAnswers: answerCount
+        )
+        WeeklyLeagueService.shared.recordQuizResult(
+            userId: userId,
+            context: WeeklyLeagueQuizContext(
+                results: quizResults,
+                quizLevel: quizLevel,
+                didClear: monsterHP <= 0
+            ),
+            sessionId: leagueSessionId
+        )
+    }
+
+    private func saveIncorrectAnswerIfNeeded(_ answer: IncorrectAnswer) {
+        guard quizLevel != .incorrectAnswer,
+              quizLevel != .incorrectITAnswer,
+              quizLevel != .incorrectInfoAnswer,
+              quizLevel != .incorrectAppliedAnswer,
+              quizLevel != .incorrectESAnswer,
+              quizLevel != .incorrectITStrategyAnswer else {
+            return
+        }
+
+        switch quizLevel {
+        case .itBasic, .itStrategy, .itTechnology, .itManagement:
+            saveIncorrectITAnswer(answer)
+        case .infoBasic, .infoStrategy, .infoTechnology, .infoManagement:
+            saveIncorrectInfoAnswer(answer)
+        case .appliedBasic, .appliedStrategy, .appliedTechnology, .appliedManagement:
+            saveIncorrectAppliedAnswer(answer)
+        case .computerSystem, .softHard, .netwarkTusin, .ESsecurity:
+            saveIncorrectESAnswer(answer)
+        case .kikaku, .sekkei, .kaihatu, .unyouhoshu:
+            saveIncorrectITStrategyAnswer(answer)
+        default:
+            saveIncorrectAnswer(answer)
+        }
+    }
+
+    private func saveIncorrectAnswer(_ answer: IncorrectAnswer, at path: String) {
+        let ref = Database.database().reference().child(path).child(answer.userId).childByAutoId()
+        ref.setValue([
+            "quizQuestion": answer.quizQuestion,
+            "choices": answer.choices,
+            "correctAnswerIndex": answer.correctAnswerIndex,
+            "explanation": answer.explanation,
+        ])
+    }
+
+    private func removeCorrectAnswer(at path: String, userId: String, questionId: String) {
+        let ref = Database.database().reference().child(path).child(userId).child(questionId)
+        ref.removeValue { error, _ in
+            if let error = error {
+                print("Error removing correct answer: \(error.localizedDescription)")
+            } else {
+                print("Correct answer removed successfully.")
+            }
+        }
+    }
+
+    private func recordReviewFailureIfNeeded() {
+        guard connectivity.isConnected,
+              quizLevel == .incorrectAnswer,
+              let userId = authManager.currentUserId,
+              let questionId = currentQuiz.id else { return }
+        ReviewScheduleService.recordIncorrectReview(userId: userId, questionId: questionId)
+    }
+}

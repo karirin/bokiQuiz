@@ -1,18 +1,20 @@
 //
 //  Mission.swift
-//  boki
+//  it
+//
+//  Created by hashimo ryoya on 2025/12/16.
 //
 
 import Foundation
 
 enum MissionCategory: String, Codable, CaseIterable {
-    case daily   = "daily"
-    case weekly  = "weekly"
-    case normal  = "normal"
+    case daily = "daily"
+    case weekly = "weekly"
+    case normal = "normal"
 
     var displayName: String {
         switch self {
-        case .daily:  return "デイリー"
+        case .daily: return "デイリー"
         case .weekly: return "ウィークリー"
         case .normal: return "通常"
         }
@@ -20,17 +22,20 @@ enum MissionCategory: String, Codable, CaseIterable {
 }
 
 enum MissionType: String, Codable {
-    case answer          = "answer"           // 問題を○回解こう
-    case correctAnswer   = "correctAnswer"    // 正解を○回しよう
-    case avatar          = "avatar"           // おともを○体仲間にしよう
-    case gacha           = "gacha"            // ガチャを○回引こう
-    case level           = "level"            // レベルを○にしよう
-    case experience      = "experience"       // 経験値を○獲得しよう
-    case money           = "money"            // コインを○枚集めよう
-    case story           = "story"            // ストーリーを○回クリアしよう
-    case login           = "login"            // ○日ログインしよう
-    case dailyComplete   = "dailyComplete"    // デイリーミッションを全クリアしよう
-    case dungeonStep     = "dungeonStep"      // ダンジョンを○コマ進もう
+    case answer = "answer"                   // 問題を○回解こう
+    case correctAnswer = "correctAnswer"     // 正解を○回しよう
+    case avatar = "avatar"                   // おともを○体仲間にしよう
+    case gacha = "gacha"                     // ガチャを○回引こう
+    case level = "level"                     // レベルを○にしよう
+    case experience = "experience"           // 経験値を○獲得しよう
+    case money = "money"                     // コインを○枚集めよう
+    case story = "story"                     // ストーリーを○回クリアしよう
+    case guerrilla = "guerrilla"             // ゲリラに○回参加しよう
+    case guerrillaWin = "guerrillaWin"       // ゲリラで○回勝利しよう
+    case login = "login"                     // ○日ログインしよう
+    case dailyComplete = "dailyComplete"     // デイリーミッションを全クリアしよう
+    case dungeonStep = "dungeonStep"         // ダンジョンを○コマ進もう
+    case review = "review"                   // 復習で苦手問題を克服しよう
 }
 
 struct Mission: Identifiable, Codable {
@@ -49,7 +54,7 @@ struct Mission: Identifiable, Codable {
     var isClaimed: Bool
 
     var progressPercentage: Float {
-        min(Float(currentCount) / Float(targetCount), 1.0)
+        return min(Float(currentCount) / Float(targetCount), 1.0)
     }
 
     init(id: String = UUID().uuidString,
@@ -65,18 +70,18 @@ struct Mission: Identifiable, Codable {
          rewardItemAmount: Int = 0,
          isCompleted: Bool = false,
          isClaimed: Bool = false) {
-        self.id              = id
-        self.type            = type
-        self.category        = category
-        self.title           = title
-        self.description     = description
-        self.targetCount     = targetCount
-        self.currentCount    = currentCount
-        self.rewardCoin      = rewardCoin
-        self.rewardIcon      = rewardIcon
-        self.rewardItemType  = rewardItemType
+        self.id = id
+        self.type = type
+        self.category = category
+        self.title = title
+        self.description = description
+        self.targetCount = targetCount
+        self.currentCount = currentCount
+        self.rewardCoin = rewardCoin
+        self.rewardIcon = rewardIcon
+        self.rewardItemType = rewardItemType
         self.rewardItemAmount = rewardItemAmount
-        self.isCompleted     = isCompleted
-        self.isClaimed       = isClaimed
+        self.isCompleted = isCompleted
+        self.isClaimed = isClaimed
     }
 }
