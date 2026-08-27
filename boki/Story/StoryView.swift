@@ -11,142 +11,6 @@ import FirebaseAuth
 import Combine
 import UIKit
 
-struct DungeonChapterInfo: Identifiable, Equatable {
-    let id: Int
-    let title: String
-    let subtitle: String
-    let range: ClosedRange<Int>
-    let symbolName: String
-    let accentColors: [Color]
-
-    static let chapters: [DungeonChapterInfo] = [
-        DungeonChapterInfo(
-            id: 1,
-            title: "ITパスポートの森",
-            subtitle: "基礎をつかんで、冒険のリズムを作るエリア",
-            range: 1...51,
-            symbolName: "leaf.fill",
-            accentColors: [Color(hex: "4facfe"), Color(hex: "00f2fe")]
-        ),
-        DungeonChapterInfo(
-            id: 2,
-            title: "基本情報の洞窟",
-            subtitle: "アルゴリズムと設計を乗り越える中盤エリア",
-            range: 52...100,
-            symbolName: "bolt.horizontal.circle.fill",
-            accentColors: [Color(hex: "fa709a"), Color(hex: "fee140")]
-        ),
-        DungeonChapterInfo(
-            id: 3,
-            title: "応用情報の深層",
-            subtitle: "実戦力を磨く高難度エリア",
-            range: 101...150,
-            symbolName: "sparkles",
-            accentColors: [Color(hex: "667eea"), Color(hex: "764ba2")]
-        )
-    ]
-
-    static func current(for position: Int) -> DungeonChapterInfo {
-        chapters.first(where: { $0.range.contains(position) }) ?? chapters[0]
-    }
-}
-
-enum DungeonBoostType: String, Codable, Hashable, CaseIterable {
-    case attackSurge
-    case safeShield
-    case coinBonus
-
-    var title: String {
-        switch self {
-        case .attackSurge:
-            return "戦闘ブースト"
-        case .safeShield:
-            return "安全のお守り"
-        case .coinBonus:
-            return "財宝ボーナス"
-        }
-    }
-
-    var shortTitle: String {
-        switch self {
-        case .attackSurge:
-            return "ATK+"
-        case .safeShield:
-            return "シールド"
-        case .coinBonus:
-            return "COIN+"
-        }
-    }
-
-    var description: String {
-        switch self {
-        case .attackSurge:
-            return "次の戦闘で3回、与ダメージがアップします"
-        case .safeShield:
-            return "次に負けてもスタミナ消費を無効化します"
-        case .coinBonus:
-            return "次のコイン宝箱の獲得量がアップします"
-        }
-    }
-
-    var symbolName: String {
-        switch self {
-        case .attackSurge:
-            return "flame.fill"
-        case .safeShield:
-            return "shield.lefthalf.filled"
-        case .coinBonus:
-            return "bitcoinsign.circle.fill"
-        }
-    }
-
-    var accentColors: [Color] {
-        switch self {
-        case .attackSurge:
-            return [Color(hex: "ff9a44"), Color(hex: "fc6076")]
-        case .safeShield:
-            return [Color(hex: "11998e"), Color(hex: "38ef7d")]
-        case .coinBonus:
-            return [Color(hex: "f7971e"), Color(hex: "ffd200")]
-        }
-    }
-
-    var defaultMagnitude: Double {
-        switch self {
-        case .attackSurge:
-            return 1.2
-        case .safeShield:
-            return 1.0
-        case .coinBonus:
-            return 1.6
-        }
-    }
-}
-
-struct DungeonBoost: Identifiable, Codable, Hashable {
-    let id: UUID
-    let type: DungeonBoostType
-    var charges: Int
-    var magnitude: Double
-
-    init(id: UUID = UUID(), type: DungeonBoostType, charges: Int, magnitude: Double? = nil) {
-        self.id = id
-        self.type = type
-        self.charges = charges
-        self.magnitude = magnitude ?? type.defaultMagnitude
-    }
-}
-
-struct DungeonBattleSnapshot: Codable, Hashable {
-    let accuracy: Double
-    let maxConsecutive: Int
-    let correctCount: Int
-    let totalCount: Int
-    let didWin: Bool
-    let winStreak: Int
-    let recordedAt: TimeInterval
-}
-
 struct QuizStoryData: Identifiable {
     let id = UUID()
     let monsterName: String
@@ -167,11 +31,9 @@ class PositionViewModel: ObservableObject {
     @Published var showUserStoryAlert: Bool = false
     @Published var showUserStoryQuiz: Bool = false
     @Published var isPositionFetched: Bool = false
+    @Published var isStoryRankingModal: Bool = false
     @Published var showMonsterQuizList = false
     @Published var avatarName: String = ""
-    @Published var recoverySecondsRemaining: Int = 0
-    @Published var activeBoosts: [DungeonBoost] = []
-    @Published var latestBattleSnapshot: DungeonBattleSnapshot? = nil
     private let authManager = AuthManager.shared
     @Published var selectedUser: User? = nil
     
@@ -180,21 +42,14 @@ class PositionViewModel: ObservableObject {
     private var handle: DatabaseHandle?
     private var cancellables = Set<AnyCancellable>()
     private var staminaRecoveryCancellable: AnyCancellable?
-    private var recoveryCountdownCancellable: AnyCancellable?
     @Published var storyUsers: [RankedUser] = []
-    
-    private var isTimerActive = false
     
     // MARK: - Constants
     struct Constants {
         static let maxStamina: Int = 100
         static let staminaRecoveryInterval: TimeInterval = 60 // 60秒 = 1分
         static let staminaRecoveryAmount: Int = 1
-        static let finalFloor: Int = 150
     }
-
-    private let dungeonBoostsKey = "story.dungeon.boosts"
-    private let dungeonBattleSnapshotKey = "story.dungeon.battleSnapshot"
     
     // MARK: - Singleton Instance
     static let shared: PositionViewModel = {
@@ -205,7 +60,6 @@ class PositionViewModel: ObservableObject {
     // MARK: - Initializer
     private init() {
         self.dbRef = Database.database().reference()
-        loadDungeonState()
         
         // アバターの監視
         authManager.$avatars
@@ -236,7 +90,6 @@ class PositionViewModel: ObservableObject {
             .sink { [weak self] _ in
                 self?.recoverStamina()
             }
-        startRecoveryCountdownTimerIfNeeded()
     }
     
     // MARK: - Deinitializer
@@ -261,7 +114,6 @@ class PositionViewModel: ObservableObject {
         }
         
         updateStaminaInFirebase()
-        refreshRecoveryCountdown()
     }
     
     // スタミナ回復のためのメソッド
@@ -282,7 +134,6 @@ class PositionViewModel: ObservableObject {
                 guard minutesPassed > 0 else {
                     print("スタミナ回復の必要なし。経過時間: \(elapsedTime)秒")
                     completion(true)
-                    self.refreshRecoveryCountdown(elapsedSinceLastActive: elapsedTime)
                     self.startStaminaRecoveryTimer()
                     return
                 }
@@ -300,11 +151,8 @@ class PositionViewModel: ObservableObject {
                 } else {
                     print("スタミナの回復が必要ありません。")
                 }
-
-                self.refreshRecoveryCountdown(elapsedSinceLastActive: elapsedTime)
             } else {
                 print("lastActiveTimeが存在しないため、スタミナ回復をスキップします。")
-                self.refreshRecoveryCountdown()
             }
 
             // 最後のアクティブ時刻を現在時刻に更新
@@ -315,28 +163,12 @@ class PositionViewModel: ObservableObject {
         }
     }
     
-    func handleAppBecameActive() {
-        recoverStaminaOnAppLaunch { success in
-            if success {
-                print("アプリ復帰時のスタミナ回復に成功しました。")
-            }
-        }
-        startStaminaRecoveryTimer()
-    }
-    
-    // アプリがバックグラウンドになった時の処理
-    func handleAppWentToBackground() {
-        saveLastActiveTime { _ in }
-        stopStaminaRecoveryTimer()
-    }
-    
     func recoverStamina(by amount: Int) {
         guard amount > 0 else { return }
         DispatchQueue.main.async {
             self.stamina = min(self.stamina + amount, Constants.maxStamina)
         }
         updateStaminaInFirebase()
-        refreshRecoveryCountdown()
     }
     
     // スタミナを更新するメソッド
@@ -359,18 +191,16 @@ class PositionViewModel: ObservableObject {
     
     func fetchUserStamina(for userId: String) {
         let staminaRef = Database.database().reference().child("storys").child(userId).child("stamina")
-        print("userId:\(userId)")
+        
         staminaRef.observeSingleEvent(of: .value) { snapshot in
             if let staminaValue = snapshot.value as? Int {
                 DispatchQueue.main.async {
                     self.stamina = staminaValue
-                    self.refreshRecoveryCountdown()
                 }
             } else {
                 // スタミナが存在しない場合は初期値を設定
                 self.stamina = 100
                 self.saveInitialStamina(for: userId)
-                self.refreshRecoveryCountdown()
             }
         }
     }
@@ -447,7 +277,7 @@ class PositionViewModel: ObservableObject {
             return
         }
         
-        let newPosition = min(userPosition + 1, Constants.finalFloor)
+        let newPosition = userPosition + 1
         let newStamina = self.stamina - 10
         
         // ローカルの状態を即時に更新し、アニメーションをトリガー
@@ -479,13 +309,10 @@ class PositionViewModel: ObservableObject {
                 }
             } else {
                 print("position と stamina が更新されました: position=\(newPosition), stamina=\(newStamina)")
-                AuthManager.shared.recordDungeonStep(position: newPosition)
-                GuildManager.shared.recordDungeonStep()
             }
         }
-        refreshRecoveryCountdown()
     }
-
+    
     func incrementUserPosition() {
         guard let userId = AuthManager.shared.currentUserId else {
             print("User is not logged in.")
@@ -498,7 +325,7 @@ class PositionViewModel: ObservableObject {
             return
         }
         
-        let newPosition = min(userPosition + 1, Constants.finalFloor)
+        let newPosition = userPosition + 1
         let newStamina = self.stamina
         
         // ローカルの状態を即時に更新し、アニメーションをトリガー
@@ -530,11 +357,8 @@ class PositionViewModel: ObservableObject {
                 }
             } else {
                 print("position と stamina が更新されました: position=\(newPosition), stamina=\(newStamina)")
-                AuthManager.shared.recordDungeonStep(position: newPosition)
-                GuildManager.shared.recordDungeonStep()
             }
         }
-        refreshRecoveryCountdown()
     }
 
     /// スタミナを減少させる関数
@@ -582,7 +406,6 @@ class PositionViewModel: ObservableObject {
                 print("スタミナが更新されました: stamina=\(newStamina)")
             }
         }
-        refreshRecoveryCountdown()
     }
     
     func saveLastActiveTimeToFirebase() {
@@ -612,14 +435,7 @@ class PositionViewModel: ObservableObject {
     }
     
     func startStaminaRecoveryTimer() {
-        // 既にタイマーが動作中の場合は無視
-        guard !isTimerActive else {
-            print("タイマーは既に動作中です")
-            return
-        }
-        
-        print("スタミナ回復タイマーを開始します")
-        isTimerActive = true
+        guard staminaRecoveryCancellable == nil else { return } // 既にタイマーが動作中の場合は無視
         
         staminaRecoveryCancellable = Timer.publish(every: Constants.staminaRecoveryInterval, on: .main, in: .common)
             .autoconnect()
@@ -630,146 +446,8 @@ class PositionViewModel: ObservableObject {
     
     /// スタミナ回復タイマーを停止する
     func stopStaminaRecoveryTimer() {
-        print("スタミナ回復タイマーを停止します")
         staminaRecoveryCancellable?.cancel()
         staminaRecoveryCancellable = nil
-        isTimerActive = false
-    }
-
-    var currentChapter: DungeonChapterInfo {
-        DungeonChapterInfo.current(for: userPosition)
-    }
-
-    var nextRecoveryText: String {
-        guard stamina < Constants.maxStamina else { return "FULL" }
-        let minutes = recoverySecondsRemaining / 60
-        let seconds = recoverySecondsRemaining % 60
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-
-    var battleWinStreak: Int {
-        latestBattleSnapshot?.winStreak ?? 0
-    }
-
-    func addDungeonBoost(type: DungeonBoostType, charges: Int = 1, magnitude: Double? = nil) {
-        guard charges > 0 else { return }
-        if let index = activeBoosts.firstIndex(where: { $0.type == type }) {
-            activeBoosts[index].charges += charges
-            activeBoosts[index].magnitude = max(activeBoosts[index].magnitude, magnitude ?? type.defaultMagnitude)
-        } else {
-            activeBoosts.append(DungeonBoost(type: type, charges: charges, magnitude: magnitude))
-        }
-        persistDungeonState()
-    }
-
-    func consumeAttackBoostMultiplier() -> Double {
-        guard let boost = activeBoosts.first(where: { $0.type == .attackSurge }) else {
-            return 1.0
-        }
-        _ = consumeBoost(.attackSurge)
-        return boost.magnitude
-    }
-
-    func consumeDefeatShield() -> Bool {
-        consumeBoost(.safeShield)
-    }
-
-    func applyCoinTreasureBonus(to amount: Int) -> Int {
-        guard let boost = activeBoosts.first(where: { $0.type == .coinBonus }) else {
-            return amount
-        }
-        let boosted = Int((Double(amount) * boost.magnitude).rounded())
-        _ = consumeBoost(.coinBonus)
-        return max(boosted, amount)
-    }
-
-    func recordBattleSession(accuracy: Double, maxConsecutiveCorrect: Int, correctCount: Int, totalCount: Int, victory: Bool) {
-        let newStreak = victory ? battleWinStreak + 1 : 0
-        latestBattleSnapshot = DungeonBattleSnapshot(
-            accuracy: accuracy,
-            maxConsecutive: maxConsecutiveCorrect,
-            correctCount: correctCount,
-            totalCount: totalCount,
-            didWin: victory,
-            winStreak: newStreak,
-            recordedAt: Date().timeIntervalSince1970
-        )
-        persistDungeonState()
-    }
-
-    private func consumeBoost(_ type: DungeonBoostType) -> Bool {
-        guard let index = activeBoosts.firstIndex(where: { $0.type == type }) else {
-            return false
-        }
-        activeBoosts[index].charges -= 1
-        if activeBoosts[index].charges <= 0 {
-            activeBoosts.remove(at: index)
-        }
-        persistDungeonState()
-        return true
-    }
-
-    private func refreshRecoveryCountdown(elapsedSinceLastActive: TimeInterval? = nil) {
-        guard stamina < Constants.maxStamina else {
-            recoverySecondsRemaining = 0
-            return
-        }
-
-        let remaining: Int
-        if let elapsedSinceLastActive {
-            let remainder = elapsedSinceLastActive.truncatingRemainder(dividingBy: Constants.staminaRecoveryInterval)
-            remaining = remainder == 0
-                ? Int(Constants.staminaRecoveryInterval)
-                : max(Int(ceil(Constants.staminaRecoveryInterval - remainder)), 1)
-        } else if recoverySecondsRemaining > 0 && recoverySecondsRemaining <= Int(Constants.staminaRecoveryInterval) {
-            remaining = recoverySecondsRemaining
-        } else {
-            remaining = Int(Constants.staminaRecoveryInterval)
-        }
-
-        recoverySecondsRemaining = remaining
-        startRecoveryCountdownTimerIfNeeded()
-    }
-
-    private func startRecoveryCountdownTimerIfNeeded() {
-        guard recoveryCountdownCancellable == nil else { return }
-        recoveryCountdownCancellable = Timer.publish(every: 1, on: .main, in: .common)
-            .autoconnect()
-            .sink { [weak self] _ in
-                guard let self = self else { return }
-                guard self.stamina < Constants.maxStamina else {
-                    self.recoverySecondsRemaining = 0
-                    return
-                }
-                if self.recoverySecondsRemaining > 0 {
-                    self.recoverySecondsRemaining -= 1
-                } else {
-                    self.recoverySecondsRemaining = Int(Constants.staminaRecoveryInterval)
-                }
-            }
-    }
-
-    private func loadDungeonState() {
-        let defaults = UserDefaults.standard
-        if let data = defaults.data(forKey: dungeonBoostsKey),
-           let boosts = try? JSONDecoder().decode([DungeonBoost].self, from: data) {
-            activeBoosts = boosts
-        }
-        if let data = defaults.data(forKey: dungeonBattleSnapshotKey),
-           let snapshot = try? JSONDecoder().decode(DungeonBattleSnapshot.self, from: data) {
-            latestBattleSnapshot = snapshot
-        }
-    }
-
-    private func persistDungeonState() {
-        let defaults = UserDefaults.standard
-        if let data = try? JSONEncoder().encode(activeBoosts) {
-            defaults.set(data, forKey: dungeonBoostsKey)
-        }
-        if let latestBattleSnapshot,
-           let data = try? JSONEncoder().encode(latestBattleSnapshot) {
-            defaults.set(data, forKey: dungeonBattleSnapshotKey)
-        }
     }
 
     private var storys: [String: Story] = [:]
@@ -906,9 +584,30 @@ class PositionViewModel: ObservableObject {
     func updateCurrentUserRank() {
         // ここで現在のユーザーIDを取得します。例えば、Firebase Authenticationを使用している場合：
         guard let currentUserID = Auth.auth().currentUser?.uid else { return }
-        if storyUsers.firstIndex(where: { $0.user.id == currentUserID }) != nil {
+        if let index = storyUsers.firstIndex(where: { $0.user.id == currentUserID }) {
 //            currentUserLevelRank = index + 1
         }
+    }
+
+    // MARK: - App lifecycle shims (called from TopView)
+    func handleAppWentToBackground() {
+        stopStaminaRecoveryTimer()
+        saveLastActiveTimeToFirebase()
+    }
+
+    func handleAppBecameActive() {
+        recoverStaminaOnAppLaunch { _ in }
+    }
+}
+
+// Viewの中心に近いPlatformViewを特定するためのPreferenceKey
+struct ViewOffsetKey: PreferenceKey {
+    typealias Value = [Int: CGFloat]
+    
+    static var defaultValue: [Int: CGFloat] = [:]
+    
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
     }
 }
 
@@ -923,42 +622,39 @@ struct DownArrowPositionKey: PreferenceKey {
     }
 }
 
-struct StoryBoundaryOffsetKey: PreferenceKey {
-    typealias Value = [Int: CGFloat]
+struct ScrollOffsetKey: PreferenceKey {
+    typealias Value = CGFloat
 
-    static var defaultValue: [Int: CGFloat] = [:]
+    static var defaultValue: CGFloat = 0
 
-    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
-        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 
 // TestView の定義
 struct StoryView: View {
     @StateObject var viewModel = PositionViewModel.shared
-    @ObservedObject var audioManager = AudioManager.shared
-    @ObservedObject var authManager = AuthManager.shared
-    @ObservedObject private var missionManager = MissionManager.shared
+    @StateObject var rankingViewModel = RankingViewModel()
+    @ObservedObject var audioManager = AudioManager()
+    @ObservedObject var authManager = AuthManager()
     @Namespace private var animationNamespace
     @State private var initialScrollDone = false
     @State private var isStorySutaminaModal = false
+    @State private var isStoryRankingModal = false
     @State private var isLoading = true
     @State private var position: Int = 1
     @State private var index: Int = 1
     @State private var currentVisiblePosition: Int = 1
+    @State private var isSoundOn: Bool = true
     @Environment(\.scenePhase) var scenePhase
-    @EnvironmentObject var appState: AppState
+    @State private var userPreFlag: Int = 0
     @State private var isStoryFlag: Bool = false
     @State private var isTutorialStart: Bool = false
     @State private var csFlag: Bool = false
     @State private var downArrowPosition: CGPoint? = nil
-    @State private var shouldPresentMonsterQuizAfterDismiss = false
-    @State private var shouldPresentUserQuizAfterDismiss = false
     @Binding var isReturnActive: Bool
     @Binding var isPresented: Bool
-    @State private var hasAppeared = false
-    @State private var lastObservedUserPosition: Int? = nil
-    @State private var chapterAnnouncement: DungeonChapterInfo? = nil
 
     var body: some View {
         NavigationStack {
@@ -970,31 +666,119 @@ struct StoryView: View {
                         .transition(.opacity)
                         .animation(.easeInOut(duration: 0.5), value: currentVisiblePosition)
 
-                    VStack(spacing: 0) {
-                        if appState.shouldShowAds {
+                    VStack {
+                        if userPreFlag != 1 {
                             BannerStortyView()
+                                .frame(height: 60)
                         }
-                        adventureHUD
-                            .padding(.horizontal, 24)
-                            .padding(.top, 8)
-                            .padding(.bottom, 8)
+                        VStack(spacing:5) {
+                                HStack{
+                                    if isReturnActive {
+                                        Button(action: {
+                                            isPresented = false
+                                            audioManager.playCancelSound()
+                                        }) {
+                                            Image(systemName: "chevron.left")
+                                            Text("戻る")
+                                        }
+                                        .fontWeight(.bold)
+                                        .foregroundColor(.white)
+                                        .padding(10)
+                                        .background(Color.black.opacity(0.5))
+                                        .cornerRadius(30)
+                                    }
+                                Spacer()
+                                    Button(action: {
+                                        audioManager.toggleSound()
+                                        audioManager.playSound()
+                                        isSoundOn.toggle()
+                                    }) {
+                                        if isSoundOn {
+//                                            HStack {
+                                                Image("音声オン")
+                                                    .resizable()
+                                                    .scaledToFit()
+                                                    .frame(width:40)
+//                                                Text("音声オン")
+//                                                    .font(.system(size: 12))
+//                                                    .fontWeight(.bold)
+//                                                    .foregroundColor(.white)
+//                                            }
+//    //                                        .padding(5)
+//                                            .padding(.trailing)
+//                                            .background(Color.black.opacity(0.5))
+//                                            .cornerRadius(30)
+                                        } else {
+//                                            HStack {
+                                                Image("音声オフ")
+                                                    .resizable()
+                                                    .scaledToFit()
+                                                    .frame(width:40)
+//                                                Text("音声オフ")
+//                                                    .fontWeight(.bold)
+//                                                    .foregroundColor(.white)
+//                                            }
+//                                            .padding(5)
+//                                            .padding(.trailing)
+//                                            .background(Color.black.opacity(0.5))
+//                                            .cornerRadius(30)
+                                        }
+                                    }
+                                HStack {
+                                    Image("スタミナ")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(height: 20)
+                                    Text("スタミナ: \(viewModel.stamina)/100")
+                                        .fontWeight(.bold)
+                                        .foregroundColor(.white)
+                                }
+                                .padding(10)
+                                .background(Color.black.opacity(0.5))
+                                .cornerRadius(10)
+                            }
+                            // スタミナゲージ
+                            ProgressStoryView(progress: .constant((Float(viewModel.stamina) / 100)))
+                                .progressViewStyle(LinearProgressViewStyle(tint: .green))
+                                .padding(.bottom, 10)
+//                            HStack{
+//                                Spacer()
+//                                Button(action: {
+//                                    audioManager.toggleSound()
+//                                    audioManager.playSound()
+//                                    isStoryRankingModal = true
+//                                }) {
+//                                    Image("ランキングストーリーボタン")
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .frame(height:45)
+//                                }
+//                                
+//                            }
+                        }
+                        .padding(.horizontal, 50)
                         // スクロールビュー
                         ScrollView {
-                            VStack(spacing: 18) {
+                            VStack {
                                 PlatformsContainer(viewModel: viewModel, namespace: animationNamespace)
-
-                                Color.clear
-                                    .frame(height: 126)
                             }
+                            .padding(.top)
+                            NavigationLink("", destination: StoryRankingView(viewModel: rankingViewModel, isReturnFlag: .constant(true)).navigationBarBackButtonHidden(true), isActive: $isStoryRankingModal)
                         }
-                        .onPreferenceChange(StoryBoundaryOffsetKey.self) { offsets in
-                            updateBackgroundImage(using: offsets)
+                        .background(
+                            GeometryReader { geometry in
+                                Color.clear
+                                    .preference(key: ScrollOffsetKey.self, value: geometry.frame(in: .global).minY)
+                            }
+                        )
+                        .onPreferenceChange(ScrollOffsetKey.self) { offset in
+                            updateBackgroundImageBasedOnScroll(offset: offset)
                         }
                         
                     }
                     
                     if viewModel.showStaminaAlert {
-                        StorySutaminaModalView(viewModel: viewModel, isPresented: $viewModel.showStaminaAlert)
+                        StorySutaminaModalView(isPresented: $viewModel.showStaminaAlert)
                     }
                     
                     if viewModel.showCoinAlert {
@@ -1002,27 +786,11 @@ struct StoryView: View {
                     }
                     
                     if viewModel.showMonsterAlert {
-                        StoryMonsterModalView(
-                            monster: $viewModel.monster,
-                            isPresented: $viewModel.showMonsterAlert,
-                            audioManager: audioManager,
-                            viewModel: viewModel,
-                            onStartBattle: {
-                                shouldPresentMonsterQuizAfterDismiss = true
-                            }
-                        )
+                        StoryMonsterModalView(monster: $viewModel.monster, isPresented: $viewModel.showMonsterAlert, showQuizList: $viewModel.showMonsterQuizList, audioManager: audioManager, viewModel: viewModel)
                     }
                     
                     if viewModel.showUserStoryAlert {
-                        StoryUserModalView(
-                            viewModel: viewModel,
-                            isPresented: $viewModel.showUserStoryAlert,
-                            audioManager: audioManager,
-                            user: viewModel.selectedUser!,
-                            onStartBattle: {
-                                shouldPresentUserQuizAfterDismiss = true
-                            }
-                        )
+                        StoryUserModalView(viewModel: viewModel, isPresented: $viewModel.showUserStoryAlert, showQuizList: $viewModel.showUserStoryQuiz, audioManager: audioManager, user: viewModel.selectedUser!)
                     }
                     
                     if isStoryFlag {
@@ -1032,13 +800,7 @@ struct StoryView: View {
                     if csFlag {
                         HelpStoryModalView(audioManager: audioManager, isPresented: $csFlag)
                     }
-
-                    if let chapterAnnouncement {
-                        DungeonChapterAnnouncementView(chapter: chapterAnnouncement)
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                            .zIndex(20)
-                    }
-
+                    
                     if isTutorialStart {
                        if let position = downArrowPosition {
                            Color.black.opacity(0.5)
@@ -1093,71 +855,11 @@ struct StoryView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
-                .fullScreenCover(isPresented: $viewModel.showUserStoryQuiz) {
-                    VStack {
-                        if let user = viewModel.selectedUser {
-                            StoryUserQuizListView(
-                                isPresenting: $viewModel.showUserStoryQuiz,
-                                viewModel: viewModel,
-                                user: user,
-                                backgroundName: currentStoryBackgroundName
-                            )
-                        }
-                    }
-                }
-                .fullScreenCover(isPresented: $viewModel.showMonsterQuizList) {
-                    switch viewModel.userPosition {
-                    case 1...51:
-                        StoryITListView(
-                            isPresenting: $viewModel.showMonsterQuizList,
-                            monsterName: viewModel.monsterName,
-                            backgroundName: "ダンジョン背景1",
-                            viewModel: viewModel
-                        )
-                    case 52...100:
-                        StoryInfoListView(
-                            isPresenting: $viewModel.showMonsterQuizList,
-                            monsterName: viewModel.monsterName,
-                            backgroundName: "ダンジョン背景2",
-                            viewModel: viewModel
-                        )
-                    case 101...150:
-                        StoryAppliedListView(
-                            isPresenting: $viewModel.showMonsterQuizList,
-                            monsterName: viewModel.monsterName,
-                            backgroundName: "ダンジョン背景3",
-                            viewModel: viewModel
-                        )
-                    default:
-                        StoryInfoListView(
-                            isPresenting: $viewModel.showMonsterQuizList,
-                            monsterName: viewModel.monsterName,
-                            backgroundName: "ダンジョン背景1",
-                            viewModel: viewModel
-                        )
-                    }
-                }
                 .coordinateSpace(name: "StoryViewCoordinateSpace") // 名前付き座標空間を設定
                 .onPreferenceChange(DownArrowPositionKey.self) { position in
                     self.downArrowPosition = position
                 }
-                .onChange(of: viewModel.showMonsterAlert) { isPresented in
-                    if !isPresented && shouldPresentMonsterQuizAfterDismiss {
-                        shouldPresentMonsterQuizAfterDismiss = false
-                        viewModel.showMonsterQuizList = true
-                    }
-                }
-                .onChange(of: viewModel.showUserStoryAlert) { isPresented in
-                    if !isPresented && shouldPresentUserQuizAfterDismiss {
-                        shouldPresentUserQuizAfterDismiss = false
-                        viewModel.showUserStoryQuiz = true
-                    }
-                }
-                .onAppear {
-                    // 初回のみ実行
-                    guard !hasAppeared else { return }
-                    hasAppeared = true
-                    
+                .onAppear{
                     let userDefaults = UserDefaults.standard
                     if !userDefaults.bool(forKey: "hasLaunchedStoryOnappear") {
                         isStoryFlag = true
@@ -1165,7 +867,6 @@ struct StoryView: View {
                         isLoading = false
                     }
                     userDefaults.set(true, forKey: "hasLaunchedStoryOnappear")
-                    
                     userDefaults.synchronize()
                     authManager.fetchUserStoryCsFlag()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -1175,20 +876,15 @@ struct StoryView: View {
                     }
                     position = viewModel.userPosition
                     index = viewModel.userPosition
-                    lastObservedUserPosition = viewModel.userPosition
-                    
-                    // Firebase関連の処理
                     if let userId = AuthManager.shared.currentUserId {
-                        viewModel.fetchUserStamina(for: userId)
-                        missionManager.fetchMissions { _ in }
+                         viewModel.fetchUserStamina(for: userId)
                     }
-                    
-                    
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        userPreFlag = 0
+                    }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
                         isLoading = false
                     }
-                    
-                    // スタミナ回復は一度だけ
                     viewModel.recoverStaminaOnAppLaunch { success in
                         if success {
                             print("スタミナ回復に成功しました。")
@@ -1196,52 +892,45 @@ struct StoryView: View {
                             print("スタミナ回復に失敗しました。")
                         }
                     }
-                    
                     viewModel.startStaminaRecoveryTimer()
-                    
                     viewModel.fetchUsers() { success in
                         if success {
                             viewModel.fetchStorys()
                         }
                     }
                 }
-                .onDisappear {
-                    // タブ切り替え時にタイマーを停止
-                    viewModel.stopStaminaRecoveryTimer()
-                }
                 // userPosition が取得されたときにスクロール
                 .onReceive(viewModel.$isPositionFetched) { fetched in
                     if fetched && !initialScrollDone {
-                        scrollToPosition(proxy: proxy, animated: false)
+                        scrollToPosition(proxy: proxy)
                         initialScrollDone = true
-                        lastObservedUserPosition = viewModel.userPosition
                     }
                 }
                 // userPosition が変更されたときにスクロール
                 .onChange(of: viewModel.userPosition) { newPosition in
-                    let previousPosition = lastObservedUserPosition ?? newPosition
-                    currentVisiblePosition = newPosition
                     if let userId = AuthManager.shared.currentUserId {
                         viewModel.fetchUserStamina(for: userId)
                     }
                     if initialScrollDone {
-                        scrollToPosition(proxy: proxy, animated: false)
+                        scrollToPosition(proxy: proxy)
                     }
-                    if initialScrollDone && newPosition > previousPosition {
-                        handleArrival(at: newPosition, previousPosition: previousPosition)
+                }
+                .onPreferenceChange(ViewOffsetKey.self) { offsets in
+                    // 現在のスクリーン中央のY座標
+                    let screenHeight = UIScreen.main.bounds.height
+                    let centerY = screenHeight / 2
+
+                    // 各PlatformViewのmidYとスクリーン中央との距離を計算
+                    let closest = offsets.min { abs($0.value - centerY) < abs($1.value - centerY) }
+
+                    if let closestPosition = closest?.key {
+                        if currentVisiblePosition != closestPosition {
+                            currentVisiblePosition = closestPosition
+                        }
                     }
-                    lastObservedUserPosition = newPosition
                 }
             }
         }
-        .gesture(
-            DragGesture()
-                .onEnded { value in
-                    if value.translation.width > 80 {
-                        isPresented = false
-                    }
-                }
-        )
         // アプリのライフサイクルの変更を監視
         .onChange(of: scenePhase) { newPhase in
             switch newPhase {
@@ -1269,191 +958,6 @@ struct StoryView: View {
             }
         }
     }
-
-    private var boardPlatforms: [PlatformData] {
-        PlatformsContainer(viewModel: viewModel, namespace: animationNamespace).platformDatas.flatMap { $0 }
-    }
-
-    private var nextFloor: Int {
-        min(viewModel.userPosition + 1, PositionViewModel.Constants.finalFloor)
-    }
-
-    private var nextPlatform: PlatformData? {
-        boardPlatforms.first(where: { $0.position == nextFloor })
-    }
-
-    private var nextRival: RankedUser? {
-        viewModel.storyUsers.first(where: {
-            $0.position == nextFloor &&
-            $0.user.id != AuthManager.shared.currentUserId &&
-            $0.position != 2
-        })
-    }
-
-    private var adventureHUD: some View {
-        HStack(spacing: 12) {
-            if isReturnActive {
-                StoryHudActionButton(
-                    title: "戻る",
-                    systemImage: "chevron.left",
-                    action: {
-                        generateHapticFeedback()
-                        isPresented = false
-                        audioManager.playCancelSound()
-                    }
-                )
-            }
-
-            Spacer(minLength: 0)
-
-            StoryInlineStatusChip(
-                iconName: "bolt.fill",
-                title: "スタミナ",
-                value: "\(viewModel.stamina)/\(PositionViewModel.Constants.maxStamina)",
-                colors: [Color(hex: "f7971e"), Color(hex: "ffd200")],
-                progress: Double(viewModel.stamina) / Double(PositionViewModel.Constants.maxStamina)
-            )
-        }
-    }
-
-    private var claimableCountText: String? {
-        missionManager.totalClaimableCount > 0 ? "受取 \(missionManager.totalClaimableCount)" : nil
-    }
-
-    private func nextEncounterPreview() -> (title: String, subtitle: String, rewardText: String, rewardIcon: String, colors: [Color], staminaCostText: String) {
-        guard viewModel.userPosition < PositionViewModel.Constants.finalFloor else {
-            return (
-                title: "最深部を踏破済み",
-                subtitle: "新しいダンジョン追加まで、復習やミッションで力を蓄えよう",
-                rewardText: "復習タイム",
-                rewardIcon: "sparkles",
-                colors: [Color(hex: "667eea"), Color(hex: "764ba2")],
-                staminaCostText: "0"
-            )
-        }
-
-        if let rival = nextRival {
-            return (
-                title: "ライバル遭遇: \(rival.user.userName)",
-                subtitle: "勝てばスタミナ消費なしで1マス前進。ランキングが近い相手を意識して学べる",
-                rewardText: "0で前進",
-                rewardIcon: "person.2.fill",
-                colors: [Color(hex: "43cea2"), Color(hex: "185a9d")],
-                staminaCostText: "0"
-            )
-        }
-
-        if let boss = nextPlatform?.boss, boss != 0 {
-            let rewardSummary = InventoryReward.summaryText(for: DungeonRewardPlanner.battleRewards(for: "ボス\(boss)"), useShortNames: true)
-            return (
-                title: "ボス\(boss)が待ち受ける",
-                subtitle: "章の節目。集中して挑めば大きな成長チャンス",
-                rewardText: rewardSummary.isEmpty ? "大量XP" : rewardSummary,
-                rewardIcon: "crown.fill",
-                colors: [Color(hex: "ff416c"), Color(hex: "ff4b2b")],
-                staminaCostText: "10"
-            )
-        }
-
-        if let treasure = nextPlatform?.treasure, treasure != 0 {
-            return (
-                title: "宝箱\(treasure)を発見",
-                subtitle: "コインかアイテム、そして時には冒険を有利にする一時効果も手に入る",
-                rewardText: treasureRewardPreview(for: treasure),
-                rewardIcon: "shippingbox.fill",
-                colors: [Color(hex: "f7971e"), Color(hex: "ffd200")],
-                staminaCostText: "10"
-            )
-        }
-
-        if let monster = nextPlatform?.monster, monster != 0 {
-            return (
-                title: "モンスター\(monster)との戦闘",
-                subtitle: "連続正解とコンボで一気に押し切ろう",
-                rewardText: "XP + コイン",
-                rewardIcon: "flame.fill",
-                colors: [Color(hex: "ff9a44"), Color(hex: "fc6076")],
-                staminaCostText: "10"
-            )
-        }
-
-        return (
-            title: "通常マス",
-            subtitle: "次のイベントに向けてテンポよく前進しよう",
-            rewardText: "前進",
-            rewardIcon: "arrow.up.forward.circle.fill",
-            colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
-            staminaCostText: "10"
-        )
-    }
-
-    private func treasureRewardPreview(for treasure: Int) -> String {
-        let itemRewards = DungeonRewardPlanner.treasureRewards(for: treasure)
-        if !itemRewards.isEmpty {
-            return InventoryReward.summaryText(for: itemRewards, useShortNames: true)
-        }
-
-        switch treasure {
-        case 1...3:
-            return "100コイン"
-        case 4:
-            return "300コイン"
-        case 5, 7:
-            return "200コイン"
-        case 6:
-            return "300コイン"
-        case 8:
-            return "500コイン"
-        case 9...12:
-            return "400コイン"
-        case 13:
-            return "800コイン"
-        case 14, 15:
-            return "600コイン"
-        case 16...22:
-            return "1000コイン"
-        case 23...28:
-            return "1200コイン"
-        case 29:
-            return "1500コイン"
-        case 30:
-            return "2000コイン"
-        default:
-            return "コイン"
-        }
-    }
-
-    private func handleArrival(at newPosition: Int, previousPosition: Int) {
-        let previousChapter = DungeonChapterInfo.current(for: previousPosition)
-        let nextChapter = DungeonChapterInfo.current(for: newPosition)
-
-        if previousChapter.id != nextChapter.id {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.78)) {
-                chapterAnnouncement = nextChapter
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    if chapterAnnouncement?.id == nextChapter.id {
-                        chapterAnnouncement = nil
-                    }
-                }
-            }
-        }
-
-    }
-
-    private var currentStoryBackgroundName: String {
-        switch viewModel.userPosition {
-        case 1...51:
-            return "ダンジョン背景1"
-        case 52...100:
-            return "ダンジョン背景2"
-        case 101...150:
-            return "ダンジョン背景3"
-        default:
-            return "ダンジョン背景1"
-        }
-    }
     func executeProcessEveryfifTimes() {
         // UserDefaultsからカウンターを取得
         let count = UserDefaults.standard.integer(forKey: "launchStoryCSCount") + 1
@@ -1467,25 +971,23 @@ struct StoryView: View {
         }
     }
     
-    private func updateBackgroundImage(using offsets: [Int: CGFloat]) {
-        let switchLine = UIScreen.main.bounds.height * 0.45
-
-        if let section51Y = offsets[51], section51Y <= switchLine {
-            currentVisiblePosition = 1
-        } else if let section101Y = offsets[101], section101Y <= switchLine {
-            currentVisiblePosition = 51
+    private func updateBackgroundImageBasedOnScroll(offset: CGFloat) {
+        if offset < -300 {
+            currentVisiblePosition = 21
+        } else if offset < -200 {
+            currentVisiblePosition = 11
         } else {
-            currentVisiblePosition = 101
+            currentVisiblePosition = 1
         }
     }
     
     func backgroundImageName(for position: Int) -> String {
         switch position {
-        case 1...50:
+        case 1...58:
             return "背景1ダンジョン"
-        case 51...100:
+        case 59...103:
             return "背景2ダンジョン"
-        case 101...150:
+        case 104...150:
             return "背景3ダンジョン"
         default:
             return "背景1ダンジョン"
@@ -1498,62 +1000,80 @@ struct StoryView: View {
     }
 
     let positionMappings: [PositionMapping] = [
-        PositionMapping(range: 1...3, target: 51),
-        PositionMapping(range: 4...6, target: 50),
-        PositionMapping(range: 7...9, target: 49),
-        PositionMapping(range: 10...12, target: 48),
-        PositionMapping(range: 13...15, target: 47),
-        PositionMapping(range: 16...18, target: 46),
-        PositionMapping(range: 19...21, target: 45),
-        PositionMapping(range: 22...24, target: 44),
-        PositionMapping(range: 25...27, target: 43),
-        PositionMapping(range: 28...30, target: 42),
-        PositionMapping(range: 31...33, target: 41),
-        PositionMapping(range: 34...36, target: 40),
-        PositionMapping(range: 37...39, target: 39),
-        PositionMapping(range: 40...42, target: 38),
-        PositionMapping(range: 43...45, target: 37),
-        PositionMapping(range: 46...48, target: 36),
-        PositionMapping(range: 49...51, target: 35),
-        PositionMapping(range: 52...52, target: 34),
-        PositionMapping(range: 53...55, target: 33),
-        PositionMapping(range: 56...58, target: 32),
-        PositionMapping(range: 59...61, target: 31),
-        PositionMapping(range: 62...64, target: 30),
-        PositionMapping(range: 65...67, target: 29),
-        PositionMapping(range: 68...70, target: 28),
-        PositionMapping(range: 71...73, target: 27),
-        PositionMapping(range: 74...76, target: 26),
-        PositionMapping(range: 77...79, target: 25),
-        PositionMapping(range: 80...82, target: 24),
-        PositionMapping(range: 83...85, target: 23),
-        PositionMapping(range: 86...88, target: 22),
-        PositionMapping(range: 89...91, target: 21),
-        PositionMapping(range: 92...94, target: 20),
-        PositionMapping(range: 95...97, target: 19),
-        PositionMapping(range: 98...100, target: 18),
-        PositionMapping(range: 101...101, target: 17),
-        PositionMapping(range: 102...104, target: 16),
-        PositionMapping(range: 105...107, target: 15),
-        PositionMapping(range: 108...110, target: 14),
-        PositionMapping(range: 111...113, target: 13),
-        PositionMapping(range: 114...116, target: 12),
-        PositionMapping(range: 117...119, target: 11),
-        PositionMapping(range: 120...122, target: 10),
-        PositionMapping(range: 123...125, target: 9),
-        PositionMapping(range: 126...128, target: 8),
-        PositionMapping(range: 129...131, target: 7),
-        PositionMapping(range: 132...134, target: 6),
-        PositionMapping(range: 135...137, target: 5),
-        PositionMapping(range: 138...140, target: 4),
-        PositionMapping(range: 141...143, target: 3),
-        PositionMapping(range: 144...146, target: 2),
-        PositionMapping(range: 147...150, target: 1)
+        PositionMapping(range: 1...3, target: 17),
+        PositionMapping(range: 4...6, target: 16),
+        PositionMapping(range: 7...9, target: 15),
+        PositionMapping(range: 10...12, target: 14),
+        PositionMapping(range: 13...15, target: 13),
+        PositionMapping(range: 16...18, target: 12),
+        PositionMapping(range: 19...21, target: 11),
+        PositionMapping(range: 22...24, target: 10),
+        PositionMapping(range: 25...27, target: 9),
+        PositionMapping(range: 28...30, target: 8),
+        PositionMapping(range: 31...33, target: 7),
+        PositionMapping(range: 34...36, target: 6),
+        PositionMapping(range: 37...39, target: 5),
+        PositionMapping(range: 40...42, target: 4),
+        PositionMapping(range: 43...45, target: 3),
+        PositionMapping(range: 46...48, target: 2),
+        PositionMapping(range: 49...51, target: 1),
+        PositionMapping(range: 52...52, target: 1),
+//        PositionMapping(range: 1...3, target: 51),
+//        PositionMapping(range: 4...6, target: 50),
+//        PositionMapping(range: 7...9, target: 49),
+//        PositionMapping(range: 10...12, target: 48),
+//        PositionMapping(range: 13...15, target: 47),
+//        PositionMapping(range: 16...18, target: 46),
+//        PositionMapping(range: 19...21, target: 45),
+//        PositionMapping(range: 22...24, target: 44),
+//        PositionMapping(range: 25...27, target: 43),
+//        PositionMapping(range: 28...30, target: 42),
+//        PositionMapping(range: 31...33, target: 41),
+//        PositionMapping(range: 34...36, target: 40),
+//        PositionMapping(range: 37...39, target: 39),
+//        PositionMapping(range: 40...42, target: 38),
+//        PositionMapping(range: 43...45, target: 37),
+//        PositionMapping(range: 46...48, target: 36),
+//        PositionMapping(range: 49...51, target: 35),
+//        PositionMapping(range: 52...52, target: 34),
+//        PositionMapping(range: 53...55, target: 33),
+//        PositionMapping(range: 56...58, target: 32),
+//        PositionMapping(range: 59...61, target: 31),
+//        PositionMapping(range: 62...64, target: 30),
+//        PositionMapping(range: 65...67, target: 29),
+//        PositionMapping(range: 68...70, target: 28),
+//        PositionMapping(range: 71...73, target: 27),
+//        PositionMapping(range: 74...76, target: 26),
+//        PositionMapping(range: 77...79, target: 25),
+//        PositionMapping(range: 80...82, target: 24),
+//        PositionMapping(range: 83...85, target: 23),
+//        PositionMapping(range: 86...88, target: 22),
+//        PositionMapping(range: 89...91, target: 21),
+//        PositionMapping(range: 92...94, target: 20),
+//        PositionMapping(range: 95...97, target: 19),
+//        PositionMapping(range: 98...100, target: 18),
+//        PositionMapping(range: 101...101, target: 17),
+//        PositionMapping(range: 102...104, target: 16),
+//        PositionMapping(range: 105...107, target: 15),
+//        PositionMapping(range: 108...110, target: 14),
+//        PositionMapping(range: 111...113, target: 13),
+//        PositionMapping(range: 114...116, target: 12),
+//        PositionMapping(range: 117...119, target: 11),
+//        PositionMapping(range: 120...122, target: 10),
+//        PositionMapping(range: 123...125, target: 9),
+//        PositionMapping(range: 126...128, target: 8),
+//        PositionMapping(range: 129...131, target: 7),
+//        PositionMapping(range: 132...134, target: 6),
+//        PositionMapping(range: 135...137, target: 5),
+//        PositionMapping(range: 138...140, target: 4),
+//        PositionMapping(range: 141...143, target: 3),
+//        PositionMapping(range: 144...146, target: 2),
+//        PositionMapping(range: 147...150, target: 1)
     ]
     
-    private func scrollToPosition(proxy: ScrollViewProxy, animated: Bool) {
+    private func scrollToPosition(proxy: ScrollViewProxy) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            let scrollAction = {
+            withAnimation {
                 let userPos = viewModel.userPosition
                 print("userPos      :\(userPos)")
                 if let mapping = positionMappings.first(where: { $0.range.contains(userPos) }) {
@@ -1565,13 +1085,6 @@ struct StoryView: View {
                     print("Default scroll to position: \(defaultTarget)")
                     proxy.scrollTo(defaultTarget, anchor: .bottom)
                 }
-            }
-            if animated {
-                withAnimation {
-                    scrollAction()
-                }
-            } else {
-                scrollAction()
             }
             // アニメーション完了後に isLoading を false に設定
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { // アニメーション時間と合わせる
@@ -1617,439 +1130,6 @@ struct PlatformData: Identifiable {
     }
 }
 
-struct StoryHudActionButton: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: systemImage)
-                Text(title)
-                    .font(.system(size: 15, weight: .bold))
-            }
-            .foregroundColor(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.black.opacity(0.3))
-            .clipShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct StoryHudIconButton: View {
-    let imageName: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(imageName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 38, height: 38)
-                .padding(10)
-                .background(Color.black.opacity(0.28))
-                .clipShape(Circle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct StoryHudStatCard: View {
-    let title: String
-    let value: String
-    let iconName: String
-    let colors: [Color]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 5) {
-                Image(systemName: iconName)
-                    .font(.system(size: 11, weight: .bold))
-                Text(title)
-                    .font(.system(size: 11, weight: .semibold))
-            }
-            .foregroundColor(.white.opacity(0.72))
-
-            Text(value)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-        }
-        .frame(minWidth: 112, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            colors.first?.opacity(0.24) ?? Color.white.opacity(0.1),
-                            Color.black.opacity(0.14)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                )
-        )
-    }
-}
-
-struct StoryInlineStatusChip: View {
-    let iconName: String
-    let title: String
-    let value: String
-    let colors: [Color]
-    let progress: Double?
-
-    init(
-        iconName: String,
-        title: String,
-        value: String,
-        colors: [Color],
-        progress: Double? = nil
-    ) {
-        self.iconName = iconName
-        self.title = title
-        self.value = value
-        self.colors = colors
-        self.progress = progress
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: iconName)
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(.white)
-
-                Text(title)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.74))
-
-                Text(value)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-            }
-
-            if let progress {
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(Color.white.opacity(0.22))
-
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: colors,
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: geometry.size.width * min(max(progress, 0), 1))
-                    }
-                }
-                .frame(height: 5)
-            }
-        }
-        .frame(minWidth: progress == nil ? nil : 132)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            Capsule()
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            colors.first?.opacity(0.26) ?? Color.white.opacity(0.14),
-                            Color.black.opacity(0.12)
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                )
-        )
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title) \(value)")
-    }
-}
-
-struct StoryCompactInfoChip: View {
-    let iconName: String
-    let text: String
-    var highlight: String? = nil
-
-    var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: iconName)
-                .font(.system(size: 11, weight: .bold))
-            Text(text)
-                .font(.system(size: 12, weight: .semibold))
-                .lineLimit(1)
-            if let highlight {
-                Text(highlight)
-                    .font(.system(size: 11, weight: .bold))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 4)
-                    .background(Color.white.opacity(0.16))
-                    .clipShape(Capsule())
-            }
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            Capsule()
-                .fill(Color.black.opacity(0.14))
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                )
-        )
-    }
-}
-
-struct MissionProgressStripView: View {
-    let mission: Mission
-    let claimableCount: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("今日の注目ミッション")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.74))
-                Spacer()
-                if claimableCount > 0 {
-                    Text("受け取り \(claimableCount)")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Color(hex: "ff416c").opacity(0.9))
-                        .clipShape(Capsule())
-                }
-            }
-
-            Text(mission.title)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundColor(.white)
-
-            ProgressView(value: mission.progressPercentage)
-                .tint(.white)
-
-            HStack {
-                Text("\(mission.currentCount)/\(mission.targetCount)")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.white.opacity(0.72))
-                Spacer()
-                Text(mission.isCompleted ? "達成済み" : "進行中")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(.white)
-            }
-        }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Color.white.opacity(0.1))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                )
-        )
-    }
-}
-
-struct DungeonBoostChipView: View {
-    let boost: DungeonBoost
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: boost.type.symbolName)
-            Text(boost.type.shortTitle)
-                .font(.system(size: 12, weight: .bold))
-            Text("x\(boost.charges)")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white.opacity(0.78))
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(
-            Capsule()
-                .fill(
-                    LinearGradient(
-                        colors: boost.type.accentColors.map { $0.opacity(0.88) },
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-        )
-    }
-}
-
-struct DungeonSegmentTrackView: View {
-    let progress: CGFloat
-    let chapter: DungeonChapterInfo
-
-    private let checkpoints: [(title: String, floor: Int)] = [
-        ("Start", 1),
-        ("Boss 1", 52),
-        ("Boss 2", 101),
-        ("Boss 3", 150)
-    ]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("冒険ルート")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.white)
-                Spacer()
-                Text(chapter.subtitle)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.white.opacity(0.72))
-                    .lineLimit(1)
-            }
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.white.opacity(0.14))
-                        .frame(height: 8)
-
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: chapter.accentColors,
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: max(geo.size.width * progress, 12), height: 8)
-
-                    HStack {
-                        ForEach(Array(checkpoints.enumerated()), id: \.offset) { entry in
-                            let index = entry.offset
-                            let item = entry.element
-                            VStack(spacing: 6) {
-                                Circle()
-                                    .fill(progress >= checkpointProgress(index: index) ? Color.white : Color.white.opacity(0.32))
-                                    .frame(width: 14, height: 14)
-                                    .overlay(
-                                        Circle()
-                                            .stroke(Color.black.opacity(0.18), lineWidth: 2)
-                                    )
-                                Text(item.title)
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .foregroundColor(.white.opacity(0.72))
-                            }
-                            if index != checkpoints.count - 1 {
-                                Spacer()
-                            }
-                        }
-                    }
-                    .offset(y: -10)
-                }
-            }
-            .frame(height: 28)
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 24)
-                .fill(Color.black.opacity(0.22))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24)
-                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                )
-        )
-    }
-
-    private func checkpointProgress(index: Int) -> CGFloat {
-        CGFloat(index) / CGFloat(max(checkpoints.count - 1, 1))
-    }
-}
-
-struct DungeonChapterAnnouncementView: View {
-    let chapter: DungeonChapterInfo
-
-    var body: some View {
-        VStack {
-            VStack(spacing: 10) {
-                Image(systemName: chapter.symbolName)
-                    .font(.system(size: 34, weight: .bold))
-                    .foregroundColor(.white)
-                Text(chapter.title)
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundColor(.white)
-                Text(chapter.subtitle)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(.white.opacity(0.84))
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 22)
-            .background(
-                RoundedRectangle(cornerRadius: 28)
-                    .fill(
-                        LinearGradient(
-                            colors: chapter.accentColors,
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 28)
-                            .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                    )
-            )
-            .shadow(color: chapter.accentColors.first?.opacity(0.34) ?? .clear, radius: 18, y: 8)
-            .padding(.horizontal, 20)
-            .padding(.top, 70)
-
-            Spacer()
-        }
-    }
-}
-
-struct TileStatusBadgeView: View {
-    let title: String
-    let subtitle: String
-    let colors: [Color]
-
-    var body: some View {
-        VStack(spacing: 3) {
-            Text(title)
-                .font(.system(size: 11, weight: .bold))
-            Text(subtitle)
-                .font(.system(size: 10, weight: .semibold))
-                .opacity(0.82)
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(
-                    LinearGradient(
-                        colors: colors,
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-        )
-        .shadow(color: colors.first?.opacity(0.28) ?? .clear, radius: 8, y: 4)
-    }
-}
-
 // PlatformsContainer の定義
 struct PlatformsContainer: View {
     let platformImageName: String
@@ -2063,742 +1143,742 @@ struct PlatformsContainer: View {
         self.namespace = namespace
         self.platformImageName = "足場1"
         self.platformDatas = [
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 150,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    boss: 35
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 147,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 148,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 149,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 146,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    treasure: 30
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 145,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 144,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 141,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 142,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 143,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 49
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 140,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 48
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 139,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 138,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    treasure: 25
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 135,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 136,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 137,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 47
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 134,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 46
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 133,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 132,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 129,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    treasure: 24
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 130,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 131,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 45
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 128,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 44
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 127,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 126,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
-                    monster: 43
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 123,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 124,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    treasure: 23
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 125,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 122,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -150, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 121,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 120,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
-                    monster: 41
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 117,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
-                    monster: 40
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 118,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 119,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 116,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 115,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    treasure: 22
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 114,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 111,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0),
-                    monster: 39
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 112,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 113,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
-                    monster: 38
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 110,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 109,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
-                    monster: 37
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 108,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    treasure: 21
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 105,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 106,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 107,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
-                    monster: 36
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position:104,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 103,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    treasure: 20
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 102,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 101,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    boss: 16
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 98,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 99,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 100,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 97,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    treasure: 19
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 96,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 95,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 92,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 93,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 94,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 34
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 91,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 33
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 90,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 89,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    treasure: 18
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 86,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 87,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 88,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 30
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 85,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 31
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 84,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 83,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 80,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    treasure: 17
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 81,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 82,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 29
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 79,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
-                    monster: 25
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 78,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 77,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
-                    monster: 24
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 74,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 75,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    treasure: 16
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 76,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 73,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -150, leading: 0, bottom: 0, trailing: 0),
-                    monster: 26
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 72,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 71,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    monster: 23
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 68,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    monster: 22
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 69,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 70,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 67,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 66,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    treasure: 15
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 65,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 62,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0),
-                    monster: 20
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 63,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 64,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
-                    monster: 21
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position:61,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 60,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    monster: 19
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 59,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil,
-                    treasure: 14
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 56,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0),
-                    monster: 17
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 57,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 58,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
-                    monster: 18
-                )
-            ],
-            [
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position:55,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 54,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    treasure: 13
-                ),
-                PlatformData(
-                    imageName: self.platformImageName,
-                    position: 53,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
-                    padding1: nil
-                )
-            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 150,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    boss: 35
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 147,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 148,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 149,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 146,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    treasure: 30
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 145,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 144,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 141,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 142,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 143,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 49
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 140,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 48
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 139,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 138,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    treasure: 25
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 135,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 136,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 137,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 47
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 134,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 46
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 133,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 132,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 129,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    treasure: 24
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 130,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 131,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 45
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 128,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 44
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 127,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 126,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 43
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 123,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 124,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    treasure: 23
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 125,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 122,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -150, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 121,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 120,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 41
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 117,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 40
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 118,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 119,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 116,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 115,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    treasure: 22
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 114,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 111,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0),
+//                    monster: 39
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 112,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 113,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
+//                    monster: 38
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 110,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 109,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 37
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 108,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    treasure: 21
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 105,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 106,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 107,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
+//                    monster: 36
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position:104,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 103,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    treasure: 20
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 102,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 101,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    boss: 16
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 98,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 99,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 100,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 97,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    treasure: 19
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 96,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 95,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 92,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 93,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 94,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 34
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 91,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 33
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 90,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 89,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    treasure: 18
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 86,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 87,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 88,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 30
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 85,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 31
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 84,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 83,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 80,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    treasure: 17
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 81,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 82,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 29
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 79,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 25
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 78,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 77,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 24
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 74,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 75,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    treasure: 16
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 76,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 73,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: -150, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 26
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 72,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 71,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    monster: 23
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 68,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    monster: 22
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 69,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 70,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 67,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 66,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    treasure: 15
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 65,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 62,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0),
+//                    monster: 20
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 63,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 64,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
+//                    monster: 21
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position:61,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 60,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    monster: 19
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 59,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil,
+//                    treasure: 14
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 56,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 30, trailing: 0),
+//                    monster: 17
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 57,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 58,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+//                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 150, trailing: 0),
+//                    monster: 18
+//                )
+//            ],
+//            [
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position:55,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0)
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 54,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
+//                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    paddingTreasure: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
+//                    treasure: 13
+//                ),
+//                PlatformData(
+//                    imageName: self.platformImageName,
+//                    position: 53,
+//                    padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
+//                    padding1: nil
+//                )
+//            ],
             [
                 PlatformData(
                     imageName: self.platformImageName,
@@ -2836,7 +1916,7 @@ struct PlatformsContainer: View {
                     position: 48,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
                     padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -100, leading: 0, bottom: 0, trailing: 0),
+                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
                     monster: 14
                 ),
                 PlatformData(
@@ -2850,6 +1930,7 @@ struct PlatformsContainer: View {
                     position: 46,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
                     padding1: nil,
+                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
                     monster: 13
                 )
             ],
@@ -2881,7 +1962,7 @@ struct PlatformsContainer: View {
                     position: 42,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
                     padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -150, leading: 0, bottom: 0, trailing: 0),
+                    paddingMonster: EdgeInsets(top: -120, leading: 0, bottom: 0, trailing: 0),
                     monster: 12
                 ),
                 PlatformData(
@@ -2911,7 +1992,7 @@ struct PlatformsContainer: View {
                     position: 38,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
                     padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+                    paddingMonster: EdgeInsets(top: -90, leading: 0, bottom: 0, trailing: 0),
                     monster: 11
                 ),
                 PlatformData(
@@ -2933,7 +2014,7 @@ struct PlatformsContainer: View {
                     position: 35,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
                     padding1: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+                    paddingMonster: EdgeInsets(top: -90, leading: 0, bottom: 0, trailing: 0),
                     monster: 10
                 ),
                 PlatformData(
@@ -2992,8 +2073,8 @@ struct PlatformsContainer: View {
                 PlatformData(
                     imageName: self.platformImageName,
                     position: 25,
-                    padding: EdgeInsets(top: 0, leading: 30, bottom: -60, trailing: 0),
-                    padding1: EdgeInsets(top: 0, leading: 30, bottom: 0, trailing: 0)
+                    padding: EdgeInsets(top: 0, leading: 60, bottom: -60, trailing: 0),
+                    padding1: EdgeInsets(top: 0, leading: 60, bottom: 0, trailing: 0)
                 ),
                 PlatformData(
                     imageName: self.platformImageName,
@@ -3004,8 +2085,8 @@ struct PlatformsContainer: View {
                 PlatformData(
                     imageName: self.platformImageName,
                     position: 27,
-                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 30),
-                    padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 30)
+                    padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 60),
+                    padding1: EdgeInsets(top: 0, leading: -50, bottom: 120, trailing: 0)
                 )
             ],
             [
@@ -3097,7 +2178,7 @@ struct PlatformsContainer: View {
                     position: 15,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: 60, trailing: 0),
                     padding1: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
-                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 120, trailing: 0),
+                    paddingMonster: EdgeInsets(top: 0, leading: 0, bottom: 180, trailing: 0),
                     monster: 8
                 )
             ],
@@ -3121,6 +2202,7 @@ struct PlatformsContainer: View {
                     position: 10,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
                     padding1: nil,
+                    paddingMonster: EdgeInsets(top: -30, leading: 0, bottom: 0, trailing: 0),
                     monster: 3
                 )
             ],
@@ -3130,7 +2212,7 @@ struct PlatformsContainer: View {
                     position: 7,
                     padding: EdgeInsets(top: 0, leading: 0, bottom: -60, trailing: 0),
                     padding1: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0),
-                    paddingMonster: EdgeInsets(top: -60, leading: 0, bottom: 0, trailing: 0),
+                    paddingMonster: EdgeInsets(top: -30, leading: 0, bottom: 0, trailing: 0),
                     monster: 1
                 ),
                 PlatformData(
@@ -3286,7 +2368,7 @@ struct PlatformView: View {
             case 1...51:
                 return "ダンジョン背景1"
             case 52...100:
-                return "ダンジョン背景2"
+                return "ダンジョン背景1"
             case 101...150:
                 return "ダンジョン背景3"
             default:
@@ -3299,35 +2381,7 @@ struct PlatformView: View {
         }
     }
 
-    var tileFocusDistance: Int {
-        abs(position - userPosition)
-    }
-
-    var tileOpacity: Double {
-        switch tileFocusDistance {
-        case 0...1:
-            return 1.0
-        case 2...5:
-            return 0.88
-        case 6...10:
-            return 0.66
-        default:
-            return 0.42
-        }
-    }
-
-    var tileScale: CGFloat {
-        1.0
-    }
-
-    var tileLayoutWidth: CGFloat {
-        [52, 101, 150].contains(position) ? 420 : 100
-    }
-
-    var tileLayoutHeight: CGFloat {
-        [52, 101, 150].contains(position) ? 250 : 190
-    }
-
+    
     init(imageName: String, position: Int, padding: EdgeInsets = EdgeInsets(), padding1: EdgeInsets? = nil, paddingMonster: EdgeInsets? = nil, paddingTreasure: EdgeInsets? = nil, userPosition: Int, onArrowTap: (() -> Void)? = nil, namespace: Namespace.ID, treasure: Int? = 0, monster: Int? = 0, boss: Int? = 0, viewModel: PositionViewModel) {
 //        self.imageName = imageName
         self.position = position
@@ -3346,23 +2400,6 @@ struct PlatformView: View {
     
     var body: some View {
         ZStack {
-            if position <= userPosition {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                Color(hex: "ffd200").opacity(position == userPosition ? 0.35 : 0.18),
-                                Color.clear
-                            ],
-                            center: .center,
-                            startRadius: 8,
-                            endRadius: 52
-                        )
-                    )
-                    .frame(width: 110, height: 110)
-                    .padding(padding)
-            }
-
             // プラットフォーム画像
             Image(imageName)
                 .resizable()
@@ -3370,75 +2407,70 @@ struct PlatformView: View {
                 .frame(width: position == 52 ? 400 : position == 101 ? 400 :  position == 150 ? 400 : 80)
                 .padding(padding)
                 .background(
-                    Group {
-                        if [51, 101].contains(position) {
-                            GeometryReader { geometry in
-                                Color.clear.preference(
-                                    key: StoryBoundaryOffsetKey.self,
-                                    value: [position: geometry.frame(in: .global).midY]
-                                )
-                            }
-                        }
+                    GeometryReader { geometry in
+                        Color.clear
+                            .preference(key: ViewOffsetKey.self, value: [position: geometry.frame(in: .global).midY])
                     }
                 )
-
-            if let otherUser = otherUser {
-                if let treasure = treasure, treasure == 0 {
-                    if let boss = boss, boss == 0 {
-                        if let monster = monster, monster == 0 {
-                            if position != userPosition {
-                                if position != 1 {
-                                        ForEach(otherUser.user.avatars.indices, id: \.self) { index in
-                                            let avatarData = otherUser.user.avatars[index]
-                                            if let name = avatarData["name"] as? String,
-                                               let usedFlag = avatarData["usedFlag"] as? Int,
-                                               usedFlag == 1 {
-                                                VStack(spacing: -20){
-                                                    HStack() {
-                                                        Text("\(otherUser.user.userName)")
-                                                            .font(.system(size: fontSize(for: otherUser.user.userName, isIPad: true)))
-                                                            .padding(5)
-                                                            .foregroundColor(.white)
-                                                            .fontWeight(.bold)
-                                                            .background(Color.black.opacity(position == userPosition + 1 ? 0.72 : 0.45))
-                                                            .cornerRadius(10)
-                                                    }
-                                                    .zIndex(1)
-                                                    HStack(spacing: 10) {
-                                                        Image(name)
-                                                            .resizable()
-                                                            .scaledToFit()
-                                                            .frame(width: 80)
-                                                            .padding(padding1 ?? EdgeInsets())
-                                                    }
-                                                }
-                                                .padding(.top, -60)
-                                                .onTapGesture {
-                                                    if position == userPosition + 1 {
-                                                        self.triggerHaptic()
-                                                        audioManager.playSound()
-                                                        if viewModel.stamina >= 10 {
-                                                            viewModel.selectedUser = otherUser.user
-                                                            viewModel.showUserStoryAlert = true
-                                                        } else {
-                                                            viewModel.showStaminaAlert = true
-                                                        }
-                                                    }
-                                                }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            
+            
+//            if let otherUser = otherUser {
+//                if let treasure = treasure, treasure == 0 {
+//                    if let boss = boss, boss == 0 {
+//                        if let monster = monster, monster == 0 {
+//                            if position != userPosition {
+//                                if position != 1 {
+//                                        ForEach(otherUser.user.avatars.indices, id: \.self) { index in
+//                                            let avatarData = otherUser.user.avatars[index]
+//                                            if let name = avatarData["name"] as? String,
+//                                               let usedFlag = avatarData["usedFlag"] as? Int,
+//                                               usedFlag == 1 {
+//                                                VStack(spacing: -20){
+//                                                    HStack() {
+//                                                        Text("\(otherUser.user.userName)")
+//                                                            .font(.system(size: fontSize(for: otherUser.user.userName, isIPad: true)))
+//                                                            .padding(5)
+//                                                            .foregroundColor(.white)
+//                                                            .fontWeight(.bold)
+//                                                            .background(Color.black.opacity(0.5))
+//                                                            .cornerRadius(10)
+//                                                    }
+//                                                    .zIndex(1)
+//                                                    HStack(spacing: 10) {
+//                                                        Image(name)
+//                                                            .resizable()
+//                                                            .scaledToFit()
+//                                                            .frame(width: 80)
+//                                                            .padding(padding1 ?? EdgeInsets())
+//                                                    }
+//                                                }
+//                                                .padding(.top, -60)
+//                                                .onTapGesture {
+//                                                    if position == userPosition + 1 {
+//                                                        self.triggerHaptic()
+//                                                        audioManager.playSound()
+//                                                        if viewModel.stamina >= 10 {
+//                                                            viewModel.selectedUser = otherUser.user
+//                                                            viewModel.showUserStoryAlert = true
+//                                                        } else {
+//                                                            viewModel.showStaminaAlert = true
+//                                                        }
+//                                                    }
+//                                                }
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                }
+//            }
             
             // アバター表示
             if position == userPosition {
                 AvatarView(avatarName: viewModel.avatarName, padding1: padding1)
             }
-
+            
             // 宝箱表示
             if let treasure = treasure, treasure != 0 && userPosition < position {
                 TreasureView(treasure: treasure, paddingTreasure: paddingTreasure) {
@@ -3470,15 +2502,58 @@ struct PlatformView: View {
 //            Text("\(position)")
 //                .font(.system(size: 50))
         }
-        .frame(width: tileLayoutWidth, height: tileLayoutHeight)
-        .scaleEffect(tileScale)
-        .opacity(tileOpacity)
+        .fullScreenCover(isPresented: $viewModel.showUserStoryQuiz) {
+            VStack {
+                if let user = viewModel.selectedUser {
+                    StoryUserQuizListView(isPresenting: $viewModel.showUserStoryQuiz, viewModel: viewModel, user: user, backgroundName: backgroundName)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $viewModel.showMonsterQuizList) {
+            switch viewModel.userPosition {
+            case 1...20:
+                StoryITListView(
+                    isPresenting: $viewModel.showMonsterQuizList,
+                    monsterName: viewModel.monsterName,
+                    backgroundName: "ダンジョン背景1",
+                    viewModel: viewModel
+                )
+                .onAppear{
+                    print("StoryITListView")
+                }
+            case 21...52:
+                StoryInfoListView(
+                    isPresenting: $viewModel.showMonsterQuizList,
+                    monsterName: viewModel.monsterName,
+                    backgroundName: "ダンジョン背景1",
+                    viewModel: viewModel
+                )
+                .onAppear{
+                    print("StoryInfoListView")
+                }
+            case 101...150:
+                StoryAppliedListView(
+                    isPresenting: $viewModel.showMonsterQuizList,
+                    monsterName: viewModel.monsterName,
+                    backgroundName: "ダンジョン背景3",
+                    viewModel: viewModel
+                )
+            default:
+                // デフォルトのビュー、またはエラーハンドリング
+                StoryInfoListView(
+                    isPresenting: $viewModel.showMonsterQuizList,
+                    monsterName: viewModel.monsterName,
+                    backgroundName: "ダンジョン背景1",
+                    viewModel: viewModel
+                )
+            }
+        }
     }
     
     func paddingTop(for boss: Int) -> CGFloat {
         switch boss {
         case 15:
-            return -100
+            return 0
         case 16:
             return -100
         case 35:
@@ -3514,6 +2589,7 @@ struct PlatformView: View {
     func handleMonsterTap(monster: Int) {
         if viewModel.stamina >= 10 {
             if position == userPosition + 1 {
+                let data = QuizStoryData(monsterName: "モンスター\(monster)", backgroundName: backgroundName)
                 viewModel.monsterName = "モンスター\(monster)"
                 viewModel.monster = monster
                 viewModel.showMonsterAlert = true
@@ -3527,6 +2603,7 @@ struct PlatformView: View {
     func handleBossTap(boss: Int) {
         if viewModel.stamina >= 10 {
             if position == userPosition + 1 {
+                let data = QuizStoryData(monsterName: "ボス\(boss)", backgroundName: backgroundName)
                 viewModel.monsterName = "ボス\(boss)"
                 viewModel.monster = boss
                 viewModel.showMonsterAlert = true
@@ -3547,17 +2624,19 @@ struct PlatformView: View {
             }
             if let boss = boss, boss != 0 {
                 audioManager.playSound()
+                let data = QuizStoryData(monsterName: "ボス\(boss)", backgroundName: backgroundName)
                 viewModel.monsterName = "ボス\(boss)"
                 viewModel.monster = boss
                 viewModel.showMonsterAlert = true
             }
             if let monster = monster, monster != 0 {
                 audioManager.playSound()
+                let data = QuizStoryData(monsterName: "モンスター\(monster)", backgroundName: backgroundName)
                 viewModel.monsterName = "モンスター\(monster)"
                 viewModel.monster = monster
                 viewModel.showMonsterAlert = true
             }
-            print("monster      :\(String(describing: monster))")
+            print("monster      :\(monster)")
             if let otherUser = otherUser, treasure == 0, boss == 0, monster == 0 {
                 viewModel.showUserStoryAlert = true
                 viewModel.selectedUser = otherUser.user

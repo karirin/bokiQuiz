@@ -52,8 +52,7 @@ struct Story: View {
     var body: some View {
         ZStack{
             VStack {
-                Button(action: { 
-                        generateHapticFeedback()
+                Button(action: {
                     audioManager.playKetteiSound()
                     showAnimation1 = true
                     if authManager.story == 1 {
@@ -78,8 +77,7 @@ struct Story: View {
                 
                 
                 if authManager.story >= 2 {
-                    Button(action: { 
-                        generateHapticFeedback()
+                    Button(action: {
                         audioManager.playKetteiSound()
                         self.isPresentingQuizBeginnerStory1 = true
                     }) {
@@ -97,8 +95,7 @@ struct Story: View {
                     }
                 }
                 if authManager.story >= 3 {
-                    Button(action: { 
-                        generateHapticFeedback()
+                    Button(action: {
                         audioManager.playKetteiSound()
                         self.isPresentingQuizBeginnerStory2 = true
                     }) {
@@ -117,8 +114,7 @@ struct Story: View {
                 }
                 if authManager.story >= 4 {
                     // ネットワーク系の問題
-                    Button(action: { 
-                        generateHapticFeedback()
+                    Button(action: {
                         audioManager.playKetteiSound()
                         self.isPresentingQuizBeginnerStory3 = true
                     }) {
@@ -137,8 +133,7 @@ struct Story: View {
                 }
                 if authManager.story >= 5 {
                     // セキュリティ系の問題
-                    Button(action: { 
-                        generateHapticFeedback()
+                    Button(action: {
                         audioManager.playKetteiSound()
                         showAnimation2 = true
                         authManager.updateStory(story: 6) { success in
@@ -190,8 +185,7 @@ struct Story: View {
                                 .shadow(radius: 10)
                             HStack{
                                 Spacer()
-                                Button(action: { 
-                        generateHapticFeedback()
+                                Button(action: {
                                     audioManager.playKetteiSound()
                                     showModal1 = false
                                     authManager.updateStory(story: 1) { success in
@@ -259,8 +253,7 @@ struct Story: View {
                         .shadow(radius: 10)
                         HStack{
                             Spacer()
-                            Button(action: { 
-                        generateHapticFeedback()
+                            Button(action: {
                                 audioManager.playKetteiSound()
                                 showModal2 = false
                             }) {
@@ -296,8 +289,7 @@ struct Story: View {
                 TestAnimationView(showAnimation: $showAnimation1)
                 VStack{
                     HStack{
-                        Button(action: { 
-                        generateHapticFeedback()
+                        Button(action: {
                             showAnimation1 = false
                         }) {
                             Image("スキップ")
@@ -319,8 +311,7 @@ struct Story: View {
                 TestAnimation1View(showAnimation: $showAnimation2)
                 VStack{
                     HStack{
-                        Button(action: { 
-                        generateHapticFeedback()
+                        Button(action: {
                             showAnimation2 = false
                         }) {
                             Image("スキップ")
@@ -377,8 +368,7 @@ struct Story: View {
             }
         }
 //        .navigationBarBackButtonHidden(true)
-//        .navigationBarItems(leading: Button(action: { 
-//                        generateHapticFeedback()
+//        .navigationBarItems(leading: Button(action: {
 //            self.presentationMode.wrappedValue.dismiss()
 //            audioManager.playCancelSound()
 //        }) {
