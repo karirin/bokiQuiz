@@ -1952,7 +1952,7 @@ private struct GuildManagementView: View {
                     }
                     .buttonStyle(.plain)
 
-                    ShareLink(item: "ITクエストのギルド「\(guildManager.guild?.name ?? "")」に参加しよう！\n招待コード: \(inviteCode)") {
+                    ShareLink(item: "簿記クエストのギルド「\(guildManager.guild?.name ?? "")」に参加しよう！\n招待コード: \(inviteCode)") {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundColor(.white)
                             .frame(width: SocialMetrics.tapTarget, height: SocialMetrics.tapTarget)

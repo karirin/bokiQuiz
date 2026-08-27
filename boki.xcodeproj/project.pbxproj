@@ -826,7 +826,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = boki/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "ITクエスト";
+				INFOPLIST_KEY_CFBundleDisplayName = "簿記クエスト";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = "";
@@ -862,7 +862,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = boki/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "ITクエスト";
+				INFOPLIST_KEY_CFBundleDisplayName = "簿記クエスト";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = "";

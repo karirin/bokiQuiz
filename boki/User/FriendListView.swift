@@ -571,7 +571,7 @@ struct FriendListView: View {
                     isDisabled: true
                 ) {}
             } else {
-                ShareLink(item: shareText, subject: Text("ITクエストに招待")) {
+                ShareLink(item: shareText, subject: Text("簿記クエストに招待")) {
                     HStack(spacing: 7) {
                         Image(systemName: "paperplane.fill")
                         Text("LINEなどで友達を招待")
@@ -658,7 +658,7 @@ struct FriendListView: View {
 
     private var shareText: String {
         """
-        ITクエストで一緒に勉強しよう！📚✨
+        簿記クエストで一緒に勉強しよう！📚✨
         問題を解いておともを育てたり、ダンジョンやギルドボスに挑戦できるよ！
 
         招待コード：\(friendManager.friendCode)

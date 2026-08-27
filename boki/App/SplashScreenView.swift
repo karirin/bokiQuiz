@@ -21,7 +21,7 @@ struct SplashLogoGlow {
     var y: CGFloat = 0
 }
 
-/// スプラッシュ中央の「ITクエスト」文字の見た目パターン。
+/// スプラッシュ中央の「簿記クエスト」文字の見た目パターン。
 /// 塗り・縁取り・発光の組み合わせだけが異なる。
 enum SplashLogoStyle: String, CaseIterable, Identifiable {
     case goldenNavy
@@ -145,7 +145,7 @@ struct SplashLogoText: View {
     }
 
     private var label: some View {
-        Text("ITクエスト")
+        Text("簿記クエスト")
             .font(.system(size: fontSize, weight: .heavy, design: .rounded))
             .tracking(fontSize / 32)
             .lineLimit(1)
@@ -343,7 +343,7 @@ struct SplashScreenView: View {
                         .spring(response: 0.65, dampingFraction: 0.7),
                         value: logoAppeared
                     )
-                    .accessibilityLabel("ITクエスト")
+                    .accessibilityLabel("簿記クエスト")
 
                 SplashCompanionLayer(
                     imageName: "SplashCompanionSlime",
