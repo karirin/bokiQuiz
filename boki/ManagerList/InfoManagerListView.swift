@@ -241,7 +241,7 @@ struct InfoManagerListView: View {
             cornerRadius: 20,
             step: 3,
             icon: "hand.tap.fill",
-            title: "「基礎理解」をタップ",
+            title: "「仕訳」をタップ",
             message: "まずは基礎から始めてみましょう",
             accent: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
             placement: .auto,
@@ -329,7 +329,7 @@ struct InfoManagerListView: View {
 
             Spacer()
 
-            Text("基本情報技術者試験")
+            Text("簿記2級 商業簿記")
                 .font(.system(size: 18, weight: .bold))
                 .foregroundColor(.primary)
 
@@ -485,8 +485,8 @@ struct InfoManagerListView: View {
 
             VStack(spacing: 12) {
                 categoryButton(
-                    title: "基礎理解",
-                    subtitle: "基礎理解",
+                    title: "仕訳",
+                    subtitle: "取引の仕訳",
                     icon: "book.fill",
                     gradient: LinearGradient(
                         colors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
@@ -500,8 +500,8 @@ struct InfoManagerListView: View {
                 })
 
                 categoryButton(
-                    title: "ストラテジ",
-                    subtitle: "ストラテジ",
+                    title: "帳簿・伝票",
+                    subtitle: "帳簿組織・伝票会計",
                     icon: "chart.line.uptrend.xyaxis",
                     gradient: LinearGradient(
                         colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
@@ -512,8 +512,8 @@ struct InfoManagerListView: View {
                 ) { isPresentingQuizNetwork = true }
 
                 categoryButton(
-                    title: "テクノロジ",
-                    subtitle: "テクノロジ",
+                    title: "決算・財務諸表",
+                    subtitle: "貸借対照表・損益計算書",
                     icon: "cpu.fill",
                     gradient: LinearGradient(
                         colors: [Color(hex: "667eea"), Color(hex: "764ba2")],
@@ -524,8 +524,8 @@ struct InfoManagerListView: View {
                 ) { isPresentingQuizGod = true }
 
                 categoryButton(
-                    title: "マネジメント",
-                    subtitle: "マネジメント",
+                    title: "原価計算",
+                    subtitle: "工業簿記・原価計算",
                     icon: "person.3.fill",
                     gradient: LinearGradient(
                         colors: [Color(hex: "fa709a"), Color(hex: "fee140")],
@@ -577,7 +577,7 @@ struct InfoManagerListView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(color: Color(hex: "ff6b6b").opacity(0.16), radius: 8, x: 0, y: 4)
             .padding(.horizontal, 16)
-            .accessibilityHint("オンにすると、基本情報技術者試験の各カテゴリを終了せずに繰り返し出題します")
+            .accessibilityHint("オンにすると、簿記2級 商業簿記の各カテゴリを終了せずに繰り返し出題します")
         }
     }
 #endif

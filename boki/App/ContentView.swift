@@ -1258,7 +1258,7 @@ struct ContentView: View {
 
                                         CompactHomeFeatureCard(
                                             title: "学習モード",
-                                            subtitle: "4資格から選ぶ",
+                                            subtitle: "簿記の分野を選ぶ",
                                             icon: .asset("HomeTrainingIcon"),
                                             accent: .green,
                                             artworkName: selectedTrainingButtonArtwork.assetName,

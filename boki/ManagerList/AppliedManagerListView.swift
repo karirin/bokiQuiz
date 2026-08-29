@@ -55,7 +55,7 @@ struct AppliedManagerListView: View {
             backgroundView
 
             VStack(spacing: 0) {
-                navigationBar(title: "応用情報技術者試験")
+                navigationBar(title: "工業簿記・原価計算")
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 24) {
@@ -309,8 +309,8 @@ struct AppliedManagerListView: View {
 
             VStack(spacing: 12) {
                 categoryButton(
-                    title: "基礎理解",
-                    subtitle: "応用・アルゴリズム基礎",
+                    title: "仕訳",
+                    subtitle: "取引の仕訳",
                     icon: "book.fill",
                     gradient: LinearGradient(
                         colors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
@@ -324,8 +324,8 @@ struct AppliedManagerListView: View {
                 })
 
                 categoryButton(
-                    title: "ストラテジ",
-                    subtitle: "経営戦略・業務分析",
+                    title: "帳簿・伝票",
+                    subtitle: "帳簿組織・伝票会計",
                     icon: "chart.line.uptrend.xyaxis",
                     gradient: LinearGradient(
                         colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
@@ -336,8 +336,8 @@ struct AppliedManagerListView: View {
                 ) { isPresentingQuizIntermediate = true }
 
                 categoryButton(
-                    title: "マネジメント",
-                    subtitle: "プロジェクト・サービス管理",
+                    title: "原価計算",
+                    subtitle: "工業簿記・原価計算",
                     icon: "person.3.fill",
                     gradient: LinearGradient(
                         colors: [Color(hex: "fa709a"), Color(hex: "fee140")],
@@ -348,8 +348,8 @@ struct AppliedManagerListView: View {
                 ) { isPresentingQuizAdvanced = true }
 
                 categoryButton(
-                    title: "テクノロジ",
-                    subtitle: "開発技術・ネットワーク・DB",
+                    title: "決算・財務諸表",
+                    subtitle: "貸借対照表・損益計算書",
                     icon: "cpu.fill",
                     gradient: LinearGradient(
                         colors: [Color(hex: "667eea"), Color(hex: "764ba2")],
@@ -502,7 +502,7 @@ struct AppliedManagerListView: View {
             cornerRadius: 20,
             step: 3,
             icon: "hand.tap.fill",
-            title: "「基礎理解」をタップ",
+            title: "「仕訳」をタップ",
             message: "まずは基礎から始めてみましょう",
             accent: [Color(hex: "fa709a"), Color(hex: "fee140")],
             placement: .auto,

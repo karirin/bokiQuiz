@@ -160,7 +160,7 @@ struct ManagerListView: View {
     private var headerSection: some View {
         VStack(spacing: 8) {
             
-            Text("学習する資格試験を選択してください")
+            Text("学習する分野を選択してください")
                 .font(.system(size: 15, weight: .medium))
                 .foregroundColor(.secondary)
         }
@@ -255,8 +255,8 @@ struct ManagerListView: View {
 
             // IT Passport
             certificationCard(
-                title: "ITパスポート",
-                subtitle: "IT基礎知識の入門資格",
+                title: "簿記3級",
+                subtitle: "仕訳・帳簿・決算の基礎",
                 gradient: LinearGradient(
                     colors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
                     startPoint: .topLeading,
@@ -280,8 +280,8 @@ struct ManagerListView: View {
             
             // Basic Information Technology Engineer
             certificationCard(
-                title: "基本情報技術者",
-                subtitle: "ITエンジニアの登竜門",
+                title: "簿記2級 商業簿記",
+                subtitle: "商業簿記の応用論点",
                 gradient: LinearGradient(
                     colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
                     startPoint: .topLeading,
@@ -294,8 +294,8 @@ struct ManagerListView: View {
             
             // Applied Information Technology Engineer
             certificationCard(
-                title: "応用情報技術者",
-                subtitle: "高度IT人材への第一歩",
+                title: "工業簿記・原価計算",
+                subtitle: "製造業の簿記",
                 gradient: LinearGradient(
                     colors: [Color(hex: "fa709a"), Color(hex: "fee140")],
                     startPoint: .topLeading,
@@ -308,8 +308,8 @@ struct ManagerListView: View {
             
             // IT Strategy
             certificationCard(
-                title: "ITストラテジスト",
-                subtitle: "経営戦略とIT戦略の融合",
+                title: "仕訳トレーニング",
+                subtitle: "取引仕訳を集中演習",
                 gradient: LinearGradient(
                     colors: [Color(hex: "a18cd1"), Color(hex: "fbc2eb")],
                     startPoint: .topLeading,
@@ -320,10 +320,10 @@ struct ManagerListView: View {
                 isPresentingStrategyView = true
             }
             
-            // Embedded Systems
+            // 税務・その他
             certificationCard(
-                title: "エンベデッドシステム",
-                subtitle: "組込みシステムの専門資格",
+                title: "税務・その他",
+                subtitle: "税務・連結・特殊論点",
                 gradient: LinearGradient(
                     colors: [Color(hex: "ff9a9e"), Color(hex: "fecfef")],
                     startPoint: .topLeading,
@@ -520,7 +520,7 @@ struct ManagerListView: View {
             cornerRadius: 20,
             step: 2,
             icon: "hand.tap.fill",
-            title: "「ITパスポート」をタップ",
+            title: "「簿記3級」をタップ",
             message: "学習したい資格を選択しましょう",
             accent: [Color(hex: "11998e"), Color(hex: "38ef7d")],
             placement: .below,
