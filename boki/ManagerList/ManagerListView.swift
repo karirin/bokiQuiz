@@ -93,7 +93,7 @@ struct ManagerListView: View {
                 }
             }
 
-            if connectivity.isConnected {
+            if connectivity.isConnected && !AppState.isScreenshotMode {
                 floatingRewardButton
             }
 
