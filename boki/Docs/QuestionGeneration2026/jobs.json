@@ -1,0 +1,155 @@
+[
+  {
+    "slug": "g3-foundation",
+    "tabId": "358399792",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac658d7-3760-83e8-af8e-239321bddb61",
+    "integrated": true
+  },
+  {
+    "slug": "g3-journal",
+    "tabId": "358399797",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac65bc7-aa0c-83ee-86ba-ab6934c145ae",
+    "integrated": true
+  },
+  {
+    "slug": "g3-books",
+    "tabId": "358399760",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac663b2-0d60-83ee-b2cf-d6676aeb950d",
+    "integrated": true
+  },
+  {
+    "slug": "g3-books-practice",
+    "tabId": "358399802",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67dc7-94c0-83ec-8a57-3cf21ecfdd1e",
+    "integrated": true
+  },
+  {
+    "slug": "g3-closing",
+    "tabId": "358399805",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67dd0-95a8-83ee-9f4c-0858dfe51523",
+    "integrated": true
+  },
+  {
+    "slug": "g3-closing-practice",
+    "tabId": "358399808",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67def-b680-83ee-89a1-cae851e61cbb",
+    "integrated": true
+  },
+  {
+    "slug": "g2-journal",
+    "tabId": "358399811",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e0e-3bac-83ee-a903-bc8deb65ef5e",
+    "integrated": true
+  },
+  {
+    "slug": "g2-journal-practice",
+    "tabId": "358399814",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e17-9f58-83ec-abff-5d1564f46e1c",
+    "integrated": true
+  },
+  {
+    "slug": "g2-assets",
+    "tabId": "358399817",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e39-3f74-83ec-906b-270ba8bf3b3d",
+    "integrated": true
+  },
+  {
+    "slug": "g2-consolidation",
+    "tabId": "358399820",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e3d-3954-83ec-b0e1-9c8c4f3729da",
+    "integrated": true
+  },
+  {
+    "slug": "g2-books",
+    "tabId": "358399823",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e43-4f70-83ee-9c00-4a4326d5453f",
+    "integrated": true
+  },
+  {
+    "slug": "g2-books-practice",
+    "tabId": "358399826",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e4e-9098-83ee-9103-4fa6cc5461fb",
+    "integrated": true
+  },
+  {
+    "slug": "g2-closing",
+    "tabId": "358399829",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e64-1d0c-83ec-a483-a1520bd11e1e",
+    "integrated": true
+  },
+  {
+    "slug": "g2-comprehensive",
+    "tabId": "358399832",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e7c-a400-83e8-8c69-2af090fc25f8",
+    "integrated": true
+  },
+  {
+    "slug": "g2-cost-foundation",
+    "tabId": "9",
+    "status": "saved",
+    "url": "https://chatgpt.com/c/6ac67e88-384c-83e8-a782-8ddb361ef54d",
+    "integrated": true
+  },
+  {
+    "slug": "g2-cost-management",
+    "tabId": "3",
+    "browser": "iab",
+    "url": "https://chatgpt.com/c/6ac683cd-92d8-83ee-852e-c0ef0dce6964",
+    "status": "saved",
+    "integrated": true
+  },
+  {
+    "slug": "g2-cost-overhead",
+    "tabId": "4",
+    "browser": "iab",
+    "url": "https://chatgpt.com/c/6ac683eb-c0c8-83ee-a89a-b69a736dbfd2",
+    "status": "saved",
+    "integrated": true
+  },
+  {
+    "slug": "g2-cost-direct",
+    "tabId": "5",
+    "browser": "iab",
+    "url": "https://chatgpt.com/c/6ac68400-6cc4-83ee-b2a8-da30254fd41e",
+    "status": "saved",
+    "integrated": true
+  },
+  {
+    "slug": "practical-foundation",
+    "tabId": "6",
+    "browser": "iab",
+    "url": "https://chatgpt.com/c/6ac68410-7e90-83ee-b3f8-e408b54b2a09",
+    "status": "saved",
+    "integrated": true
+  },
+  {
+    "slug": "practical-tax",
+    "tabId": "7",
+    "browser": "iab",
+    "url": "https://chatgpt.com/c/6ac68421-9da0-83ec-b026-68e13b8f8f67",
+    "status": "saved",
+    "integrated": true
+  },
+  {
+    "slug": "practical-corporate",
+    "tabId": "8",
+    "browser": "iab",
+    "url": "https://chatgpt.com/c/6ac6842f-1350-83ee-92d4-539758c576fe",
+    "status": "saved",
+    "integrated": true
+  }
+]

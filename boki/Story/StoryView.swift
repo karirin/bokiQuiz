@@ -28,14 +28,11 @@ class PositionViewModel: ObservableObject {
     @Published var showStaminaAlert: Bool = false
     @Published var showCoinAlert: Bool = false
     @Published var showMonsterAlert: Bool = false
-    @Published var showUserStoryAlert: Bool = false
-    @Published var showUserStoryQuiz: Bool = false
     @Published var isPositionFetched: Bool = false
     @Published var isStoryRankingModal: Bool = false
     @Published var showMonsterQuizList = false
     @Published var avatarName: String = ""
     private let authManager = AuthManager.shared
-    @Published var selectedUser: User? = nil
     
     // MARK: - Private Properties
     private var dbRef: DatabaseReference
@@ -787,10 +784,6 @@ struct StoryView: View {
                     
                     if viewModel.showMonsterAlert {
                         StoryMonsterModalView(monster: $viewModel.monster, isPresented: $viewModel.showMonsterAlert, showQuizList: $viewModel.showMonsterQuizList, audioManager: audioManager, viewModel: viewModel)
-                    }
-                    
-                    if viewModel.showUserStoryAlert {
-                        StoryUserModalView(viewModel: viewModel, isPresented: $viewModel.showUserStoryAlert, showQuizList: $viewModel.showUserStoryQuiz, audioManager: audioManager, user: viewModel.selectedUser!)
                     }
                     
                     if isStoryFlag {
@@ -2335,11 +2328,6 @@ struct PlatformView: View {
     @State private var quizStoryData: QuizStoryData? = nil
     @State private var coin: Int = 1
     private var audioManager = AudioManager.shared
-    @State private var isPresentingStoryUserQuiz = false
-    var otherUser: RankedUser? {
-        viewModel.storyUsers.first(where: { $0.position == position && $0.user.id != AuthManager.shared.currentUserId &&  $0.position != 2 })
-    }
-    
     var imageName: String {
         if position > 101 {
             if position == 150 {
@@ -2412,60 +2400,6 @@ struct PlatformView: View {
                             .preference(key: ViewOffsetKey.self, value: [position: geometry.frame(in: .global).midY])
                     }
                 )
-            
-            
-//            if let otherUser = otherUser {
-//                if let treasure = treasure, treasure == 0 {
-//                    if let boss = boss, boss == 0 {
-//                        if let monster = monster, monster == 0 {
-//                            if position != userPosition {
-//                                if position != 1 {
-//                                        ForEach(otherUser.user.avatars.indices, id: \.self) { index in
-//                                            let avatarData = otherUser.user.avatars[index]
-//                                            if let name = avatarData["name"] as? String,
-//                                               let usedFlag = avatarData["usedFlag"] as? Int,
-//                                               usedFlag == 1 {
-//                                                VStack(spacing: -20){
-//                                                    HStack() {
-//                                                        Text("\(otherUser.user.userName)")
-//                                                            .font(.system(size: fontSize(for: otherUser.user.userName, isIPad: true)))
-//                                                            .padding(5)
-//                                                            .foregroundColor(.white)
-//                                                            .fontWeight(.bold)
-//                                                            .background(Color.black.opacity(0.5))
-//                                                            .cornerRadius(10)
-//                                                    }
-//                                                    .zIndex(1)
-//                                                    HStack(spacing: 10) {
-//                                                        Image(name)
-//                                                            .resizable()
-//                                                            .scaledToFit()
-//                                                            .frame(width: 80)
-//                                                            .padding(padding1 ?? EdgeInsets())
-//                                                    }
-//                                                }
-//                                                .padding(.top, -60)
-//                                                .onTapGesture {
-//                                                    if position == userPosition + 1 {
-//                                                        self.triggerHaptic()
-//                                                        audioManager.playSound()
-//                                                        if viewModel.stamina >= 10 {
-//                                                            viewModel.selectedUser = otherUser.user
-//                                                            viewModel.showUserStoryAlert = true
-//                                                        } else {
-//                                                            viewModel.showStaminaAlert = true
-//                                                        }
-//                                                    }
-//                                                }
-//                                        }
-//                                    }
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-            
             // アバター表示
             if position == userPosition {
                 AvatarView(avatarName: viewModel.avatarName, padding1: padding1)
@@ -2501,13 +2435,6 @@ struct PlatformView: View {
             
 //            Text("\(position)")
 //                .font(.system(size: 50))
-        }
-        .fullScreenCover(isPresented: $viewModel.showUserStoryQuiz) {
-            VStack {
-                if let user = viewModel.selectedUser {
-                    StoryUserQuizListView(isPresenting: $viewModel.showUserStoryQuiz, viewModel: viewModel, user: user, backgroundName: backgroundName)
-                }
-            }
         }
         .fullScreenCover(isPresented: $viewModel.showMonsterQuizList) {
             switch viewModel.userPosition {
@@ -2553,7 +2480,7 @@ struct PlatformView: View {
     func paddingTop(for boss: Int) -> CGFloat {
         switch boss {
         case 15:
-            return 0
+            return -100
         case 16:
             return -100
         case 35:
@@ -2637,16 +2564,11 @@ struct PlatformView: View {
                 viewModel.showMonsterAlert = true
             }
             print("monster      :\(monster)")
-            if let otherUser = otherUser, treasure == 0, boss == 0, monster == 0 {
-                viewModel.showUserStoryAlert = true
-                viewModel.selectedUser = otherUser.user
-            } else {
-                print("handleDownArrowTap()")
-                if let monster = monster, monster == 0, let boss = boss, boss == 0 {
-                    audioManager.playSound()
-                    triggerHaptic()
-                    onArrowTap?()
-                }
+            print("handleDownArrowTap()")
+            if let monster = monster, monster == 0, let boss = boss, boss == 0 {
+                audioManager.playSound()
+                triggerHaptic()
+                onArrowTap?()
             }
         } else {
             viewModel.showStaminaAlert = true
@@ -2737,6 +2659,7 @@ struct MonsterView: View {
             .scaledToFit()
             .frame(width: 80)
             .padding(paddingMonster ?? EdgeInsets())
+            .offset(y: 8)
             .onTapGesture {
                 onTap()
             }

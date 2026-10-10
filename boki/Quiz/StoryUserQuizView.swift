@@ -76,7 +76,7 @@ struct StoryUserQuizView: View {
     @State private var navigateToQuizResult = false
     @State private var victoryFlag = false
     @ObservedObject var interstitial: Interstitial
-    @StateObject var appState = AppState()
+    @ObservedObject var appState = AppState.shared
     @State private var rewardFlag: Int = 0
     @Environment(\.presentationMode) var presentationMode
     var user: User

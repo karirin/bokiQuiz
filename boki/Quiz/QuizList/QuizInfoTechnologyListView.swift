@@ -324,17 +324,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "営業利益は、売上総利益から販売費及び一般管理費を差し引いて計算されます。"
         ),
         QuizQuestion(
-            question: "貸借対照表における流動負債の項目はどれですか？",
-            choices: [
-                "長期借入金",
-                "短期借入金",
-                "建物",
-                "資本金"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "短期借入金は、1年以内に返済が必要な負債であり、流動負債に分類されます。"
-        ),
-        QuizQuestion(
             question: "決算整理仕訳で「前払費用」を処理する理由は何ですか？",
             choices: [
                 "将来の費用を計上するため",
@@ -555,17 +544,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "未払金は負債の部に含まれます。純資産の部には資本金、利益剰余金、資本準備金などが含まれます。"
         ),
         QuizQuestion(
-            question: "次のうち、費用に該当する項目はどれですか？",
-            choices: [
-                "売掛金",
-                "仕入高",
-                "資本金",
-                "現金"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "仕入高は商品の購入にかかるコストであり、費用として計上されます。"
-        ),
-        QuizQuestion(
             question: "損益計算書における営業利益を計算するために必要な項目はどれですか？",
             choices: [
                 "売上高",
@@ -575,17 +553,6 @@ struct QuizInfoTechnologyListView: View {
             ],
             correctAnswerIndex: 2,
             explanation: "営業利益は、売上総利益から販売費及び一般管理費を差し引いて計算されます。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で「前払費用」を処理する理由は何ですか？",
-            choices: [
-                "将来の費用を計上するため",
-                "現金の増加を記録するため",
-                "資産の減少を記録するため",
-                "収益の増加を記録するため"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "前払費用は、将来の費用を前もって支払った場合に資産として計上するために処理されます。"
         ),
         QuizQuestion(
             question: "貸借対照表における固定負債の項目はどれですか？",
@@ -610,17 +577,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "現金は流動資産に分類されます。流動資産は短期間で現金化できる資産を指します。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で「未払費用」を処理する場合、どの勘定科目を使いますか？",
-            choices: [
-                "資産",
-                "負債",
-                "収益",
-                "費用"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "未払費用は、発生したがまだ支払っていない費用であり、負債として処理されます。"
-        ),
-        QuizQuestion(
             question: "次のうち、損益計算書に記載される項目はどれですか？",
             choices: [
                 "建物",
@@ -641,17 +597,6 @@ struct QuizInfoTechnologyListView: View {
             ],
             correctAnswerIndex: 2,
             explanation: "短期借入金は、1年以内に返済が必要な負債であり、流動負債に分類されます。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で「前受収益」を処理する理由は何ですか？",
-            choices: [
-                "将来の収益を計上するため",
-                "現金の増加を記録するため",
-                "負債の増加を記録するため",
-                "費用の発生を記録するため"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "前受収益は、将来提供するサービスや商品の対価として先に受け取った金額であり、負債として処理されます。"
         ),
         QuizQuestion(
             question: "貸借対照表における固定負債の項目はどれですか？",
@@ -685,28 +630,6 @@ struct QuizInfoTechnologyListView: View {
             ],
             correctAnswerIndex: 3,
             explanation: "営業利益は、売上総利益から販売費及び一般管理費を差し引いて計算されます。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で、売上原価を計算するために必要な項目はどれですか？",
-            choices: [
-                "期末商品棚卸高",
-                "当期純利益",
-                "未払費用",
-                "資本金"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "売上原価は、期首商品棚卸高に当期仕入高を加え、期末商品棚卸高を差し引いて計算されます。"
-        ),
-        QuizQuestion(
-            question: "貸借対照表における固定資産の項目はどれですか？",
-            choices: [
-                "現金",
-                "売掛金",
-                "建物",
-                "未払金"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "建物は固定資産に分類されます。"
         ),
         QuizQuestion(
             question: "貸借対照表における純資産の部に含まれるものはどれですか？",
@@ -764,17 +687,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "長期借入金は、1年以上の返済期間を持つ負債であり、固定負債に分類されます。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で「前払費用」を処理する理由は何ですか？",
-            choices: [
-                "将来の費用を計上するため",
-                "現金の増加を記録するため",
-                "資産の減少を記録するため",
-                "収益の増加を記録するため"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "前払費用は、将来の費用を前もって支払った場合に資産として計上するために処理されます。"
-        ),
-        QuizQuestion(
             question: "貸借対照表において、資産の部に含まれないものはどれですか？",
             choices: [
                 "現金",
@@ -797,17 +709,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "販売費及び一般管理費は、営業活動にかかる費用であり、費用として計上されます。"
         ),
         QuizQuestion(
-            question: "損益計算書における営業利益を計算するために必要な項目はどれですか？",
-            choices: [
-                "売上高",
-                "仕入高",
-                "販売費及び一般管理費",
-                "減価償却費"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "営業利益は、売上総利益から販売費及び一般管理費を差し引いて計算されます。"
-        ),
-        QuizQuestion(
             question: "決算整理仕訳で、売上原価を計算するために必要な項目はどれですか？",
             choices: [
                 "期末商品棚卸高",
@@ -819,50 +720,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "売上原価は、期首商品棚卸高に当期仕入高を加え、期末商品棚卸高を差し引いて計算されます。"
         ),
         QuizQuestion(
-            question: "貸借対照表における流動資産の項目は次のうちどれですか？",
-            choices: [
-                "現金",
-                "建物",
-                "未払費用",
-                "長期借入金"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "現金は流動資産に分類され、短期間で現金化できる資産です。"
-        ),
-        QuizQuestion(
-            question: "次のうち、費用に該当する項目はどれですか？",
-            choices: [
-                "売掛金",
-                "仕入高",
-                "資本金",
-                "現金"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "仕入高は費用に該当し、商品の購入にかかるコストです。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で、減価償却費を計上する場合、どの勘定科目を使いますか？",
-            choices: [
-                "費用",
-                "負債",
-                "資産",
-                "収益"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "減価償却費は、費用として計上されます。"
-        ),
-        QuizQuestion(
-            question: "貸借対照表において、純資産の部に含まれないものはどれですか？",
-            choices: [
-                "資本金",
-                "利益剰余金",
-                "売掛金",
-                "資本準備金"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "売掛金は流動資産に該当し、純資産の部には含まれません。"
-        ),
-        QuizQuestion(
             question: "損益計算書において、営業外収益に該当する項目はどれですか？",
             choices: [
                 "売上高",
@@ -872,39 +729,6 @@ struct QuizInfoTechnologyListView: View {
             ],
             correctAnswerIndex: 1,
             explanation: "受取利息は営業外収益に該当し、本業以外の収益です。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で、棚卸資産の評価替えを行う理由は何ですか？",
-            choices: [
-                "収益の増加を記録するため",
-                "費用の発生を記録するため",
-                "資産の実態を反映するため",
-                "負債の減少を記録するため"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "棚卸資産の評価替えは、資産の実態を正確に反映するために行われます。"
-        ),
-        QuizQuestion(
-            question: "次のうち、損益計算書に含まれる項目はどれですか？",
-            choices: [
-                "現金",
-                "借入金",
-                "売上高",
-                "資本金"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "売上高は損益計算書に含まれる項目です。"
-        ),
-        QuizQuestion(
-            question: "貸借対照表における負債の部に含まれるものはどれですか？",
-            choices: [
-                "売掛金",
-                "未払金",
-                "現金",
-                "資本金"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "未払金は、短期間で支払うべき負債として、負債の部に含まれます。"
         ),
         QuizQuestion(
             question: "決算整理仕訳で、前受収益を処理する場合、どの勘定科目を使いますか？",
@@ -984,17 +808,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "売上総利益は、売上高から売上原価を差し引いた金額です。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、売上原価を計算するために必要な項目はどれですか？",
-            choices: [
-                "期末商品棚卸高",
-                "当期純利益",
-                "固定資産",
-                "負債"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "売上原価は、期首商品棚卸高に当期仕入高を加え、期末商品棚卸高を差し引いて計算されます。"
-        ),
-        QuizQuestion(
             question: "次のうち、貸借対照表の純資産の部に含まれる項目はどれですか？",
             choices: [
                 "資本金",
@@ -1050,17 +863,6 @@ struct QuizInfoTechnologyListView: View {
             explanation: "貸借対照表には、資産、負債、純資産が含まれますが、当期純利益は損益計算書に含まれる項目です。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で「前払費用」を処理する場合、どの勘定科目を使いますか？",
-            choices: [
-                "費用",
-                "資産",
-                "負債",
-                "収益"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "前払費用は、支払い済みだがまだ提供されていないサービスや商品のために、資産として処理されます。"
-        ),
-        QuizQuestion(
             question: "損益計算書に表示される項目はどれですか？",
             choices: [
                 "売上高",
@@ -1094,7 +896,7 @@ struct QuizInfoTechnologyListView: View {
             explanation: "支払手形は負債の部に含まれます。他の選択肢はすべて資産の部に含まれます。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、当期純利益を計算するために必要な項目はどれですか？",
+            question: "当期純利益の計算において、総収益から差し引く項目はどれですか？",
             choices: [
                 "売上高",
                 "費用",
@@ -1106,7 +908,7 @@ struct QuizInfoTechnologyListView: View {
         )
 
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CommercialClosing + ChatGPTBookkeeping2026Questions.grade2CommercialClosing
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

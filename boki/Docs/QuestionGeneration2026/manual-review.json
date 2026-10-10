@@ -1,0 +1,430 @@
+{
+  "date": "2026-10-08",
+  "method": "Local manual review of question conditions, selected correct answer, and explanation; all question meanings are not independently re-solved locally. ChatGPT reports blind re-solving separately.",
+  "categories": [
+    {
+      "slug": "g3-foundation",
+      "sampleNumbers": null,
+      "sampleCount": 10,
+      "note": "Ten samples per category were reviewed before this progress record; the exact index list was not retained."
+    },
+    {
+      "slug": "g3-journal",
+      "sampleNumbers": null,
+      "sampleCount": 10,
+      "note": "Ten samples per category were reviewed before this progress record; the exact index list was not retained."
+    },
+    {
+      "slug": "g3-books",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g3-books-practice",
+      "sampleNumbers": [
+        1,
+        8,
+        13,
+        20,
+        30,
+        40,
+        60,
+        80,
+        89,
+        100
+      ]
+    },
+    {
+      "slug": "g3-closing-practice",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-assets",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-books",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-books-practice",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-closing",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-cost-foundation",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-cost-overhead",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-journal",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-consolidation",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-comprehensive",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-cost-direct",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g3-closing",
+      "sampleNumbers": [
+        1,
+        20,
+        40,
+        59,
+        60,
+        69,
+        70,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "note": "The newly generated tail 076–100 and repaired 059/069 were locally re-solved; Q099 now gives explicit fiscal years."
+    },
+    {
+      "slug": "g2-cost-management",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "g2-journal-practice",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "practical-foundation",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "practical-tax",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    {
+      "slug": "practical-corporate",
+      "sampleNumbers": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ]
+    }
+  ],
+  "scopeCorrections": [
+    {
+      "slug": "g3-closing-practice",
+      "numbers": [
+        51,
+        89,
+        96,
+        100
+      ],
+      "reason": "Profit reserve accounting belongs to the Grade 2 area; replaced by four Grade 3 closing topics through the generating ChatGPT chat. IDs and answer positions preserved.",
+      "source": "https://www.kentei.ne.jp/wp/wp-content/uploads/2024/12/shogyouboki_kubun.pdf"
+    }
+  ],
+  "editorialCorrections": [
+    {
+      "id": "boki-chatgpt-20261007-g3-closing-practice-089",
+      "change": "In the replacement explanation, 当期分を見越し → 前期分を見越し to clarify the previous-year accrual."
+    }
+  ],
+  "contentCorrections": [
+    {
+      "slug": "g3-closing",
+      "regeneratedNumbers": [
+        59,
+        69,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "repairedNumbers": [
+        79,
+        89,
+        99
+      ],
+      "reason": "Unavailable original data, equivalent correct distractors, and ambiguous relative acquisition year. All IDs and answer positions preserved."
+    }
+  ],
+  "formatRecovery": [
+    {
+      "slug": "g2-journal-practice",
+      "reason": "Code block contained a truncated first attempt followed by a complete restarted JSON array. Only the complete 100-item array was extracted, without changing its question content. Original code retained in corrections."
+    }
+  ],
+  "manualArithmeticResolutions": [
+    {
+      "id": "boki-chatgpt-20261007-practical-corporate-032",
+      "result": "360000 * 6 / 36 = 60000 JPY",
+      "reason": "Locally recomputed the complete expression; prose labels, compound right-hand sides, or mixed Japanese monetary notation prevented scalar regex parsing."
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-foundation-035",
+      "result": "8000000 * .15 + 4800000 * .232 = 2313600 JPY",
+      "reason": "Locally recomputed the complete expression; prose labels, compound right-hand sides, or mixed Japanese monetary notation prevented scalar regex parsing."
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-017",
+      "result": "550000 * 10 / 110 * .8 + 330000 * 10 / 110 * .7 = 61000 JPY",
+      "reason": "Locally recomputed the complete expression; prose labels, compound right-hand sides, or mixed Japanese monetary notation prevented scalar regex parsing."
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-070",
+      "result": "140000 + 50000 * .99 = 189500 JPY",
+      "reason": "Locally recomputed the complete expression; prose labels, compound right-hand sides, or mixed Japanese monetary notation prevented scalar regex parsing."
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-085",
+      "result": "20000 * .7 = 14000 JPY",
+      "reason": "Locally recomputed the complete expression; prose labels, compound right-hand sides, or mixed Japanese monetary notation prevented scalar regex parsing."
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-095",
+      "result": "8000000 * .15 + 4000000 * .232 = 2128000 JPY",
+      "reason": "Locally recomputed the complete expression; prose labels, compound right-hand sides, or mixed Japanese monetary notation prevented scalar regex parsing."
+    }
+  ],
+  "additionalPrimarySources": [
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5408.htm",
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5759.htm",
+    "https://www.keisan.nta.go.jp/r7yokuaru_sp/socat3/socat32/scid035.html",
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2502.htm",
+    "https://laws.e-gov.go.jp/law/417AC0000000086"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "completedOn": "2026-10-08",
+  "categories": 21,
+  "addedQuestions": 2100,
+  "questionsBefore": 2387,
+  "questionsAfter": 4487,
+  "allCategoriesIntegrated": true,
+  "swiftValidation": "PASS: 21 categories, 2100 questions; JSON equality, unique IDs, answer distribution, Codable round trip",
+  "explicitArithmeticChecked": 1652,
+  "journalEntriesBalanced": 274,
+  "unsupportedExpressionsManuallyReviewed": 6,
+  "appBuild": {
+    "result": "BUILD SUCCEEDED",
+    "configuration": "Debug",
+    "destination": "generic/platform=iOS Simulator",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "codeSigning": false
+  },
+  "scope": "Generated additions validated; not a full independent audit of every existing or newly generated accounting question."
+}

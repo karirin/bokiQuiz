@@ -23,9 +23,6 @@ final class WeeklyLeagueViewModel: ObservableObject {
     ) {
         self.service = service
         self.authManager = authManager
-#if DEBUG
-        Self.disableLegacyDemoDefaultIfNeeded()
-#endif
     }
 
     deinit {
@@ -36,27 +33,10 @@ final class WeeklyLeagueViewModel: ObservableObject {
         authManager.currentUserId
     }
 
-    /// 実際に画面へ並べるメンバー。通常は Firebase から取得したそのまま。
-    private var displayMembers: [WeeklyLeagueMember] {
-#if DEBUG
-        guard Self.isDemoMembersEnabled else { return members }
-        return Self.mergingDemoMembers(into: members, currentUserId: currentUserId)
-#else
-        return members
-#endif
-    }
-
-    /// リーグに並んでいる状態として扱うか。
-    var isParticipating: Bool {
-#if DEBUG
-        return isJoined || Self.isDemoMembersEnabled
-#else
-        return isJoined
-#endif
-    }
+    var isParticipating: Bool { isJoined }
 
     var snapshot: WeeklyLeagueSnapshot {
-        let displayed = displayMembers
+        let displayed = members
         return WeeklyLeagueSnapshot(
             tier: tier,
             season: season,
@@ -184,80 +164,6 @@ final class WeeklyLeagueViewModel: ObservableObject {
         groupHandle = observation.handle
     }
 }
-
-#if DEBUG
-// MARK: - 開発用のダミー参加者
-//
-// Firebase には一切書き込まず、この端末の表示だけを差し替える。
-// 本番ビルドにはコンパイルされない。
-extension WeeklyLeagueViewModel {
-    static let demoMembersDefaultsKey = "weeklyLeagueDemoMembers"
-    private static let demoMembersDefaultMigrationKey = "weeklyLeagueDemoMembersDefaultOffV1"
-
-    static func disableLegacyDemoDefaultIfNeeded() {
-        guard !UserDefaults.standard.bool(forKey: demoMembersDefaultMigrationKey) else { return }
-        UserDefaults.standard.set(false, forKey: demoMembersDefaultsKey)
-        UserDefaults.standard.set(true, forKey: demoMembersDefaultMigrationKey)
-    }
-
-    /// 開発ビルドでも既定はOFF。必要なときだけルールシートから有効にする。
-    static var isDemoMembersEnabled: Bool {
-        guard UserDefaults.standard.object(forKey: demoMembersDefaultsKey) != nil else { return false }
-        return UserDefaults.standard.bool(forKey: demoMembersDefaultsKey)
-    }
-
-    /// ダミー24人 + 自分 = 25人。Service と同じ並び順で整列させる。
-    static func mergingDemoMembers(
-        into real: [WeeklyLeagueMember],
-        currentUserId: String?
-    ) -> [WeeklyLeagueMember] {
-        let now: TimeInterval = Date().timeIntervalSince1970 * 1_000
-        // スコアは固定値。更新のたびに順位が入れ替わると確認しづらいため乱数は使わない。
-        let demo: [WeeklyLeagueMember] = (0..<24).map { index in
-            let score: Int = max(880 - index * 34 - (index % 3) * 7, 12)
-            // 「今日更新した人数」を確認できるよう、上位ほど直近に更新した扱いにする
-            let elapsed: TimeInterval = Double(index) * 5_400_000
-            let updatedAt: TimeInterval = now - elapsed
-            return WeeklyLeagueMember(
-                id: "demo-\(index)",
-                userName: demoNames[index % demoNames.count],
-                avatarName: "defaultIcon",
-                score: score,
-                scoreReachedAt: updatedAt,
-                joinedAt: updatedAt
-            )
-        }
-        var combined: [WeeklyLeagueMember] = real + demo
-
-        // まだリーグに参加していなくても順位表を確認できるよう、仮の自分を足す
-        if let currentUserId, !real.contains(where: { $0.id == currentUserId }) {
-            let selfUpdatedAt: TimeInterval = now - 72_000_000
-            combined.append(WeeklyLeagueMember(
-                id: currentUserId,
-                userName: "自分",
-                avatarName: "defaultIcon",
-                score: 320,
-                scoreReachedAt: selfUpdatedAt,
-                joinedAt: selfUpdatedAt
-            ))
-        }
-
-        return combined.sorted {
-            if $0.score != $1.score { return $0.score > $1.score }
-            if $0.scoreReachedAt != $1.scoreReachedAt { return $0.scoreReachedAt < $1.scoreReachedAt }
-            return $0.id < $1.id
-        }
-    }
-
-    private static let demoNames = [
-        "コード・レイ", "ハッシュ", "ぱけっと", "サーバ番長", "Kotori",
-        "アルゴ", "ビットまる", "ゆうき", "ネストくん", "キャッシュ",
-        "スタックさん", "しおり", "リレー", "クエリ", "そると",
-        "ぽーと", "ドメイン", "ふぁいあ", "レンダ", "こんぱいら",
-        "ゲートウェイ", "ぱすわーど", "ゆに", "ぶーる"
-    ]
-}
-#endif
 
 // MARK: - 前回訪問時の順位を覚えておく
 //
@@ -1439,9 +1345,6 @@ struct WeeklyLeagueRulesSheet: View {
     let currentTier: WeeklyLeagueTier
     var season: WeeklyLeagueSeason?
 
-#if DEBUG
-    @AppStorage(WeeklyLeagueViewModel.demoMembersDefaultsKey) private var showsDemoMembers = false
-#endif
 
     var body: some View {
         NavigationStack {
@@ -1453,9 +1356,6 @@ struct WeeklyLeagueRulesSheet: View {
                     bonusPointsCard
                     rewardCard
                     scheduleCard
-#if DEBUG
-                    developerCard
-#endif
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
@@ -1841,18 +1741,6 @@ struct WeeklyLeagueRulesSheet: View {
         }
     }
 
-#if DEBUG
-    private var developerCard: some View {
-        card(icon: "hammer.fill", title: "開発用", accent: WeeklyLeaguePalette.secondaryText) {
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle("ダミー参加者を表示", isOn: $showsDemoMembers)
-                    .font(.system(size: 14, weight: .semibold))
-                    .tint(WeeklyLeaguePalette.promotion)
-                note("この端末の表示だけを差し替えます。Firebase には書き込みません。リリースビルドには含まれません。")
-            }
-        }
-    }
-#endif
 }
 
 /// シーズン結果。昇格 / 残留 / 降格で色と言葉を変え、報酬の受け取り前後も出し分ける。
@@ -2426,7 +2314,7 @@ private struct WeeklyLeagueChallengePreparationSheet: View {
                 .font(.system(size: 15, weight: .heavy))
                 .foregroundColor(WeeklyLeaguePalette.primaryText)
 
-            ruleRow(icon: "5.circle.fill", text: "ITパス・基本情報・応用情報から5問出題")
+            ruleRow(icon: "5.circle.fill", text: "簿記3級・2級から5問出題")
             ruleRow(icon: "person.fill", text: "あなたが先に問題へ挑戦")
             ruleRow(icon: "person.2.fill", text: "相手の回答後に勝敗が決定")
             ruleRow(icon: "timer", text: "正解数が同じ場合は回答タイムで判定")
@@ -2605,18 +2493,8 @@ struct WeeklyLeagueView: View {
         self.notificationLaunch = notificationLaunch
     }
 
-#if DEBUG
-    // トグルの変更で画面を描き直すため、View 側でも購読しておく
-    @AppStorage(WeeklyLeagueViewModel.demoMembersDefaultsKey) private var showsDemoMembers = false
-#endif
 
-    private var isParticipating: Bool {
-#if DEBUG
-        return viewModel.isJoined || showsDemoMembers
-#else
-        return viewModel.isJoined
-#endif
-    }
+    private var isParticipating: Bool { viewModel.isJoined }
 
     var body: some View {
         ZStack {

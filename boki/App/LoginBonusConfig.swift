@@ -74,10 +74,7 @@ struct LoginBonusConfig {
 
         if clampedDay % 100 == 0 {
             return [
-                InventoryReward(type: .normalGachaTicket, amount: 5),
-                InventoryReward(type: .rareGachaTicket, amount: 2),
-                InventoryReward(type: .mekaGachaTicket, amount: 1),
-                InventoryReward(type: .godGachaTicket, amount: 1),
+                InventoryReward(type: .normalGachaTicket, amount: 9),
                 InventoryReward(type: .staminaPotion, amount: 5),
                 InventoryReward(type: .boostTicket, amount: 2)
             ]
@@ -85,16 +82,14 @@ struct LoginBonusConfig {
 
         if clampedDay % 50 == 0 {
             return [
-                InventoryReward(type: .normalGachaTicket, amount: 2),
-                InventoryReward(type: .rareGachaTicket, amount: 1),
-                InventoryReward(type: .mekaGachaTicket, amount: 1),
+                InventoryReward(type: .normalGachaTicket, amount: 4),
                 InventoryReward(type: .staminaPotion, amount: 3),
                 InventoryReward(type: .boostTicket, amount: 1)
             ]
         }
 
         if clampedDay % 30 == 0 {
-            return [InventoryReward(type: .mekaGachaTicket, amount: 1)]
+            return [InventoryReward(type: .normalGachaTicket, amount: 1)]
         }
 
         if clampedDay % 20 == 0 {
@@ -102,7 +97,7 @@ struct LoginBonusConfig {
         }
 
         if clampedDay % 15 == 0 {
-            return [InventoryReward(type: .rareGachaTicket, amount: 1)]
+            return [InventoryReward(type: .normalGachaTicket, amount: 1)]
         }
 
         if clampedDay % 10 == 0 {

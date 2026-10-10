@@ -346,17 +346,6 @@ struct QuizInfoBasicListView: View {
          explanation: "未払費用の計上は、（借）費用 （貸）未払費用 です。"
          ),
          QuizQuestion(
-         question: "商品の仕入れ代金を現金で支払った場合の仕訳はどれですか？\n金額は45,000円。",
-         choices: [
-             "（借）仕入 45,000円 （貸）現金 45,000円",
-             "（借）現金 45,000円 （貸）仕入 45,000円",
-             "（借）仕入 45,000円 （貸）買掛金 45,000円",
-             "（借）買掛金 45,000円 （貸）仕入 45,000円"
-         ],
-         correctAnswerIndex: 0,
-         explanation: "商品の仕入れ代金を現金で支払った場合の仕訳は、（借）仕入 45,000円 （貸）現金 45,000円 です。"
-         ),
-         QuizQuestion(
          question: "会社が株主に対して配当金を支払う場合の仕訳はどれですか？\n金額は50,000円。",
          choices: [
              "（借）配当金 50,000円 （貸）現金 50,000円",
@@ -498,17 +487,6 @@ struct QuizInfoBasicListView: View {
          ],
          correctAnswerIndex: 0,
          explanation: "従業員に給料を支払った場合の仕訳は、（借）給料 400,000円 （貸）現金 400,000円 です。"
-         ),
-         QuizQuestion(
-         question: "決算日における未払費用の計上はどのように行いますか？",
-         choices: [
-             "（借）未払費用 （貸）費用",
-             "（借）費用 （貸）未払費用",
-             "（借）現金 （貸）未払費用",
-             "（借）未払費用 （貸）現金"
-         ],
-         correctAnswerIndex: 1,
-         explanation: "未払費用の計上は、（借）費用 （貸）未払費用 です。"
          ),
          QuizQuestion(
          question: "売上の返品が発生した場合の仕訳はどれですか？",
@@ -775,17 +753,6 @@ struct QuizInfoBasicListView: View {
          explanation: "商品の売上げを現金で受け取った際の仕訳は、（借）現金 100,000円 （貸）売上 100,000円 です。"
          ),
          QuizQuestion(
-         question: "現金過不足が発生した場合の仕訳はどれですか？",
-         choices: [
-             "（借）現金 （貸）現金過不足",
-             "（借）現金過不足 （貸）現金",
-             "（借）現金過不足 （貸）売上",
-             "（借）売上 （貸）現金過不足"
-         ],
-         correctAnswerIndex: 1,
-         explanation: "現金過不足が発生した場合の仕訳は、（借）現金過不足 （貸）現金 です。"
-         ),
-         QuizQuestion(
          question: "給料を支払った場合の仕訳はどれですか？",
          choices: [
              "（借）給料 （貸）現金",
@@ -995,17 +962,6 @@ struct QuizInfoBasicListView: View {
          explanation: "商品を現金で仕入れた場合の仕訳は、（借）仕入 （貸）現金 です。"
          ),
          QuizQuestion(
-         question: "資本金を増加させる取引はどれですか？",
-         choices: [
-             "商品の購入",
-             "借入金の返済",
-             "追加出資",
-             "給料の支払い"
-         ],
-         correctAnswerIndex: 2,
-         explanation: "追加出資は資本金を増加させる取引です。"
-         ),
-         QuizQuestion(
          question: "固定資産に該当するものはどれですか？",
          choices: [
              "現金",
@@ -1072,7 +1028,7 @@ struct QuizInfoBasicListView: View {
          explanation: "売上の一部を現金で受け取った場合の仕訳は、（借）現金 （貸）売上 です。"
      )
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CommercialJournal + ChatGPTBookkeeping2026Questions.grade2CommercialJournal
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

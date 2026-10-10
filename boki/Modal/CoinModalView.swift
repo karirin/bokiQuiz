@@ -2,159 +2,228 @@
 //  CoinModalView.swift
 //  it
 //
-//  Created by Apple on 2024/02/05.
-//
 
 import SwiftUI
+import StoreKit
 
 struct CoinModalView: View {
-    @ObservedObject var audioManager:AudioManager
-    @ObservedObject var authManager = AuthManager.shared
+    @ObservedObject var audioManager: AudioManager
+    @ObservedObject private var authManager = AuthManager.shared
     @Binding var isPresented: Bool
-    @StateObject var store: Store = Store()
-    
+    @StateObject private var store = Store(automaticallyLoadsProducts: false)
+    @State private var isLoading = true
+    @State private var purchasingProductID: String?
+    @State private var purchaseError: String?
+    @State private var balance: Int?
+
     var body: some View {
         ZStack {
-            VStack(spacing: -25) {
-                ForEach(store.productList, id: \.self) { product in
-                    if product.displayName == "15000コイン" {
-                        
-                    HStack{
-                        Image("3倍お得")
-                            .resizable()
-                            .frame(width:90,height:80)
-                        Spacer()
+            GachaTheme.background.ignoresSafeArea()
+            GachaDiagonalPattern()
+            GachaRadialGlow(opacity: 0.22, radius: 300)
+                .offset(y: -100)
+
+            VStack(spacing: 0) {
+                header
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        introduction
+                        products
+                        Text("コインの有効期限はありません")
+                            .font(.system(size: 12))
+                            .foregroundColor(GachaTheme.textMuted)
+                            .padding(.bottom, 24)
                     }
-                    HStack{
-                        Image("コイン")
-                            .resizable()
-                            .frame(width:25,height:25)
-                            .padding(.trailing,-5)
-                        Text("15000コイン")
-                            .font(.system(size: isSmallDevice() ? 20 : 24))
-                            
-                        Spacer()
-                        Button(action: {
-                            audioManager.playSound()
-                            Task {
-                                do {
-                                    try await purchase(product)
-                                } catch {
-                                    // エラーハンドリングをここで行う
-                                    print("Purchase failed: \(error)")
-                                }
-                            }
-                        }) {
-                            Image("500円で購入")
-                                .resizable()
-                                .frame(width:130,height:40)
-                                .shadow(radius: 3)
-                        }
-                        
-                    }//.padding(.top,-20)
-                    } else if product.displayName == "4000コイン" {
-                        HStack{
-                            Image("2倍お得")
-                                .resizable()
-                                .frame(width:90,height:80)
-                            Spacer()
-                        }.padding(.top)
-                        HStack{
-                            Image("コイン")
-                                .resizable()
-                                .frame(width:25,height:25)
-                                .padding(.trailing,-5)
-                            Text("4000コイン")
-                                .font(.system(size: isSmallDevice() ? 22 : 26))
-                            Spacer()
-                            Button(action: {
-                                audioManager.playSound()
-                                Task {
-                                    do {
-                                        try await purchase(product)
-                                    } catch {
-                                        // エラーハンドリングをここで行う
-                                        print("Purchase failed: \(error)")
-                                    }
-                                }
-                            }) {
-                                Image("200円で購入")
-                                    .resizable()
-                                    .frame(width:130,height:40)
-                                    .shadow(radius: 3)
-                            }
-                        }
-                    } else {
-                            HStack{
-                                Image("コイン")
-                                    .resizable()
-                                    .frame(width:24,height:24)
-                                    .padding(.trailing,-5)
-                                Text("1000コイン")
-                                    .font(.system(size: isSmallDevice() ? 22 : 26))
-                                Spacer()
-                                Button(action: {
-                                    audioManager.playSound()
-                                    Task {
-                                        do {
-                                            try await purchase(product)
-                                        } catch {
-                                            // エラーハンドリングをここで行う
-                                            print("Purchase failed: \(error)")
-                                        }
-                                    }
-                                }) {
-                                    Image("100円で購入")
-                                        .resizable()
-                                        .frame(width:130,height:40)
-                                        .shadow(radius: 3)
-                                }
-                            }.padding(.top,60)
-                    }
+                    .frame(maxWidth: 560)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .frame(maxWidth: .infinity)
                 }
             }
-                .onAppear{
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        print(store.productList)
-                    }
-                }
-            //            .padding(50)
-                .frame(width: isSmallDevice() ? 290: 310, height:270)
-                .padding()
-            .background(Color("Color2"))
-            .foregroundColor(Color("fontGray"))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.gray, lineWidth: 15)
-            )
-            .cornerRadius(20)
-            .shadow(radius: 10)
-            .overlay(
-                // 「×」ボタンを右上に配置
-                Button(action: {
-                    audioManager.playCancelSound()
-                    isPresented = false
-                }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .resizable()
-                        .frame(width: 50, height: 50)
-                        .foregroundColor(.gray)
-                        .background(.white)
-                        .cornerRadius(30)
-                        .padding()
-                }
-                    .offset(x: 35, y: -35), // この値を調整してボタンを正しい位置に移動させます
-                alignment: .topTrailing // 枠の右上を基準に位置を調整します
-            )
-            .padding(25)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task {
+            refreshBalance()
+            await loadProducts()
+        }
+        .alert("購入を完了できませんでした", isPresented: Binding(
+            get: { purchaseError != nil },
+            set: { if !$0 { purchaseError = nil } }
+        )) {
+            Button("OK", role: .cancel) { purchaseError = nil }
+        } message: {
+            Text(purchaseError ?? "")
         }
     }
-    
-    func isSmallDevice() -> Bool {
-        return UIScreen.main.bounds.width < 390
+
+    private var header: some View {
+        HStack {
+            GachaBackPill {
+                audioManager.playCancelSound()
+                isPresented = false
+            }
+            .disabled(purchasingProductID != nil)
+            Spacer()
+            GachaCoinPill(amount: balance)
+        }
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var introduction: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 38, weight: .bold))
+                .foregroundColor(GachaTheme.goldLight)
+                .shadow(color: GachaTheme.glow, radius: 16)
+                .accessibilityHidden(true)
+
+            HStack(spacing: 12) {
+                GachaGoldRule(width: 24, fadeToTrailing: false)
+                Text("コイン購入")
+                    .font(GachaFont.display(26, relativeTo: .title))
+                    .tracking(GachaFont.tracking(26))
+                    .foregroundColor(GachaTheme.goldHighlight)
+                    .gachaGoldTextGlow()
+                GachaGoldRule(width: 24, fadeToTrailing: true)
+            }
+
+            Text("コインを追加して、おともを召喚しよう")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(GachaTheme.textMuted)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+        .padding(.horizontal, 12)
+        .background(GachaTheme.heroGradient)
+        .clipShape(RoundedRectangle(cornerRadius: GachaTheme.cornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: GachaTheme.cornerRadius)
+                .stroke(GachaTheme.line, lineWidth: 1)
+        }
+    }
+
+    @ViewBuilder
+    private var products: some View {
+        if isLoading {
+            VStack(spacing: 12) {
+                ProgressView().tint(GachaTheme.goldLight)
+                Text("購入プランを読み込み中…")
+                    .foregroundColor(GachaTheme.textMuted)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 40)
+        } else if store.productList.isEmpty {
+            VStack(spacing: 16) {
+                Text("購入プランを取得できませんでした")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(GachaTheme.textMuted)
+                    .multilineTextAlignment(.center)
+                Button("再読み込み") {
+                    Task { await loadProducts() }
+                }
+                .font(.system(size: 15, weight: .bold))
+                .foregroundColor(GachaTheme.goldLight)
+                .padding(12)
+                .buttonStyle(ScaleButtonStyle())
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 24)
+        } else {
+            VStack(spacing: 12) {
+                ForEach(store.productList, id: \.id) { product in
+                    CoinStoreProductCard(
+                        product: product,
+                        isPurchasing: purchasingProductID == product.id
+                    ) {
+                        purchaseProduct(product)
+                    }
+                    .disabled(purchasingProductID != nil)
+                }
+            }
+        }
+    }
+
+    @MainActor
+    private func loadProducts() async {
+        isLoading = true
+        await store.fetchProducts()
+        isLoading = false
+    }
+
+    private func refreshBalance() {
+        authManager.getUserMoney { balance = $0 }
+    }
+
+    private func purchaseProduct(_ product: Product) {
+        guard purchasingProductID == nil else { return }
+        audioManager.playSound()
+        purchasingProductID = product.id
+        Task { @MainActor in
+            defer { purchasingProductID = nil }
+            do {
+                try await purchase(product)
+                refreshBalance()
+            } catch {
+                purchaseError = "購入を完了できませんでした。時間をおいてもう一度お試しください。"
+            }
+        }
+    }
+}
+
+private struct CoinStoreProductCard: View {
+    let product: Product
+    let isPurchasing: Bool
+    let action: () -> Void
+
+    private var coins: Int { CoinPurchaseCatalog.coinAmount(for: product.id) ?? 0 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if coins == 15_000 {
+                GachaTag(text: "おすすめ", useLabelFont: false)
+            }
+
+            HStack(spacing: 12) {
+                GachaCoinIcon(size: 34)
+                Text("\(coins.formatted())コイン")
+                    .font(GachaFont.display(22, relativeTo: .title2))
+                    .foregroundColor(GachaTheme.goldHighlight)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+            }
+
+            Button(action: action) {
+                HStack(spacing: 8) {
+                    if isPurchasing {
+                        ProgressView().tint(GachaTheme.goldButtonText)
+                    }
+                    Text(isPurchasing ? "購入手続き中…" : "\(product.displayPrice)で購入")
+                        .font(.system(size: 17, weight: .bold))
+                }
+                .foregroundColor(GachaTheme.goldButtonText)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(GachaGoldButtonBackground(showsShine: !isPurchasing))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityLabel("\(coins)コインを\(product.displayPrice)で購入")
+        }
+        .padding(18)
+        .background(GachaTheme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: GachaTheme.cornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: GachaTheme.cornerRadius)
+                .stroke(GachaTheme.gold.opacity(coins == 15_000 ? 0.7 : 0.3), lineWidth: 1)
+        }
     }
 }
 
 #Preview {
-    CoinModalView(audioManager: AudioManager(), isPresented: .constant(true))
+    CoinModalView(audioManager: AudioManager.shared, isPresented: .constant(true))
 }

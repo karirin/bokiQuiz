@@ -27,6 +27,9 @@ struct SubModalView: View {
     @State private var alertTitle = ""
     @State private var alertMessage = ""
     @State private var didLogPaywallView = false
+    @State private var didLogPaywallReady = false
+    @State private var didLogPaywallDismiss = false
+    @State private var paywallDisplayID = UUID().uuidString
     @State private var selectedProduct: Product? = nil
     @State private var isPurchasing = false
     @State private var didPurchase = false
@@ -41,50 +44,55 @@ struct SubModalView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 14) {
                         // Header
-                        VStack(spacing: 6) {
-                            HStack(spacing: 6) {
+                        VStack(spacing: 8) {
+                            HStack(spacing: 5) {
                                 Image(systemName: "crown.fill")
-                                    .font(.system(size: 18))
-                                    .foregroundStyle(
-                                        LinearGradient(colors: [.yellow, .orange], startPoint: .top, endPoint: .bottom)
-                                    )
+                                    .font(.system(size: 11))
                                 Text("プレミアムプラン")
-                                    .font(.system(size: 20, weight: .bold))
-                                    .foregroundColor(.white)
+                                    .font(.system(size: 12, weight: .black))
                             }
+                            .foregroundColor(PremiumPalette.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(PremiumPalette.goldGradient))
 
                             Text(source.headline)
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundColor(.white.opacity(0.9))
-                                .multilineTextAlignment(.center)
-
-                            Text(source.detail)
-                                .font(.system(size: 12))
-                                .foregroundColor(.white.opacity(0.7))
+                                .font(.system(size: 19, weight: .black))
+                                .foregroundColor(.white)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
+
+                            Text(source.detail)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundColor(.white.opacity(0.72))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            HStack(spacing: 6) {
+                                PremiumTrustChip(icon: "checkmark.shield.fill", text: "いつでも解約OK")
+                                PremiumTrustChip(icon: "applelogo", text: "App Store決済")
+                            }
+                            .padding(.top, 2)
                         }
                         .padding(.top, 20)
 
                         PremiumComparisonTable()
 
                         // Plan Selection
-                        if viewModel.products.isEmpty {
-                            HStack {
-                                Spacer()
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                Text("読み込み中...")
-                                    .foregroundColor(.white.opacity(0.7))
-                                Spacer()
-                            }
-                            .padding(.vertical, 20)
+                        if viewModel.productLoadState != .loaded {
+                            ProductLoadStatusView(
+                                state: viewModel.productLoadState,
+                                message: viewModel.productLoadErrorMessage,
+                                retry: retryProductLoad
+                            )
                         } else {
                             VStack(spacing: 10) {
                                 ForEach(sortProductsByPeriod(viewModel.products), id: \.id) { product in
                                     PlanSelectionCard(
                                         product: product,
-                                        isSelected: selectedProduct?.id == product.id
+                                        isSelected: selectedProduct?.id == product.id,
+                                        introOffer: viewModel.introOffer(for: product),
+                                        allProducts: viewModel.products
                                     ) {
                                         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                                             selectedProduct = product
@@ -92,6 +100,7 @@ struct SubModalView: View {
                                         PremiumAnalytics.logPlanSelect(
                                             product: product,
                                             source: source,
+                                            displayID: paywallDisplayID,
                                             method: "manual"
                                         )
                                     }
@@ -106,10 +115,21 @@ struct SubModalView: View {
                                     .foregroundColor(.white.opacity(0.6))
                                 Button("こちら") {
                                     Task {
+                                        PremiumAnalytics.logRestoreStart(source: source, displayID: paywallDisplayID)
                                         do {
                                             try await AppStore.sync()
                                             await appState.refreshSubscriptionState()
+                                            PremiumAnalytics.logRestoreSuccess(
+                                                source: source,
+                                                displayID: paywallDisplayID,
+                                                restoredSubscription: appState.isSubscribed
+                                            )
                                         } catch {
+                                            PremiumAnalytics.logRestoreError(
+                                                source: source,
+                                                displayID: paywallDisplayID,
+                                                error: error
+                                            )
                                             print("購入処理中にエラーが発生しました: \(error)")
                                         }
                                     }
@@ -158,28 +178,23 @@ struct SubModalView: View {
                             VStack(spacing: 2) {
                                 Text(purchaseButtonTitle)
                                     .font(.system(size: 16, weight: .bold))
-                                Text("自動更新・いつでも解約できます")
+                                Text(purchaseButtonCaption)
                                     .font(.system(size: 10))
+                                    .multilineTextAlignment(.center)
                                     .opacity(0.8)
                             }
                         }
-                        .foregroundColor(Color(hex: "2D1F14"))
+                        .foregroundColor(PremiumPalette.ink)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 13)
                         .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [Color(hex: "FFD700"), Color(hex: "FFA500")],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                                .shadow(color: .orange.opacity(0.4), radius: 8, x: 0, y: 3)
+                            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                .fill(PremiumPalette.goldGradient)
+                                .shadow(color: Color(hex: "FFB020").opacity(0.45), radius: 10, x: 0, y: 4)
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 14)
-                                .stroke(Color.white.opacity(0.5), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                .stroke(Color.white.opacity(0.45), lineWidth: 1)
                         )
                     }
                     .buttonStyle(PlainButtonStyle())
@@ -190,17 +205,22 @@ struct SubModalView: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: 20)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [
-                                Color(hex: "1A1A2E"),
-                                Color(hex: "16213E")
+                                PremiumPalette.backdropTop,
+                                PremiumPalette.backdropMid,
+                                PremiumPalette.backdropBottom
                             ],
-                            startPoint: .top,
-                            endPoint: .bottom
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
                         )
                     )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(PremiumPalette.gold.opacity(0.35), lineWidth: 1.2)
             )
             .frame(maxHeight: min(UIScreen.main.bounds.height * 0.82, 640))
             .padding()
@@ -208,17 +228,18 @@ struct SubModalView: View {
             .overlay(
                 // 「×」ボタンを右上に配置
                 Button(action: {
-                        generateHapticFeedback()
+                    generateHapticFeedback()
+                    logPaywallDismissIfNeeded(reason: "close_button")
                     isPresented = false
-                        resumeTimer()
+                    resumeTimer()
                     audioManager.playCancelSound()
                 }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .resizable()
-                        .frame(width: 50, height: 50)
-                        .foregroundColor(.gray)
-                        .background(.white)
-                        .cornerRadius(30)
+                    Image(systemName: "xmark")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.white.opacity(0.9))
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(Color.black.opacity(0.55)))
+                        .overlay(Circle().stroke(Color.white.opacity(0.25), lineWidth: 1))
                         .padding()
                 }
                 .offset(x: 10, y: -15),
@@ -228,7 +249,7 @@ struct SubModalView: View {
         .onAppear {
             pauseTimer() // モーダルが表示されたときにタイマーを一時停止
             if !didLogPaywallView {
-                PremiumAnalytics.logPaywallView(source: source)
+                PremiumAnalytics.logPaywallView(source: source, displayID: paywallDisplayID)
                 didLogPaywallView = true
             }
             if userFlag == 0 {
@@ -237,21 +258,12 @@ struct SubModalView: View {
                 isSoundOn = false
             }
             Task {
-                await viewModel.loadProducts()
-                await MainActor.run {
-                    let defaultProduct = viewModel.products.first(where: {
-                        $0.subscription?.subscriptionPeriod.unit == .month
-                    }) ?? viewModel.products.first
-
-                    if let product = defaultProduct {
-                        selectedProduct = product
-                        PremiumAnalytics.logPlanSelect(
-                            product: product,
-                            source: source,
-                            method: "default"
-                        )
-                    }
-                }
+                await loadProductsAndConfigurePaywall(selectionMethod: "default")
+            }
+        }
+        .onChange(of: isPresented) { newValue in
+            if !newValue {
+                logPaywallDismissIfNeeded(reason: didPurchase ? "purchase_success" : "parent_dismiss")
             }
         }
         .sheet(isPresented: $showTerms) {
@@ -266,6 +278,7 @@ struct SubModalView: View {
                 message: Text(alertMessage),
                 dismissButton: .default(Text("OK")) {
                     if didPurchase {
+                        logPaywallDismissIfNeeded(reason: "purchase_success")
                         isPresented = false
                         resumeTimer()
                     }
@@ -278,6 +291,9 @@ struct SubModalView: View {
         guard let product = selectedProduct else {
             return "プランを選択してください"
         }
+        if let intro = viewModel.introOffer(for: product) {
+            return intro.ctaTitle
+        }
         let periodLabel: String
         switch product.subscription?.subscriptionPeriod.unit {
         case .week: periodLabel = "週額"
@@ -288,24 +304,50 @@ struct SubModalView: View {
         return "\(periodLabel)\(product.displayPrice)で始める"
     }
 
+    /// トライアル時は期間と終了後の価格を明示する（App Store 審査ガイドライン 3.1.2 の要件）
+    private var purchaseButtonCaption: String {
+        if let product = selectedProduct,
+           let intro = viewModel.introOffer(for: product) {
+            return intro.disclosureText
+        }
+        return "自動更新・いつでも解約できます"
+    }
+
     private func purchaseSelectedProduct() {
         guard let product = selectedProduct, !isPurchasing else { return }
         generateHapticFeedback()
         isPurchasing = true
-        PremiumAnalytics.logPlanSelect(product: product, source: source, method: "purchase_button")
-        PremiumAnalytics.logPurchaseStart(product: product, source: source)
+        PremiumAnalytics.logPlanSelect(
+            product: product,
+            source: source,
+            displayID: paywallDisplayID,
+            method: "purchase_button"
+        )
+        PremiumAnalytics.logPurchaseStart(product: product, source: source, displayID: paywallDisplayID)
+        let startsFreeTrial = viewModel.introOffer(for: product)?.isFreeTrial == true
         Task {
             do {
-                try await viewModel.purchaseProduct(product)
-                PremiumAnalytics.logPurchaseSuccess(product: product, source: source)
+                let transaction = try await viewModel.purchaseProduct(product)
+                PremiumAnalytics.logPurchaseSuccess(
+                    product: product,
+                    transaction: transaction,
+                    isFreeTrial: startsFreeTrial,
+                    source: source,
+                    displayID: paywallDisplayID
+                )
                 didPurchase = true
                 alertTitle = "プレミアムプラン登録ありがとうございます！"
                 alertMessage = "プレミアム機能が利用できるようになりました"
                 showAlert = true
             } catch SubscribeError.userCancelled {
-                PremiumAnalytics.logPurchaseCancel(product: product, source: source)
+                PremiumAnalytics.logPurchaseCancel(product: product, source: source, displayID: paywallDisplayID)
+            } catch SubscribeError.pending {
+                PremiumAnalytics.logPurchasePending(product: product, source: source, displayID: paywallDisplayID)
+                alertTitle = "購入は保留中です"
+                alertMessage = SubscribeError.pending.errorDescription ?? "承認後に自動的に反映されます"
+                showAlert = true
             } catch {
-                PremiumAnalytics.logPurchaseError(product: product, source: source, error: error)
+                PremiumAnalytics.logPurchaseError(product: product, source: source, displayID: paywallDisplayID, error: error)
                 alertTitle = "購入できませんでした"
                 alertMessage = (error as? LocalizedError)?.errorDescription
                     ?? "購入処理中にエラーが発生しました。もう一度お試しください"
@@ -313,6 +355,59 @@ struct SubModalView: View {
             }
             isPurchasing = false
         }
+    }
+
+    private func retryProductLoad() {
+        Task {
+            await loadProductsAndConfigurePaywall(selectionMethod: "retry_default")
+        }
+    }
+
+    @MainActor
+    private func loadProductsAndConfigurePaywall(selectionMethod: String) async {
+        await viewModel.loadProducts()
+        guard viewModel.productLoadState == .loaded else { return }
+
+        if !didLogPaywallReady {
+            let monthlyTrialEligible = viewModel.products.contains { product in
+                product.subscription?.subscriptionPeriod.unit == .month
+                    && viewModel.introOffer(for: product)?.isFreeTrial == true
+            }
+            PremiumAnalytics.logPaywallReady(
+                source: source,
+                displayID: paywallDisplayID,
+                products: viewModel.products,
+                missingProductCount: viewModel.missingProductCount,
+                loadAttemptCount: viewModel.productLoadAttemptCount,
+                hasEligibleMonthlyTrial: monthlyTrialEligible
+            )
+            didLogPaywallReady = true
+        }
+
+        let defaultProduct = viewModel.products.first(where: {
+            $0.subscription?.subscriptionPeriod.unit == .month
+        }) ?? sortProductsByPeriod(viewModel.products).first
+
+        guard selectedProduct == nil else { return }
+        guard let product = defaultProduct else { return }
+        selectedProduct = product
+        PremiumAnalytics.logPlanSelect(
+            product: product,
+            source: source,
+            displayID: paywallDisplayID,
+            method: selectionMethod
+        )
+    }
+
+    private func logPaywallDismissIfNeeded(reason: String) {
+        guard !didLogPaywallDismiss else { return }
+        didLogPaywallDismiss = true
+        PremiumAnalytics.logPaywallDismiss(
+            source: source,
+            displayID: paywallDisplayID,
+            reason: reason,
+            selectedProductID: selectedProduct?.id
+        )
     }
 }
 //

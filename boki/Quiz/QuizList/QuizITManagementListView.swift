@@ -144,7 +144,7 @@ struct QuizITManagementListView: View {
                 "経営計画の具体化と実績の評価",
                 "株主への報告"
             ],
-            correctAnswerIndex: 3,
+            correctAnswerIndex: 2,
             explanation: "予算管理は、経営計画を具体化し、実績を評価するためのツールです。"
         ),
         QuizQuestion(
@@ -423,7 +423,7 @@ struct QuizITManagementListView: View {
             explanation: "管理会計は、企業の内部管理や意思決定のために使用される会計手法で、利益計画などに役立ちます。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、当期純利益を計算するために必要な項目はどれですか？",
+            question: "当期純利益の計算において、総収益から差し引く項目はどれですか？",
             choices: [
                 "売上高",
                 "費用",
@@ -488,7 +488,7 @@ struct QuizITManagementListView: View {
             correctAnswerIndex: 2,
             explanation: "標準原価計算は、事前に設定した標準的な費用を基準に原価を計算する方法です。これにより、実際の原価と標準原価の差異を分析し、効率的な原価管理を行います。"
         )
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CostFoundation + ChatGPTBookkeeping2026Questions.grade2CostFoundation
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared
@@ -497,7 +497,9 @@ struct QuizITManagementListView: View {
     init(isPresenting: Binding<Bool>, isInfiniteMode: Bool = false) {
         _isPresenting = isPresenting
         self.isInfiniteMode = isInfiniteMode
-        _shuffledQuizList = State(initialValue: quizBeginnerList.shuffled())
+        _shuffledQuizList = State(
+            initialValue: (quizBeginnerList + grade2CostStandardCVPQuestions).shuffled()
+        )
     }
     @StateObject var sharedInterstitial = Interstitial()
     var body: some View {

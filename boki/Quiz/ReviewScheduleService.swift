@@ -106,6 +106,7 @@ enum ReviewScheduleService {
     ) {
         answersReference(userId: userId).observeSingleEvent(of: .value) { snapshot in
             let nowMilliseconds = milliseconds(from: now)
+            var imports: [(QuizQuestion, LocalReviewProgress, Date)] = []
             let questions = snapshot.children
                 .compactMap { $0 as? DataSnapshot }
                 .compactMap { snapshot -> (QuizQuestion, Int64)? in
@@ -123,12 +124,20 @@ enum ReviewScheduleService {
                     }
                     // reviewStage/nextReviewAt がない旧データは、すぐ復習できる状態として扱う。
                     let nextReviewAt = int64(value["nextReviewAt"]) ?? 0
+                    if questionIdPrefix == nil {
+                        var progress = LocalReviewProgress(nextReviewAt: Date(timeIntervalSince1970: Double(nextReviewAt) / 1000))
+                        progress.stage = int(value["reviewStage"]) ?? 0
+                        imports.append((question, progress,
+                            Date(timeIntervalSince1970: Double(int64(value["lastAnsweredAt"]) ?? 0) / 1000)))
+                    }
                     return (question, nextReviewAt)
                 }
                 .filter { $0.1 <= nowMilliseconds }
                 .sorted { $0.1 < $1.1 }
                 .map(\.0)
-            completion(.success(questions))
+            if questionIdPrefix == nil { LocalReviewScheduleStore.importRemoteBatch(imports, userID: userId) }
+            completion(.success(questionIdPrefix == nil
+                ? LocalReviewScheduleStore.dueQuestions(userID: userId, now: now) : questions))
         } withCancel: { error in
             completion(.failure(error))
         }
@@ -140,6 +149,17 @@ enum ReviewScheduleService {
         questionIdPrefix: String? = nil,
         completion: @escaping (ReviewScheduleSummary) -> Void
     ) {
+        if questionIdPrefix == nil {
+            LocalIncorrectAnswerStore.migrateSchedules(userId: userId)
+            fetchDueQuestions(userId: userId, now: now) { _ in
+                fetchMasteredQuestions(userId: userId) { _ in
+                    fetchReviewStreak(userId: userId, now: now, includeDebugData: false) { _ in
+                        completion(localSummary(userId: userId, now: now))
+                    }
+                }
+            }
+            return
+        }
         answersReference(userId: userId).observeSingleEvent(of: .value) { snapshot in
             let nowMilliseconds = milliseconds(from: now)
             let scheduledItems = snapshot.children.compactMap { child -> (date: Int64, stage: Int)? in
@@ -260,6 +280,7 @@ enum ReviewScheduleService {
         completion: @escaping (Result<[MasteredReviewQuestion], Error>) -> Void
     ) {
         masteredAnswersReference(userId: userId).observeSingleEvent(of: .value) { snapshot in
+            var imports: [(QuizQuestion, LocalReviewProgress, Date)] = []
             let questions = snapshot.children
                 .compactMap { $0 as? DataSnapshot }
                 .filter { !$0.key.hasPrefix(testQuestionIdPrefix) }
@@ -270,6 +291,13 @@ enum ReviewScheduleService {
                           let masteredAt = int64(value["masteredAt"]) else {
                         return nil
                     }
+                    if let source = quizQuestion(from: value, id: snapshot.key) {
+                        var progress = LocalReviewProgress(nextReviewAt: .distantPast)
+                        progress.stage = 3
+                        progress.nextReviewAt = nil
+                        progress.masteredAt = Date(timeIntervalSince1970: Double(masteredAt) / 1000)
+                        imports.append((source, progress, progress.masteredAt ?? .distantPast))
+                    }
                     return MasteredReviewQuestion(
                         id: snapshot.key,
                         question: question,
@@ -279,10 +307,65 @@ enum ReviewScheduleService {
                     )
                 }
                 .sorted { $0.masteredAt > $1.masteredAt }
-            completion(.success(questions))
+            LocalReviewScheduleStore.importRemoteBatch(imports, userID: userId)
+            var combined = localMasteredQuestions(userId: userId)
+            let prompts = Set(combined.map(\.question))
+            combined += questions.filter { !prompts.contains($0.question) }
+            completion(.success(combined.sorted { $0.masteredAt > $1.masteredAt }))
         } withCancel: { error in
             completion(.failure(error))
         }
+    }
+
+    static func localSummary(userId: String, now: Date = Date()) -> ReviewScheduleSummary {
+        let records = LocalReviewScheduleStore.records(userID: userId)
+        let pending = records.filter { $0.progress.masteredAt == nil }
+        let due = pending.filter { ($0.progress.nextReviewAt ?? .distantFuture) <= now }
+        let next = pending.compactMap(\.progress.nextReviewAt).filter { $0 > now }.min()
+        return ReviewScheduleSummary(dueCount: due.count, totalCount: pending.count, nextReviewDate: next,
+            firstReviewCount: due.filter { $0.progress.stage == 0 }.count,
+            secondReviewCount: due.filter { $0.progress.stage == 1 }.count,
+            finalReviewCount: due.filter { $0.progress.stage >= 2 }.count,
+            masteredCount: records.count - pending.count,
+            reviewStreak: LocalReviewScheduleStore.reviewStreak(userID: userId, now: now))
+    }
+
+    static func syncLocalReview(_ question: QuizQuestion, userId: String, subscribed: Bool) {
+        guard let record = LocalReviewScheduleStore.records(userID: userId).first(where: {
+            ReviewAccessPolicy.key($0.question) == ReviewAccessPolicy.key(question)
+        }), subscribed || record.remoteID != nil else { return }
+        let id = record.remoteID ?? "local_\(record.id)"
+        var values: [String: Any] = ["quizQuestion": record.question.question,
+            "choices": record.question.choices, "correctAnswerIndex": record.question.correctAnswerIndex,
+            "explanation": record.question.explanation, "reviewStage": record.progress.stage,
+            "lastAnsweredAt": milliseconds(from: record.updatedAt ?? Date())]
+        if let source = record.question.sourceQuizLevel { values["sourceQuizLevel"] = source }
+        if let date = record.progress.nextReviewAt { values["nextReviewAt"] = milliseconds(from: date) }
+        if let date = record.progress.masteredAt { values["masteredAt"] = milliseconds(from: date) }
+        let updates: [String: Any]
+        if record.progress.masteredAt != nil {
+            updates = ["\(incorrectAnswersPath)/\(userId)/\(id)": NSNull(),
+                       "\(masteredAnswersPath)/\(userId)/\(id)": values]
+        } else {
+            updates = ["\(incorrectAnswersPath)/\(userId)/\(id)": values]
+        }
+        Database.database().reference().updateChildValues(updates) { error, _ in
+            if error == nil {
+                LocalReviewScheduleStore.attachRemoteID(id, recordID: record.id, userID: userId)
+                if LocalReviewScheduleStore.completedToday(userID: userId) {
+                    reviewActivityReference(userId: userId).child(activityDateKey(from: Date()))
+                        .setValue(["completedAt": milliseconds(from: Date())])
+                }
+            }
+        }
+    }
+
+    static func localMasteredQuestions(userId: String) -> [MasteredReviewQuestion] {
+        LocalReviewScheduleStore.records(userID: userId).compactMap { record in
+            guard let date = record.progress.masteredAt else { return nil }
+            return MasteredReviewQuestion(id: record.id, question: record.question.question,
+                explanation: record.question.explanation, masteredAt: date, sourceQuizLevel: record.question.sourceQuizLevel)
+        }.sorted { $0.masteredAt > $1.masteredAt }
     }
 
     private static func fetchMasteredCount(
@@ -328,6 +411,7 @@ enum ReviewScheduleService {
 
         reviewActivityReference(userId: userId).observeSingleEvent(of: .value) { snapshot in
             let completedDays = Set(snapshot.children.compactMap { ($0 as? DataSnapshot)?.key })
+            LocalReviewScheduleStore.importReviewDays(completedDays, userID: userId)
             let calendar = Calendar.current
             let today = calendar.startOfDay(for: now)
             var cursor = today

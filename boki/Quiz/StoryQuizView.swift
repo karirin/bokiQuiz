@@ -91,6 +91,7 @@ struct StoryQuizView: View {
     @State private var remainingSeconds: Int = 30
     @State private var timer: Timer? = nil
     @State private var navigateToQuizResultView: Bool = false
+    @State private var hasHandledCompletion: Bool = false
     @ObservedObject var authManager : AuthManager
     @ObservedObject var audioManager : AudioManager
     @State private var showModal: Bool = false
@@ -147,7 +148,7 @@ struct StoryQuizView: View {
     @State private var victoryFlag = false
     @ObservedObject var interstitial: Interstitial
 //        @EnvironmentObject var appState: AppState
-    @StateObject var appState = AppState()
+    @ObservedObject var appState = AppState.shared
     @State private var rewardFlag: Int = 0
     @Environment(\.presentationMode) var presentationMode
 //    var user: User // ここでユーザー情報全体を受け取る
@@ -249,14 +250,12 @@ struct StoryQuizView: View {
             timer?.invalidate()
             RateManager.shared.updateQuizData(userId: authManager.currentUserId!, quizType: quizLevel, newCorrectAnswers: correctAnswerCount, newTotalAnswers: answerCount)
             RateManager.shared.updateAnswerData(userId: authManager.currentUserId!, quizType: quizLevel,  newTotalAnswers: answerCount)
-            navigateToQuizResultView = true //ここで結果画面への遷移フラグをtrueに
             print("moveToNextQuiz")
         } else if playerHP <= 0 {
             showCompletionMessage = true
             timer?.invalidate()
             playerExperience = 5
             playerMoney = 5
-            navigateToQuizResultView = true  //ここで結果画面への遷移フラグをtrueに
             RateManager.shared.updateQuizData(userId: authManager.currentUserId!, quizType: quizLevel, newCorrectAnswers: correctAnswerCount, newTotalAnswers: answerCount)
             RateManager.shared.updateAnswerData(userId: authManager.currentUserId!, quizType: quizLevel, newTotalAnswers: answerCount)
         } else if self.remainingSeconds == 0 {
@@ -277,7 +276,6 @@ struct StoryQuizView: View {
             // すべての問題が終了した場合、結果画面へ遷移
             showCompletionMessage = true
             timer?.invalidate()
-            navigateToQuizResultView = true  // ここで結果画面への遷移フラグをtrueに
         }
     }
     
@@ -463,7 +461,17 @@ struct StoryQuizView: View {
         }
     }
     
+    @ViewBuilder
     var body: some View {
+        if quizzes.isEmpty {
+            Text("問題がありません")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            quizContent
+        }
+    }
+
+    private var quizContent: some View {
         NavigationView{
         ZStack{
             
@@ -473,21 +481,24 @@ struct StoryQuizView: View {
             VStack {
                 HStack{
                     Button(action: {
+                        generateHapticFeedback()
                         showHomeModal.toggle()
                         audioManager.playSound()
                     }) {
-                        Image("設定")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 50)
+                        ZStack {
+                            Circle()
+                                .fill(Color.white)
+                                .frame(width: 52, height: 52)
+                                .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundColor(Color("fontGray"))
+                        }
                     }
                     .padding(.leading)
                     .foregroundColor(.gray)
                     Spacer()
-                    Spacer()
-                    // 正解の場合の赤い円
-                    if let selected = selectedAnswerIndex, selected == currentQuiz.correctAnswerIndex {
-                    }
                     TimerView(remainingSeconds: $remainingSeconds)
                         .background(GeometryReader { geometry in
                             Color.clear.preference(key: ViewPositionKey3.self, value: [geometry.frame(in: .global)])
@@ -497,39 +508,15 @@ struct StoryQuizView: View {
 //                    .padding(.top,40)
                 Spacer()
                 VStack{
-                    ZStack {
-                        VStack{
-                            Text(currentQuiz.question)
-                                .font(.headline)
-                                .frame(height: tutorialNum == 0 ? 120 : nil)
-                                .padding(.horizontal)
-                                .foregroundColor(Color("fontGray"))
-                            
-                        }
-                        .frame(maxWidth: .infinity)
-                        .background(Color("Color2"))
-                        .padding(.vertical, 5)
-                        .background(GeometryReader { geometry in
-                            Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                        })//
-                        
-                        // 正解の場合の赤い円
-                        if let selected = selectedAnswerIndex, selected == currentQuiz.correctAnswerIndex {
-                            Circle()
-                                .stroke(style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-                                .opacity(0.7)
-                                .foregroundColor(.red)
-                                .frame(width: 70)
-                        }
-                        // 不正解の場合の青いバツマーク
-                        else if let selected = selectedAnswerIndex, selected != currentQuiz.correctAnswerIndex {
-                            Image(systemName: "xmark")
-                                .resizable()
-                                .opacity(0.7)
-                                .foregroundColor(.blue)
-                                .frame(width: 70,height:70)
-                        }
-                    }
+                    QuestionCardView(
+                        question: currentQuiz.question,
+                        selectedAnswerIndex: selectedAnswerIndex,
+                        correctAnswerIndex: currentQuiz.correctAnswerIndex
+                    )
+                    .background(GeometryReader { geometry in
+                        Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
+                    })
+                    .padding(.horizontal, 16)
                     ZStack{
                                 Image("\(monsterName)")
                                     .resizable()
@@ -729,9 +716,6 @@ struct StoryQuizView: View {
                 }
             }
         }
-        .onChange(of: showCompletionMessage) { newValue in
-            navigateToQuizResultView = true
-        }
         .onAppear {
             print("backgroundName quiz      :\(backgroundName)")
             if let monster = monsters[monsterName] {
@@ -852,8 +836,11 @@ struct StoryQuizView: View {
             }
         }
         .onChange(of: showCompletionMessage) { newValue in
+            guard newValue, !hasHandledCompletion else { return }
+            hasHandledCompletion = true
+
             // 味方のHPが０以下のとき
-            if newValue && playerHP <= 0 {
+            if playerHP <= 0 {
                 victoryFlag = false
                 authManager.addRankMatchPoints(for: authManager.currentUserId!, points: 10, onSuccess: {
                     print("@@@@@@@@@@@@@@@@@@@@@@@1")

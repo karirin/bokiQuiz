@@ -533,17 +533,6 @@ struct QuizITStrategyListView: View {
            explanation: "未収金とは、未だ受け取っていないが発生している収益を指します。"
             ),
             QuizQuestion(
-            question: "帳簿組織において、繰延資産はどのような目的で計上されますか？",
-            choices: [
-                "長期間にわたる支出の費用化を遅らせるため",
-                "短期間の支出を早期に費用化するため",
-                "収益の発生を遅らせるため",
-                "資産の評価を高めるため"
-            ],
-            correctAnswerIndex: 0,
-           explanation: "繰延資産は、長期間にわたる支出の費用化を遅らせるために計上されます。"
-            ),
-            QuizQuestion(
             question: "帳簿組織において、固定負債はどのような性質を持つ負債ですか？",
             choices: [
                 "1年以内に返済予定の負債",
@@ -564,39 +553,6 @@ struct QuizITStrategyListView: View {
             ],
             correctAnswerIndex: 0,
            explanation: "流動比率は、流動資産を流動負債で割り、100を掛けたものです。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、自己資本比率はどのように計算されますか？",
-            choices: [
-                "純資産 ÷ 総資産 × 100",
-                "流動資産 ÷ 総資産 × 100",
-                "純資産 ÷ 流動負債 × 100",
-                "流動資産 ÷ 固定負債 × 100"
-            ],
-            correctAnswerIndex: 0,
-           explanation: "自己資本比率は、純資産を総資産で割り、100を掛けたものです。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、費用の前払とは何を指しますか？",
-            choices: [
-                "費用の支出を後払いにすること",
-                "将来の費用のためにあらかじめ支払うこと",
-                "未だ受け取っていない収益を計上すること",
-                "既に受け取った収益を計上すること"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "費用の前払とは、将来の費用のためにあらかじめ支払うことを指します。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、収益の繰延とは何を指しますか？",
-            choices: [
-                "収益の発生を早めること",
-                "将来の収益のためにあらかじめ受け取った金額を後の会計期間に繰り越すこと",
-                "収益の発生を遅らせること",
-                "収益を直ちに計上すること"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "収益の繰延とは、将来の収益のためにあらかじめ受け取った金額を後の会計期間に繰り越すことを指します。"
             ),
             QuizQuestion(
             question: "帳簿組織において、売上の計上時期はどのように決定されますか？",
@@ -751,28 +707,6 @@ struct QuizITStrategyListView: View {
             ],
             correctAnswerIndex: 0,
            explanation: "費用は、支出が発生した時点で計上されます。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、売上帳とは何を記録する帳簿ですか？",
-            choices: [
-                "売上高を記録する",
-                "仕入高を記録する",
-                "経費を記録する",
-                "現金の入出金を記録する"
-            ],
-            correctAnswerIndex: 0,
-           explanation: "売上帳は、企業の売上高を記録するための帳簿です。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、仕入帳とは何を記録する帳簿ですか？",
-            choices: [
-                "売上高を記録する",
-                "仕入高を記録する",
-                "経費を記録する",
-                "現金の入出金を記録する"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "仕入帳は、企業の仕入高を記録するための帳簿です。"
             ),
             QuizQuestion(
             question: "帳簿組織において、現金過不足とは何ですか？",
@@ -940,17 +874,6 @@ struct QuizITStrategyListView: View {
            explanation: "営業外収益とは、企業の通常の営業活動以外から生じる収益を指します。"
             ),
             QuizQuestion(
-            question: "帳簿組織において、営業外収益とは何を指しますか？",
-            choices: [
-                "企業の通常の営業活動から生じる収益",
-                "企業の通常の営業活動以外から生じる収益",
-                "企業の売上高",
-                "企業の現金の残高"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "営業外収益とは、企業の通常の営業活動以外から生じる収益を指します。"
-            ),
-            QuizQuestion(
             question: "帳簿組織において、営業外費用とは何を指しますか？",
             choices: [
                 "企業の通常の営業活動から生じる費用",
@@ -1061,17 +984,6 @@ struct QuizITStrategyListView: View {
            explanation: "流動負債とは、短期間（通常1年以内）に返済予定の負債を指します。"
             ),
             QuizQuestion(
-            question: "帳簿組織において、未払費用とは何ですか？",
-            choices: [
-                "既に支払ったがまだ記録されていない費用",
-                "まだ支払っていないが発生している費用",
-                "支払ったが記録されていない収益",
-                "受け取ったがまだ記録されていない収益"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "未払費用とは、まだ支払っていないが発生している費用を指します。"
-            ),
-            QuizQuestion(
             question: "簿記における固定資産台帳はどのような役割を果たしますか？",
             choices: [
                 "現金の入出金を管理する",
@@ -1092,17 +1004,6 @@ struct QuizITStrategyListView: View {
             ],
             correctAnswerIndex: 1,
            explanation: "売掛金元帳は、顧客ごとの売掛金の状況を管理し、回収状況を把握するための帳簿です。取引先ごとに売掛金の発生と回収を記録します。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、買掛金元帳はどのように利用されますか？",
-            choices: [
-                "現金の出納を管理する",
-                "売掛金の回収状況を管理する",
-                "買掛金の支払状況を管理する",
-                "仕入れた商品の在庫を管理する"
-            ],
-            correctAnswerIndex: 2,
-           explanation: "買掛金元帳は、仕入先ごとに買掛金の発生と支払の状況を管理するための帳簿です。"
             ),
             QuizQuestion(
             question: "帳簿組織において、繰延資産とは何ですか？",
@@ -1666,17 +1567,6 @@ struct QuizITStrategyListView: View {
            explanation: "売掛金元帳は、顧客ごとの売掛金の状況を管理し、回収状況を把握するための帳簿です。取引先ごとに売掛金の発生と回収を記録します。"
             ),
             QuizQuestion(
-            question: "簿記における固定資産台帳はどのような役割を果たしますか？",
-            choices: [
-                "現金の入出金を管理する",
-                "売掛金の管理をする",
-                "固定資産の取得、減価償却、売却を記録する",
-                "短期負債の管理をする"
-            ],
-            correctAnswerIndex: 2,
-           explanation: "固定資産台帳は、企業が所有する固定資産の取得、減価償却、売却などの詳細を記録する帳簿です。"
-            ),
-            QuizQuestion(
             question: "簿記において、買掛金元帳の役割は何ですか？",
             choices: [
                 "現金の出納を管理する",
@@ -1731,62 +1621,7 @@ struct QuizITStrategyListView: View {
             correctAnswerIndex: 1,
            explanation: "試算表は、一定期間の取引を集計し、各勘定科目ごとの残高を確認するために作成される表です。"
             ),
-            QuizQuestion(
-            question: "簿記において、仕訳帳とは何ですか？",
-            choices: [
-                "取引を日時順に記録する帳簿",
-                "財産目録を記録する帳簿",
-                "収入と支出を記録する帳簿",
-                "会計年度ごとの貸借対照表を作成する帳簿"
-            ],
-            correctAnswerIndex: 0,
-           explanation: "仕訳帳とは、企業の取引を発生順に記録する帳簿です。取引が発生した日時と内容を記録します。"
-            ),
-            QuizQuestion(
-            question: "総勘定元帳とは何のために使用される帳簿ですか？",
-            choices: [
-                "収入と支出を管理するため",
-                "各勘定科目ごとの残高を把握するため",
-                "取引を発生順に記録するため",
-                "在庫の管理をするため"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "総勘定元帳は、各勘定科目ごとの取引記録と残高を管理するための帳簿です。仕訳帳に記載された取引を勘定科目ごとに集計します。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織において、現金出納帳はどのような役割を果たしますか？",
-            choices: [
-                "現金の入出金を記録する",
-                "売掛金の管理をする",
-                "固定資産の減価償却を記録する",
-                "手形の受払を管理する"
-            ],
-            correctAnswerIndex: 0,
-           explanation: "現金出納帳は、現金の入金と出金の記録を行う帳簿です。現金の管理を行い、現金の残高を把握するために使用されます。"
-            ),
-            QuizQuestion(
-            question: "帳簿組織の一部として、売掛金元帳はどのように利用されますか？",
-            choices: [
-                "現金の出納を管理する",
-                "売掛金の回収状況を把握する",
-                "仕入の状況を記録する",
-                "支払手形の管理をする"
-            ],
-            correctAnswerIndex: 1,
-           explanation: "売掛金元帳は、顧客ごとの売掛金の状況を管理し、回収状況を把握するための帳簿です。取引先ごとに売掛金の発生と回収を記録します。"
-            ),
-            QuizQuestion(
-            question: "簿記における固定資産台帳はどのような役割を果たしますか？",
-            choices: [
-                "現金の入出金を管理する",
-                "売掛金の管理をする",
-                "固定資産の取得、減価償却、売却を記録する",
-                "短期負債の管理をする"
-            ],
-            correctAnswerIndex: 2,
-           explanation: "固定資産台帳は、企業が所有する固定資産の取得、減価償却、売却などの詳細を記録する帳簿です。"
-        )
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade3Books + ChatGPTBookkeeping2026Questions.grade3Books
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

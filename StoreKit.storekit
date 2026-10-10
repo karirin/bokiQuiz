@@ -131,7 +131,12 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "8EAB9A82",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "6F48A1D3",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P3D"
+          },
           "localizations" : [
             {
               "description" : "広告非表示",
@@ -187,7 +192,12 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "951C0160",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "A57C903E",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P3D"
+          },
           "localizations" : [
             {
               "description" : "広告非表示",

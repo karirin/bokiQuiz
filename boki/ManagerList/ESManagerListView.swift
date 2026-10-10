@@ -42,6 +42,7 @@ struct ESManagerListView: View {
     @State private var isLoading: Bool = true
     @State private var animateCards: Bool = false
     @State private var incorrectCount: Int = 0
+    @StateObject private var accuracyStore = LearningModeAccuracyStore()
     @State private var rewardAnimating = false
 
     init(isPresenting: Binding<Bool>) {
@@ -73,7 +74,20 @@ struct ESManagerListView: View {
                 tutorialOverlay
             }
         }
-        .onAppear(perform: setupView)
+        .onAppear {
+            setupView()
+            if !connectivity.isConnected {
+                isLoading = false
+                animateCards = true
+            }
+        }
+        .task(id: accuracyRefreshID) {
+            await accuracyStore.refresh(
+                userID: authManager.currentUserId,
+                isConnected: connectivity.isConnected,
+                isShowingQuiz: isShowingQuiz
+            )
+        }
         .onChange(of: connectivity.isConnected) { isConnected in
             if isConnected {
                 setupView()
@@ -117,14 +131,26 @@ struct ESManagerListView: View {
         }
         .navigationBarHidden(true)
     }
-    
+
+    private var isShowingQuiz: Bool {
+        isPresentingQuizIntermediate || isPresentingQuizAdvanced || isPresentingQuizNetwork
+            || isPresentingQuizDatabase || isPresentingQuizGod || isPresentingQuizIncorrectAnswer || preFlag
+    }
+
+    private var accuracyRefreshID: String {
+        "\(authManager.currentUserId ?? "")-\(connectivity.isConnected)-\(isShowingQuiz)"
+    }
+
+    private var accuracyStatus: String? {
+        accuracyStore.status(userID: authManager.currentUserId, isConnected: connectivity.isConnected)
+    }
+
+    private var showsPreviousAccuracy: Bool {
+        accuracyStore.showsPreviousAccuracy(userID: authManager.currentUserId, isConnected: connectivity.isConnected)
+    }
+
     private var backgroundView: some View {
-        LinearGradient(
-            colors: [Color(hex: "f8fafc"), Color(hex: "e2e8f0")],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
+        LearningModeGlassBackground()
     }
 
     private func navigationBar(title: String) -> some View {
@@ -201,69 +227,22 @@ struct ESManagerListView: View {
                 isPresentingQuizIncorrectAnswer = true
             }
         }) {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle().fill(.white.opacity(0.2)).frame(width: 50, height: 50)
-                    if isLoading {
-                        ProgressView().progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    } else {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundColor(.white)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("復習問題")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-
-                    if !isLoading {
-                        Text(!isIncorrectAnswersEmpty ? "\(incorrectCount)問の復習問題" : "復習問題なし")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white.opacity(0.8))
-                    }
-                }
-
-                Spacer()
-
-                if appState.isBannerVisible {
-                    VStack(spacing: 2) {
-                        Image(systemName: "crown.fill")
-                            .font(.system(size: 16))
-                            .foregroundColor(.yellow)
-                        Text("Premium")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundColor(.white.opacity(0.9))
-                    }
-                } else if !isIncorrectAnswersEmpty {
-                    Text("\(incorrectCount)")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(.white.opacity(0.2))
-                        .clipShape(Capsule())
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
-            .background(
-                ZStack {
-                    LinearGradient(
-                        colors: [Color(hex: "f093fb"), Color(hex: "f5576c")],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    if isIncorrectAnswersEmpty && !appState.isBannerVisible && !isLoading { Color.black.opacity(0.4) }
-                    if appState.isBannerVisible { Color.black.opacity(0.2) }
-                }
+            LearningModeGlassCard(
+                title: "復習問題",
+                subtitle: isLoading ? "復習問題を読み込み中" : (!isIncorrectAnswersEmpty ? "\(incorrectCount)問の復習問題" : "復習問題なし"),
+                count: accuracyStore.count(for: .incorrectESAnswer, userID: authManager.currentUserId),
+                status: accuracyStatus,
+                showsPreviousAccuracy: showsPreviousAccuracy,
+                icon: "arrow.counterclockwise",
+                badge: appState.isBannerVisible ? "Premium" : (!isIncorrectAnswersEmpty ? "\(incorrectCount)問" : nil),
+                isCompact: true,
+                gradient: QuizColors.review
             )
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: Color(hex: "f093fb").opacity(0.3), radius: 8, x: 0, y: 4)
+            .opacity(isIncorrectAnswersEmpty && !appState.isBannerVisible && !isLoading ? 0.6 : 1)
         }
         .buttonStyle(.plain)
         .disabled(isIncorrectAnswersEmpty && !appState.isBannerVisible)
+        .accessibilityIdentifier("learning.es.review")
     }
 
     private var categorySection: some View {
@@ -294,6 +273,7 @@ struct ESManagerListView: View {
                     title: "税務の基礎",
                     subtitle: "取引の仕訳",
                     icon: "book.fill",
+                    quizLevel: .computerSystem,
                     gradient: LinearGradient(
                         colors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
                         startPoint: .topLeading,
@@ -309,6 +289,7 @@ struct ESManagerListView: View {
                     title: "税効果会計",
                     subtitle: "帳簿組織・伝票会計",
                     icon: "chart.line.uptrend.xyaxis",
+                    quizLevel: .softHard,
                     gradient: LinearGradient(
                         colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
                         startPoint: .topLeading,
@@ -321,6 +302,7 @@ struct ESManagerListView: View {
                     title: "その他論点",
                     subtitle: "工業簿記・原価計算",
                     icon: "person.3.fill",
+                    quizLevel: .netwarkTusin,
                     gradient: LinearGradient(
                         colors: [Color(hex: "fa709a"), Color(hex: "fee140")],
                         startPoint: .topLeading,
@@ -333,6 +315,7 @@ struct ESManagerListView: View {
                     title: "連結会計",
                     subtitle: "貸借対照表・損益計算書",
                     icon: "cpu.fill",
+                    quizLevel: .ESsecurity,
                     gradient: LinearGradient(
                         colors: [Color(hex: "667eea"), Color(hex: "764ba2")],
                         startPoint: .topLeading,
@@ -349,6 +332,7 @@ struct ESManagerListView: View {
         title: String,
         subtitle: String,
         icon: String,
+        quizLevel: QuizLevel,
         gradient: LinearGradient,
         delay: Double,
         action: @escaping () -> Void
@@ -358,31 +342,19 @@ struct ESManagerListView: View {
             audioManager.playKetteiSound()
             action()
         }) {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-
-                    Text(subtitle)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.white.opacity(0.8))
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(.white.opacity(0.8))
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
-            .background(gradient)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+            LearningModeGlassCard(
+                title: title,
+                subtitle: subtitle,
+                count: accuracyStore.count(for: quizLevel, userID: authManager.currentUserId),
+                status: accuracyStatus,
+                showsPreviousAccuracy: showsPreviousAccuracy,
+                icon: icon,
+                isCompact: true,
+                gradient: gradient
+            )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("learning.es.\(quizLevel.description)")
         .opacity(animateCards ? 1 : 0)
         .offset(y: animateCards ? 0 : 20)
         .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(delay), value: animateCards)
@@ -511,13 +483,7 @@ struct ESManagerListView: View {
     }
 
     private func setupView() {
-        guard connectivity.isConnected else {
-            isLoading = false
-            incorrectCount = 0
-            isIncorrectAnswersEmpty = true
-            return
-        }
-
+        guard connectivity.isConnected else { return }
         reward.LoadReward()
 
         if let uid = authManager.currentUserId {
@@ -540,6 +506,8 @@ struct ESManagerListView: View {
             animateCards = true
         }
     }
+
+
 
     func isIPad() -> Bool {
         return UIDevice.current.userInterfaceIdiom == .pad

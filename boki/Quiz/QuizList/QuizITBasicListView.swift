@@ -10,6 +10,9 @@ import SwiftUI
 struct QuizITBasicList: View {
     @Binding var isPresenting: Bool
     let isInfiniteMode: Bool
+    let isInitialDiagnostic: Bool
+    let isLearningTour: Bool
+    let learningContext: LearningEntryContext?
     let quizBeginnerList: [QuizQuestion] = [
         QuizQuestion(
          question: "次の取引の仕訳を選びなさい：\n広告費として現金10,000円を支払った。",
@@ -177,15 +180,15 @@ struct QuizITBasicList: View {
          explanation: "借入金の返済として現金を支払った場合、借入金（借方）と現金（貸方）の仕訳になります。"
              ),
              QuizQuestion(
-         question: "次の取引の仕訳を選びなさい：\n備品を掛けで購入し、150,000円の請求書を受け取った。",
+         question: "次の取引の仕訳を選びなさい：\n事務用の備品を150,000円で購入し、代金は翌月支払うこととした。",
          choices: [
-           "借方：備品 150,000円／貸方：買掛金 150,000円",
-           "借方：買掛金 150,000円／貸方：備品 150,000円",
+           "借方：備品 150,000円／貸方：未払金 150,000円",
+           "借方：未払金 150,000円／貸方：備品 150,000円",
            "借方：備品 150,000円／貸方：現金 150,000円",
            "借方：現金 150,000円／貸方：備品 150,000円"
          ],
          correctAnswerIndex: 0,
-         explanation: "備品を掛けで購入し、請求書を受け取った場合、備品（借方）と買掛金（貸方）の仕訳になります。"
+         explanation: "営業用の商品以外の資産である備品の後払い購入では、借方に備品、貸方に未払金を計上します。買掛金は通常の商品仕入れなどによる営業上の債務に用います。"
              ),
              QuizQuestion(
          question: "次の取引の仕訳を選びなさい：\n売掛金50,000円が銀行口座に振り込まれた。",
@@ -210,15 +213,15 @@ struct QuizITBasicList: View {
          explanation: "備品の修理費用を現金で支払った場合、修繕費（借方）と現金（貸方）の仕訳になります。"
              ),
              QuizQuestion(
-         question: "次の取引の仕訳を選びなさい：\n株主に配当金100,000円を現金で支払った。",
+         question: "次の取引の仕訳を選びなさい：\nすでに未払配当金に計上している株主への配当金100,000円を、現金で支払った。",
          choices: [
-           "借方：現金 100,000円／貸方：配当金 100,000円",
-           "借方：配当金 100,000円／貸方：現金 100,000円",
-           "借方：配当金 100,000円／貸方：買掛金 100,000円",
-           "借方：現金 100,000円／貸方：買掛金 100,000円"
+           "借方：現金 100,000円／貸方：未払配当金 100,000円",
+           "借方：未払配当金 100,000円／貸方：現金 100,000円",
+           "借方：支払利息 100,000円／貸方：現金 100,000円",
+           "借方：現金 100,000円／貸方：支払利息 100,000円"
          ],
          correctAnswerIndex: 1,
-         explanation: "株主に配当金を現金で支払った場合、配当金（借方）と現金（貸方）の仕訳になります。"
+         explanation: "配当の決定時に計上した未払配当金を借方で減らし、支払手段の現金を貸方で減らします。配当金の支払いは費用の発生ではありません。"
              ),
              QuizQuestion(
          question: "次の取引の仕訳を選びなさい：\n事務用品を現金で購入し、5,000円支払った。",
@@ -254,15 +257,15 @@ struct QuizITBasicList: View {
          explanation: "家賃を現金で支払った場合、家賃（借方）と現金（貸方）の仕訳になります。"
              ),
              QuizQuestion(
-         question: "次の取引の仕訳を選びなさい：\n株主に配当金500円を銀行振込で支払った。",
+         question: "次の取引の仕訳を選びなさい：\nすでに未払配当金に計上している株主への配当金500円を、当座預金から振り込んだ。",
          choices: [
-           "借方：配当金 500円／貸方：現金 500円",
-           "借方：配当金 500円／貸方：当座預金 500円",
-           "借方：現金 500円／貸方：配当金 500円",
-           "借方：当座預金 500円／貸方：配当金 500円"
+           "借方：未払配当金 500円／貸方：現金 500円",
+           "借方：未払配当金 500円／貸方：当座預金 500円",
+           "借方：当座預金 500円／貸方：未払配当金 500円",
+           "借方：支払利息 500円／貸方：当座預金 500円"
          ],
          correctAnswerIndex: 1,
-         explanation: "配当金を銀行振込で支払った場合、配当金（借方）と当座預金（貸方）の仕訳になります。"
+         explanation: "配当の決定時に計上した未払配当金を借方で減らし、支払手段の当座預金を貸方で減らします。配当金の支払いは費用の発生ではありません。"
              ),
              QuizQuestion(
          question: "次の取引の仕訳を選びなさい：\n商品を2,000円で売り、代金は掛け（後払い）とした。",
@@ -419,15 +422,15 @@ struct QuizITBasicList: View {
          explanation: "商品を後払いで販売した場合、売掛金（借方）と売上（貸方）の仕訳になります。"
              ),
              QuizQuestion(
-         question: "次の取引の仕訳を選びなさい：\n株主に対して配当金1,000円を現金で支払った。",
+         question: "次の取引の仕訳を選びなさい：\nすでに未払配当金に計上している株主への配当金1,000円を、現金で支払った。",
          choices: [
-           "借方：現金 1,000円／貸方：配当金 1,000円",
-           "借方：配当金 1,000円／貸方：現金 1,000円",
-           "借方：配当金 1,000円／貸方：買掛金 1,000円",
-           "借方：現金 1,000円／貸方：買掛金 1,000円"
+           "借方：現金 1,000円／貸方：未払配当金 1,000円",
+           "借方：未払配当金 1,000円／貸方：現金 1,000円",
+           "借方：支払利息 1,000円／貸方：現金 1,000円",
+           "借方：現金 1,000円／貸方：支払利息 1,000円"
          ],
          correctAnswerIndex: 1,
-         explanation: "配当金を現金で支払った場合、配当金（借方）と現金（貸方）の仕訳になります。"
+         explanation: "配当の決定時に計上した未払配当金を借方で減らし、支払手段の現金を貸方で減らします。配当金の支払いは費用の発生ではありません。"
              ),
              QuizQuestion(
          question: "次の取引の仕訳を選びなさい：\n事務用品を現金で購入し、200円を支払った。",
@@ -609,17 +612,92 @@ struct QuizITBasicList: View {
     ]
         
     @State private var shuffledQuizList: [QuizQuestion]
+    @State private var dailyQuizLoaded = false
+    @State private var dailyQuizDayKey: String?
+    @State private var dailyQuizUserId: String?
+    @State private var dailyQuizQuestionCount = 0
     private var authManager = AuthManager.shared
     private var audioManager = AudioManager.shared
 
-    init(isPresenting: Binding<Bool>, isInfiniteMode: Bool = false) {
+    init(
+        isPresenting: Binding<Bool>,
+        isInfiniteMode: Bool = false,
+        questionLimit: Int? = nil,
+        isInitialDiagnostic: Bool = false,
+        isLearningTour: Bool = false,
+        learningContext: LearningEntryContext? = nil
+    ) {
         _isPresenting = isPresenting
         self.isInfiniteMode = isInfiniteMode
-        _shuffledQuizList = State(initialValue: quizBeginnerList.shuffled())
+        self.isInitialDiagnostic = isInitialDiagnostic
+        self.isLearningTour = isLearningTour
+        self.learningContext = learningContext
+        let shuffledQuestions = quizBeginnerList.shuffled()
+        if isInitialDiagnostic {
+            _shuffledQuizList = State(initialValue: InitialPracticeContent.questions)
+        } else if isLearningTour {
+            // 操作の案内では、身近な費用の支払いを仕訳する1問を出す。
+            let tourQuestion = quizBeginnerList.first { $0.question == "次の取引の仕訳を選びなさい：\n交通費として現金1,200円を支払った。" }
+            _shuffledQuizList = State(initialValue: tourQuestion.map { [$0] } ?? Array(quizBeginnerList.prefix(1)))
+        } else if let questionLimit {
+            _shuffledQuizList = State(initialValue: Array(shuffledQuestions.prefix(questionLimit)))
+        } else {
+            _shuffledQuizList = State(initialValue: shuffledQuestions)
+        }
     }
     @StateObject var sharedInterstitial = Interstitial()
     var body: some View {
-        QuizView(quizzes: shuffledQuizList, quizLevel: .itBasic, isInfiniteMode: isInfiniteMode, authManager: authManager, audioManager: audioManager, isPresenting: $isPresenting, interstitial: sharedInterstitial)
+        Group {
+            if learningContext?.activity == .quickQuiz && !dailyQuizLoaded {
+                SlimeFullScreenLoadingView(message: "今日の3問を準備中")
+            } else {
+                quizContent
+            }
+        }
+        .onAppear { prepareDailyQuizIfNeeded() }
+    }
+
+    private var quizContent: some View {
+        QuizView(
+            quizzes: shuffledQuizList,
+            quizLevel: .itBasic,
+            isInfiniteMode: isInfiniteMode,
+            isInitialDiagnostic: isInitialDiagnostic,
+            isLearningTour: isLearningTour,
+            onAnswered: dailyQuizAnswerRecorder,
+            learningContext: learningContext,
+            authManager: authManager,
+            audioManager: audioManager,
+            isPresenting: $isPresenting,
+            interstitial: sharedInterstitial
+        )
+    }
+
+    private func prepareDailyQuizIfNeeded() {
+        guard learningContext?.activity == .quickQuiz, !dailyQuizLoaded else { return }
+        guard let userId = authManager.currentUserId else {
+            shuffledQuizList = []
+            dailyQuizLoaded = true
+            return
+        }
+        let questionsByKey = Dictionary(quizBeginnerList.map { ($0.dailyReviewKey, $0) }, uniquingKeysWith: { first, _ in first })
+        let state = DailyQuickQuizStore.startOrResume(userId: userId, shuffledAvailableKeys: questionsByKey.keys.shuffled())
+        dailyQuizDayKey = state.dayKey
+        dailyQuizUserId = userId
+        dailyQuizQuestionCount = state.questionKeys.count
+        shuffledQuizList = DailyReviewStore.remainingKeys(state: state, availableKeys: Array(questionsByKey.keys)).compactMap { questionsByKey[$0] }
+        dailyQuizLoaded = true
+    }
+
+    private var dailyQuizAnswerRecorder: ((QuizQuestion) -> Void)? {
+        guard let context = learningContext, context.activity == .quickQuiz,
+              let userId = dailyQuizUserId, let dayKey = dailyQuizDayKey else { return nil }
+        return { question in
+            guard authManager.currentUserId == userId else { return }
+            if DailyQuickQuizStore.recordAnswer(key: question.dailyReviewKey, userId: userId, expectedDayKey: dayKey) {
+                GrowthAnalytics.logDailyLearningComplete(context: context, questionCount: dailyQuizQuestionCount)
+            }
+        }
     }
 }
 

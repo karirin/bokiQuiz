@@ -8,6 +8,7 @@
 
 import SwiftUI
 import AVFoundation
+import UserNotifications
 
 // MARK: - Modern UI Components
 
@@ -457,70 +458,6 @@ private enum CompactHomeIcon {
     case symbol(String)
 }
 
-private enum HomeDungeonButtonArtwork: Int, CaseIterable, Identifiable {
-    case newDesign = 4
-    case blue = 0
-    case gold = 1
-    case green = 2
-    case purple = 3
-
-    var id: Int { rawValue }
-
-    var title: String {
-        switch self {
-        case .newDesign: return "新デザイン"
-        case .blue: return "ブルー"
-        case .gold: return "ゴールド"
-        case .green: return "グリーン"
-        case .purple: return "パープル"
-        }
-    }
-
-    var assetName: String {
-        switch self {
-        case .newDesign: return "HomeDungeonButtonSquare"
-        case .blue: return "HomeDungeonButtonBlue"
-        case .gold: return "HomeDungeonButtonGold"
-        case .green: return "HomeDungeonButtonGreen"
-        case .purple: return "HomeDungeonButtonPurple"
-        }
-    }
-
-    var isSquare: Bool { self == .newDesign }
-}
-
-private enum HomeTrainingButtonArtwork: Int, CaseIterable, Identifiable {
-    case newDesign = 4
-    case blue = 0
-    case gold = 1
-    case green = 2
-    case lightBlue = 3
-
-    var id: Int { rawValue }
-
-    var title: String {
-        switch self {
-        case .newDesign: return "新デザイン"
-        case .blue: return "ブルー"
-        case .gold: return "ゴールド"
-        case .green: return "グリーン"
-        case .lightBlue: return "ライトブルー"
-        }
-    }
-
-    var assetName: String {
-        switch self {
-        case .newDesign: return "HomeTrainingButtonSquare"
-        case .blue: return "HomeTrainingButtonBlue"
-        case .gold: return "HomeTrainingButtonGold"
-        case .green: return "HomeTrainingButtonGreen"
-        case .lightBlue: return "HomeTrainingButtonLightBlue"
-        }
-    }
-
-    var isSquare: Bool { self == .newDesign }
-}
-
 private struct CompactHomeSectionHeader: View {
     let title: String
 
@@ -551,6 +488,82 @@ private struct CompactHomeSectionHeader: View {
                 .shadow(color: Color.black.opacity(0.16), radius: 1, x: 0, y: 1)
         }
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct HomeModeTile: View {
+    let title: String
+    let artworkName: String
+    var aspectRatio: CGFloat = 1.9
+    var artworkVerticalPadding: CGFloat = 4
+    var artworkContentBounds: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+    var stretchesArtworkToFrame = false
+    var isComingSoon = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.34), Color.white.opacity(0.12)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                    }
+
+                GeometryReader { geometry in
+                    // 透明な余白を除く。横並びのボタンは絵の幅・高さを共通の枠に揃える。
+                    let sourceSize = UIImage(named: artworkName)?.size ?? CGSize(width: 1, height: 1)
+                    let contentWidth = sourceSize.width * artworkContentBounds.width
+                    let contentHeight = sourceSize.height * artworkContentBounds.height
+                    let scale = min(geometry.size.width / contentWidth, geometry.size.height / contentHeight)
+                    let scaleX = stretchesArtworkToFrame ? geometry.size.width / contentWidth : scale
+                    let scaleY = stretchesArtworkToFrame ? geometry.size.height / contentHeight : scale
+
+                    Image(artworkName)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: sourceSize.width * scaleX, height: sourceSize.height * scaleY)
+                        .offset(
+                            x: (geometry.size.width - contentWidth * scaleX) / 2
+                                - sourceSize.width * artworkContentBounds.minX * scaleX,
+                            y: (geometry.size.height - contentHeight * scaleY) / 2
+                                - sourceSize.height * artworkContentBounds.minY * scaleY
+                        )
+                        .saturation(isComingSoon ? 0 : 1)
+                        .opacity(isComingSoon ? 0.55 : 1)
+                }
+                .clipped()
+                .padding(.horizontal, 8)
+                .padding(.vertical, artworkVerticalPadding)
+
+                if isComingSoon {
+                    Text("準備中")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
+                        .background(Color.black.opacity(0.75), in: Capsule())
+                }
+            }
+            .aspectRatio(aspectRatio, contentMode: .fit)
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.72), lineWidth: 0.8)
+            }
+            .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(PressedEffectStyle())
+        .disabled(isComingSoon)
+        .accessibilityLabel(isComingSoon ? "\(title)、準備中" : title)
+        .accessibilityIdentifier("home.mode.\(title)")
     }
 }
 
@@ -612,7 +625,8 @@ private struct CompactHomeFeatureCard: View {
                             Text(subtitle)
                                 .font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(CompactHomePalette.secondaryText)
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
@@ -781,6 +795,7 @@ private struct CompactHomeProfileCard: View {
     let attack: Int
     let attackBonus: Int
     let registerName: () -> Void
+    let showUpdates: () -> Void
 
     private var progress: Double {
         guard maxExperience > 0 else { return 0 }
@@ -800,7 +815,7 @@ private struct CompactHomeProfileCard: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 7) {
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     Text(userName.isEmpty ? "ゲスト" : userName)
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(CompactHomePalette.primaryText)
@@ -816,16 +831,23 @@ private struct CompactHomeProfileCard: View {
                                 .background(Color.pink.opacity(0.1), in: Capsule())
                         }
                         .buttonStyle(.plain)
+                        .fixedSize(horizontal: true, vertical: false)
                     }
 
                     Spacer(minLength: 4)
 
                     Label("\(coins)", systemImage: "dollarsign.circle.fill")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Color(red: 0.64, green: 0.43, blue: 0.04))
-                        .padding(.horizontal, 8)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .monospacedDigit()
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 6)
                         .padding(.vertical, 5)
                         .background(Color.yellow.opacity(0.2), in: Capsule())
+
+                    AppUpdateBellButton(action: showUpdates)
                 }
 
                 HStack(spacing: 8) {
@@ -889,7 +911,8 @@ private struct CompactHomeProfileCard: View {
             Image(systemName: symbol)
                 .fixedSize()
             Text(title)
-                .fixedSize(horizontal: true, vertical: false)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .layoutPriority(1)
 
             if bonus > 0 {
@@ -945,20 +968,19 @@ struct ContentView: View {
     @ObservedObject private var guildManager = GuildManager.shared
     @ObservedObject private var storyViewModel = PositionViewModel.shared
     @ObservedObject private var notificationRouter = AppNotificationRouter.shared
+    @ObservedObject private var pushNotificationService = PushNotificationService.shared
     @State private var userName: String = ""
     @State private var avatar: [[String: Any]] = []
     @State private var userMoney: Int = 0
     @State private var userHp: Int = 100
     @State private var userCsFlag: Int = 0
     @State private var userAttack: Int = 20
-    @State private var tutorialNum: Int = 0
     @State private var isButtonEnabled: Bool = true
     @State private var lastClickedDate: Date?
     @State private var isPresentingQuizBeginnerList: Bool = false
     @State private var isPresentingSettingList: Bool = false
     @State private var isPresentingQuizList: Bool = false
     @State private var isIntermediateQuizActive: Bool = false
-    @State private var isPresentingStoryView: Bool = false
     @State private var isPresentingGachaView: Bool = false
     @State private var isPresentingAvatarList: Bool = false
     @State private var isPresentingContactView: Bool = false
@@ -971,21 +993,38 @@ struct ContentView: View {
     @State private var isPresentingGuildView: Bool = false
     @State private var isPresentingWeeklyLeagueView: Bool = false
     @State private var isPresentingReviewFromNotification: Bool = false
+    @State private var isPresentingITReview: Bool = false
+    @State private var isPresentingInitialDiagnostic: Bool = false
+    @State private var initialPracticeSessionID = UUID()
+    @State private var initialLearningFlow = InitialLearningFlow(
+        hasSeenWelcome: UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
+        hasPendingNameRegistration: UserDefaults.standard.bool(forKey: "onboarding.needsNameRegistration")
+    )
+    @ObservedObject private var learningTour = InitialLearningTour.shared
+    @AppStorage("growth.analytics.initialDiagnosticCompleted") private var hasCompletedInitialPractice = false
+    @AppStorage("onboarding.hasSeenReviewReminder") private var hasSeenReviewReminder = false
+    @AppStorage("onboarding.offersInitialPractice") private var offersInitialPractice = false
+    @AppStorage("onboarding.needsNameRegistration") private var needsInitialNameRegistration = false
+    @State private var isPresentingDailyQuickQuiz: Bool = false
+    @State private var reviewSummary = ReviewScheduleSummary(dueCount: 0, totalCount: 0, nextReviewDate: nil)
+    @State private var dailyReviewProgress: DailyReviewProgress?
+    @State private var dailyQuickQuizProgress: DailyQuickQuizProgress?
+    @State private var dailyLearningLoadedUserId: String?
+    @State private var dailyLearningContext: LearningEntryContext?
+    @State private var scheduledReviewContext: LearningEntryContext?
+    @State private var recordedLearningImpressions: Set<String> = []
+    @State private var reviewSummaryRequestID = UUID()
     @State private var friendInitialSection: FriendListInitialSection = .friends
     @State private var weeklyLeagueNotificationLaunch: WeeklyLeagueNotificationLaunch?
     @State private var isPresentingMissionView: Bool = false
     @State private var audioPlayerKettei: AVAudioPlayer?
     @ObservedObject var audioManager = AudioManager.shared
-    @State private var showTutorial = true
-    @State private var buttonRect: CGRect = .zero
-    @State private var bubbleHeight: CGFloat = 0.0
-    @State private var tutorialPulse: Bool = false
     @State private var isSoundOn: Bool = true
     @State private var isLoading: Bool = true
     @State private var isShowingLoginBonus = false
     @State private var showLoginModal: Bool = false
-    @ObservedObject var interstitial = Interstitial()
-    @ObservedObject var reward = Reward()
+    @StateObject private var interstitial = Interstitial()
+    @StateObject private var reward = Reward()
     @State private var rewardFlag: Int = 0
     @State private var customerFlag: Bool = false
     @Environment(\.requestReview) var requestReview
@@ -995,10 +1034,8 @@ struct ContentView: View {
     @State private var preFlag: Bool = false
     @State private var helpFlag: Bool = false
     @State private var csFlag: Bool = false
-    @State private var startFlag: Bool = false
-    @State private var isPresentingInitialTutorial: Bool = false
-    @State private var shouldPresentLoginBonusAfterOnboarding: Bool = false
-    @State private var isFlag: Bool = false
+    @State private var isInitializingUser = false
+    @State private var hasInitializedUserForSession = false
     @State private var selectedAvatar: Avatar?
     @State private var isUserExists: Bool? = nil
     @State private var showLoginBonus: Bool = false
@@ -1009,17 +1046,16 @@ struct ContentView: View {
     @State private var isSignUpFlag: Bool = true
     @State private var updateNameFlag: Bool = false
     @State private var offlineFeatureNotice: String?
+    @State private var presentedAppUpdate: AppUpdate?
+    @AppStorage(AppUpdateReadState.storageKey) private var readAppUpdateIDs = Data()
+    @AppStorage(AppUpdateReadState.automaticPresentationKey) private var automaticallyPresentedUpdateID = ""
 
     private static let homeLoadingTimeout: TimeInterval = 8
 
-#if DEBUG
-    @AppStorage("developerHomeDungeonButtonArtworkV2")
-    private var developerDungeonArtworkRawValue = HomeDungeonButtonArtwork.newDesign.rawValue
-    @AppStorage("developerHomeTrainingButtonArtworkV2")
-    private var developerTrainingArtworkRawValue = HomeTrainingButtonArtwork.newDesign.rawValue
-#endif
-
     @State private var showLoginBonusModern: Bool = false
+    @State private var isCheckingLoginBonus = false
+    @State private var hasPresentedLoginBonusThisSession = false
+    @State private var hasPendingLoginBonus = false
 
     // 経験値の最大値（レベルに応じて変更可能）
     private var maxExperience: Int {
@@ -1080,97 +1116,29 @@ struct ContentView: View {
             + guildNotificationCount
     }
 
-    private var selectedDungeonButtonArtwork: HomeDungeonButtonArtwork {
-#if DEBUG
-        return HomeDungeonButtonArtwork(rawValue: developerDungeonArtworkRawValue) ?? .newDesign
-#else
-        return .newDesign
-#endif
-    }
-
-    private var selectedTrainingButtonArtwork: HomeTrainingButtonArtwork {
-#if DEBUG
-        return HomeTrainingButtonArtwork(rawValue: developerTrainingArtworkRawValue) ?? .newDesign
-#else
-        return .newDesign
-#endif
-    }
-
     private var challengeSectionHeader: some View {
-        ZStack(alignment: .trailing) {
-            CompactHomeSectionHeader(title: "挑戦する")
-
-#if DEBUG
-            developerHomeButtonArtworkMenus
-#endif
-        }
+        CompactHomeSectionHeader(title: "挑戦する")
     }
-
-#if DEBUG
-    private var developerHomeButtonArtworkMenus: some View {
-        HStack(spacing: 6) {
-            Menu {
-                ForEach(HomeDungeonButtonArtwork.allCases) { artwork in
-                    Button {
-                        developerDungeonArtworkRawValue = artwork.rawValue
-                    } label: {
-                        if developerDungeonArtworkRawValue == artwork.rawValue {
-                            Label(artwork.title, systemImage: "checkmark")
-                        } else {
-                            Text(artwork.title)
-                        }
-                    }
-                }
-            } label: {
-                developerArtworkMenuLabel("迷宮")
-            }
-            .accessibilityLabel("開発者用ダンジョンボタン画像")
-
-            Menu {
-                ForEach(HomeTrainingButtonArtwork.allCases) { artwork in
-                    Button {
-                        developerTrainingArtworkRawValue = artwork.rawValue
-                    } label: {
-                        if developerTrainingArtworkRawValue == artwork.rawValue {
-                            Label(artwork.title, systemImage: "checkmark")
-                        } else {
-                            Text(artwork.title)
-                        }
-                    }
-                }
-            } label: {
-                developerArtworkMenuLabel("学習")
-            }
-            .accessibilityLabel("開発者用学習モードボタン画像")
-        }
-    }
-
-    private func developerArtworkMenuLabel(_ title: String) -> some View {
-        Label(title, systemImage: "hammer.fill")
-            .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(Color.indigo)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(.thinMaterial, in: Capsule())
-            .overlay {
-                Capsule()
-                    .strokeBorder(Color.indigo.opacity(0.25), lineWidth: 0.8)
-            }
-    }
-#endif
 
     private var navigationLinks: some View {
         Group {
             NavigationLink("", destination: ManagerListView(isPresenting: $isPresentingQuizList).navigationBarBackButtonHidden(true), isActive: $isPresentingQuizList)
             NavigationLink("", destination: StoryView(isReturnActive: .constant(true), isPresented: $isPresentingTraining).navigationBarBackButtonHidden(true), isActive: $isPresentingTraining)
-            NavigationLink("", destination: GachaManagerView(isPresenting: $isPresentingGachaView), isActive: $isPresentingGachaView)
+            NavigationLink("", destination: GachaManagerView(isPresenting: $isPresentingGachaView).navigationBarBackButtonHidden(true), isActive: $isPresentingGachaView)
             NavigationLink("", destination: IllustratedView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true), isActive: $isPresentingIllustratedView)
             NavigationLink("", destination: TittlesView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true), isActive: $isPresentingTittleView)
             NavigationLink("", destination: RankingView(audioManager: audioManager).navigationBarBackButtonHidden(true), isActive: $isPresentingRankingView)
             NavigationLink("", destination: FriendListView(initialSection: friendInitialSection), isActive: $isPresentingFriendView)
             NavigationLink("", destination: GuildEntryView(), isActive: $isPresentingGuildView)
             NavigationLink("", destination: WeeklyLeagueView(notificationLaunch: weeklyLeagueNotificationLaunch), isActive: $isPresentingWeeklyLeagueView)
-            NavigationLink("", destination: QuizIncorrectAnswerListView(isPresenting: $isPresentingReviewFromNotification).navigationBarBackButtonHidden(true), isActive: $isPresentingReviewFromNotification)
+            NavigationLink("", destination: QuizIncorrectAnswerListView(isPresenting: $isPresentingReviewFromNotification, learningContext: scheduledReviewContext).id(scheduledReviewContext?.flowID).navigationBarBackButtonHidden(true), isActive: $isPresentingReviewFromNotification)
+            NavigationLink("", destination: QuizITIncorrectAnswerListView(
+                isPresenting: $isPresentingITReview,
+                isDailyReview: true,
+                learningContext: dailyLearningContext
+            ).id(dailyLearningContext?.flowID).navigationBarBackButtonHidden(true), isActive: $isPresentingITReview)
+            NavigationLink("", destination: QuizITBasicList(isPresenting: $isPresentingInitialDiagnostic, questionLimit: 3, isInitialDiagnostic: true).id(initialPracticeSessionID).navigationBarBackButtonHidden(true), isActive: $isPresentingInitialDiagnostic)
+            NavigationLink("", destination: QuizITBasicList(isPresenting: $isPresentingDailyQuickQuiz, questionLimit: 3, learningContext: dailyLearningContext).id(dailyLearningContext?.flowID).navigationBarBackButtonHidden(true), isActive: $isPresentingDailyQuickQuiz)
             NavigationLink("", destination: MissionView(), isActive: $isPresentingMissionView)
         }
         .frame(width: 0, height: 0)
@@ -1181,11 +1149,7 @@ struct ContentView: View {
         NavigationView {
             ZStack {
                 if isLoading {
-                    VStack {
-                        ActivityIndicator()
-                    }
-                    .background(Color("Color2"))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    SlimeFullScreenLoadingView()
                 } else {
                     VStack(spacing: 0) {
                         // 広告バナー
@@ -1198,15 +1162,6 @@ struct ContentView: View {
                         }
                         
                         ZStack(alignment: .top) {
-                            Image("HomeBackgroundAdventure")
-                                .resizable()
-                                .interpolation(.high)
-                                .scaledToFill()
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .clipped()
-                                .ignoresSafeArea()
-                                .allowsHitTesting(false)
-
                             navigationLinks
 
                             ScrollView(.vertical, showsIndicators: false) {
@@ -1226,13 +1181,61 @@ struct ContentView: View {
                                             openOnlineFeature("名前の登録") {
                                                 updateNameFlag = true
                                             }
+                                        },
+                                        showUpdates: {
+                                            generateHapticFeedback()
+                                            presentedAppUpdate = AppUpdate.latest
                                         }
                                     )
                                     .onChange(of: updateNameFlag) { _ in
                                         refreshUserProfile()
                                     }
 
+                                    if offersInitialPractice && !hasCompletedInitialPractice {
+                                        InitialPracticeHomeCard(action: startInitialPractice)
+                                    }
+
+                                    ForEach(homeLearningActivities) { activity in
+                                        homeLearningEntry(activity)
+                                            .onAppear { recordLearningImpression(activity) }
+                                            .onChange(of: activity) { updated in recordLearningImpression(updated) }
+                                    }
+
                                     challengeSectionHeader
+
+                                    LazyVGrid(
+                                        columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2),
+                                        spacing: 6
+                                    ) {
+                                        HomeModeTile(
+                                            title: "学習モード",
+                                            artworkName: "HomeTrainingButtonLandscapeV2",
+                                            artworkContentBounds: CGRect(x: 8.0 / 1728, y: 6.0 / 910,
+                                                                         width: 1712.0 / 1728, height: 881.0 / 910),
+                                            stretchesArtworkToFrame: true
+                                        ) {
+                                            generateHapticFeedback()
+                                            learningTour.advance(from: .home)
+                                            isPresentingQuizList = true
+                                            audioManager.playSound()
+                                        }
+                                        .learningTourTarget(.home)
+                                        .accessibilityIdentifier("learningTour.openLearningMode")
+
+                                        HomeModeTile(
+                                            title: "ダンジョン",
+                                            artworkName: "HomeDungeonButtonLandscapeV2",
+                                            artworkContentBounds: CGRect(x: 11.0 / 1728, y: 31.0 / 910,
+                                                                         width: 1706.0 / 1728, height: 838.0 / 910),
+                                            stretchesArtworkToFrame: true
+                                        ) {
+                                            generateHapticFeedback()
+                                            openOnlineFeature("ダンジョン") {
+                                                isPresentingTraining = true
+                                                audioManager.playSound()
+                                            }
+                                        }
+                                    }
 
                                     LazyVGrid(
                                         columns: [
@@ -1241,37 +1244,6 @@ struct ContentView: View {
                                         ],
                                         spacing: 8
                                     ) {
-                                        CompactHomeFeatureCard(
-                                            title: "ダンジョン",
-                                            subtitle: "スタミナ \(storyViewModel.stamina)/100",
-                                            icon: .asset("HomeDungeonIcon"),
-                                            accent: .orange,
-                                            artworkName: selectedDungeonButtonArtwork.assetName,
-                                            artworkIsSquare: selectedDungeonButtonArtwork.isSquare
-                                        ) {
-                                            generateHapticFeedback()
-                                            openOnlineFeature("ダンジョン") {
-                                                isPresentingTraining = true
-                                                audioManager.playSound()
-                                            }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "学習モード",
-                                            subtitle: "簿記の分野を選ぶ",
-                                            icon: .asset("HomeTrainingIcon"),
-                                            accent: .green,
-                                            artworkName: selectedTrainingButtonArtwork.assetName,
-                                            artworkIsSquare: selectedTrainingButtonArtwork.isSquare
-                                        ) {
-                                            generateHapticFeedback()
-                                            isPresentingQuizList = true
-                                            audioManager.playSound()
-                                        }
-                                        .background(GeometryReader { geometry in
-                                            Color.clear.preference(key: ViewPositionKey.self, value: [geometry.frame(in: .global)])
-                                        })
-
                                         CompactHomeFeatureCard(
                                             title: "週間リーグ",
                                             subtitle: battleManager.incomingBattles.isEmpty
@@ -1295,41 +1267,6 @@ struct ContentView: View {
                                         ) {
                                             openOnlineFeature("ミッション") { isPresentingMissionView = true }
                                         }
-                                    }
-
-                                    CompactHomeSectionHeader(title: "みんなで")
-
-                                    LazyVGrid(
-                                        columns: [
-                                            GridItem(.flexible(), spacing: 8),
-                                            GridItem(.flexible(), spacing: 8)
-                                        ],
-                                        spacing: 8
-                                    ) {
-                                        CompactHomeFeatureCard(
-                                            title: "フレンド",
-                                            subtitle: friendNotificationCount == 0
-                                                ? "フレンドとつながろう"
-                                                : "新着情報があります",
-                                            icon: .asset("HomeFriendIcon"),
-                                            accent: Color(red: 0.94, green: 0.35, blue: 0.65),
-                                            badge: friendNotificationCount
-                                        ) {
-                                            openSocialFeature("フレンド") { isPresentingFriendView = true }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "ギルド",
-                                            subtitle: guildManager.guild?.name ?? "仲間と一緒に強くなろう",
-                                            icon: .asset("HomeGuildIcon"),
-                                            accent: Color(red: 0.05, green: 0.71, blue: 0.49),
-                                            badge: guildNotificationCount,
-                                            progress: guildMissionProgress,
-                                            progressLabel: guildProgressLabel
-                                        ) {
-                                            openSocialFeature("ギルド") { isPresentingGuildView = true }
-                                        }
-
                                     }
 
                                     CompactHomeSectionHeader(title: "あつめる")
@@ -1377,13 +1314,48 @@ struct ContentView: View {
                                             openHomeFeature("称号") { isPresentingTittleView = true }
                                         }
                                     }
+
+                                    CompactHomeSectionHeader(title: "みんなで")
+
+                                    LazyVGrid(
+                                        columns: [
+                                            GridItem(.flexible(), spacing: 8),
+                                            GridItem(.flexible(), spacing: 8)
+                                        ],
+                                        spacing: 8
+                                    ) {
+                                        CompactHomeFeatureCard(
+                                            title: "フレンド",
+                                            subtitle: friendNotificationCount == 0
+                                                ? "フレンドとつながろう"
+                                                : "新着情報があります",
+                                            icon: .asset("HomeFriendIcon"),
+                                            accent: Color(red: 0.94, green: 0.35, blue: 0.65),
+                                            badge: friendNotificationCount
+                                        ) {
+                                            openSocialFeature("フレンド") { isPresentingFriendView = true }
+                                        }
+
+                                        CompactHomeFeatureCard(
+                                            title: "ギルド",
+                                            subtitle: guildManager.guild?.name ?? "仲間と一緒に強くなろう",
+                                            icon: .asset("HomeGuildIcon"),
+                                            accent: Color(red: 0.05, green: 0.71, blue: 0.49),
+                                            badge: guildNotificationCount,
+                                            progress: guildMissionProgress,
+                                            progressLabel: guildProgressLabel
+                                        ) {
+                                            openSocialFeature("ギルド") { isPresentingGuildView = true }
+                                        }
+
+                                    }
                                 }
-                                .padding(.horizontal, 12)
+                                .padding(.horizontal, 16)
                                 .padding(.top, 8)
                                 .padding(.bottom, 12)
                             }
                             // iPhone SEなど縦幅の小さい端末では、TabViewのフローティングバーが
-                            // 最後の「おとも図鑑」「称号」に重なる。末尾をバーの上まで
+                            // 最後の「フレンド」「ギルド」に重なる。末尾をバーの上まで
                             // スクロールできるだけの非操作領域を確保する。
                             .safeAreaInset(edge: .bottom, spacing: 0) {
                                 Color.clear
@@ -1392,9 +1364,19 @@ struct ContentView: View {
                                     .accessibilityHidden(true)
                             }
                         }
-                    }
-                    .onPreferenceChange(ViewPositionKey.self) { positions in
-                        self.buttonRect = positions.first ?? .zero
+                        .background {
+                            // 背景のアスペクト比でホームや広告の領域を押し広げない。
+                            GeometryReader { geometry in
+                                Image("HomeBackgroundAdventure")
+                                    .resizable()
+                                    .interpolation(.high)
+                                    .scaledToFill()
+                                    .frame(width: geometry.size.width, height: geometry.size.height)
+                                    .clipped()
+                            }
+                            .ignoresSafeArea()
+                            .allowsHitTesting(false)
+                        }
                     }
                 }
                 
@@ -1452,44 +1434,52 @@ struct ContentView: View {
                     HelpModalView(isPresented: $helpFlag)
                 }
                 
-                if isFlag {
-                    ChangeNameView(isPresented: $isFlag, isReturnBtn: .constant(false), tutorialNum: $tutorialNum, authManager: authManager)
-                }
-                
                 if updateNameFlag {
-                    ChangeNameView(isPresented: $updateNameFlag, isReturnBtn: .constant(true), tutorialNum: $tutorialNum, authManager: authManager)
+                    ChangeNameView(isPresented: $updateNameFlag, isReturnBtn: .constant(true), tutorialNum: .constant(0), authManager: authManager)
                 }
-                
-                if startFlag {
-                    TutorialModalView(isPresented: $startFlag, isFlag: $isFlag, showAlert: $startFlag)
-                        .zIndex(300)
-                }
-                
-                // チュートリアルオーバーレイ
-                if tutorialNum == 1 {
-                    TutorialSpotlight(
-                        spotlight: buttonRect,
-                        cornerRadius: 30,
-                        step: 1,
-                        icon: "hand.tap.fill",
-                        title: "「学習モード」をタップ",
-                        message: "クイズに挑戦してみましょう",
-                        accent: [Color(hex: "667eea"), Color(hex: "764ba2")],
-                        placement: .above,
+
+                if initialLearningFlow.phase == .welcome {
+                    TutorialModalView(
+                        onStartPractice: startInitialPractice,
                         onSkip: {
-                            generateHapticFeedback()
-                            tutorialNum = 0
-                            authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in }
+                            GrowthAnalytics.logOnboardingAction("skip")
+                            offersInitialPractice = true
+                            needsInitialNameRegistration = true
+                            AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = true
+                            initialLearningFlow.skipWelcome(canOfferNameRegistration: userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            if initialLearningFlow.phase != .nameRegistration { needsInitialNameRegistration = false }
+                            UserDefaults.standard.set(true, forKey: "hasSeenTutorial")
+                            continueHomePresentations()
                         }
                     )
+                    .zIndex(300)
                 }
-            }
-            .onTapGesture {
-                if tutorialNum == 1 {
-                    audioManager.playSound()
-                    tutorialNum = 0
-                    authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 2) { success in
+
+                if initialLearningFlow.phase == .nameRegistration {
+                    ChangeNameView(
+                        isPresented: Binding(
+                            get: { initialLearningFlow.phase == .nameRegistration },
+                            set: { if !$0 { finishInitialNameRegistration() } }
+                        ),
+                        isReturnBtn: .constant(true), tutorialNum: .constant(0), authManager: authManager,
+                        isInitialRegistration: true,
+                        registrationUnavailableMessage: !connectivity.isConnected
+                            ? "名前の登録には通信が必要です。あとからホームで登録できます。"
+                            : (!hasInitializedUserForSession ? "アカウントを準備しています。あとからホームで登録することもできます。" : nil),
+                        onNameSaved: { userName = $0 }
+                    )
+                    .zIndex(340)
+                }
+
+                if initialLearningFlow.phase == .reminder {
+                    ReviewReminderOptInView(
+                        plan: InitialLearningPlanStore.load(userID: authManager.currentUserId ?? InitialLearningPlanStore.localGuestID)
+                            ?? InitialLearningPlan(completedAt: Date(), incorrectCount: 0)
+                    ) {
+                        initialLearningFlow.finishReminder()
+                        continueHomePresentations()
                     }
+                    .zIndex(350)
                 }
             }
             .fontWeight(.bold)
@@ -1500,6 +1490,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .simultaneousGesture(
             TapGesture().onEnded {
+                guard !updateNameFlag, initialLearningFlow.phase != .nameRegistration else { return }
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                 to: nil, from: nil, for: nil)
             }
@@ -1514,116 +1505,92 @@ struct ContentView: View {
         }
         .onAppear {
 
+            GrowthAnalytics.logFirstOpenIfNeeded()
+            resumeLearningTourIfNeeded()
+
+            refreshReviewSummary()
             handlePendingNotificationIfNeeded()
             scheduleHomeLoadingFallback()
 
-            let userDefaults = UserDefaults.standard
-            if !userDefaults.bool(forKey: "hasSeenTutorial") {
-                isPresentingInitialTutorial = true
-                shouldPresentLoginBonusAfterOnboarding = true
-                startFlag = true
-            }
             if !connectivity.isConnected {
-                startFlag = false
                 isLoading = false
                 return
             }
-            refreshHomeStatus()
-            if !userDefaults.bool(forKey: "hasLaunchedBeforeOnappear") {
-                isSignUpFlag = false
-                isFlag = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    authManager.saveUserToDatabase(userName: userName) { success in
-                        if success {
-                            authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
-                                self.userName = name ?? ""
-                                self.avatar = avatar ?? [[String: Any]]()
-                                self.userMoney = money ?? 0
-                                self.userHp = hp ?? 100
-                                self.userAttack = attack ?? 20
-                                self.tutorialNum = tutorialNum ?? 0
-                                self.isLoading = false
-                            }
-                        } else {
-                            self.isLoading = false
-                        }
-                    }
-                }
-            }
-            userDefaults.set(true, forKey: "hasLaunchedBeforeOnappear")
-            userDefaults.synchronize()
-            if let userId = authManager.currentUserId {
-                authManager.checkIfUserIdExists(userId: userId) { exists in
-                    self.isUserExists = exists
-                    if exists {
-                        appState.checkSubscription()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                            if appState.shouldShowAds {
-                                executeProcessEveryFortyTimes()
-                            }
-                        }
-                        authManager.fetchFeedbackPromptOptOutCampaign { optOutCampaign in
-                            guard let optOutCampaign,
-                                  optOutCampaign != FeedbackPromptPolicy.currentCampaign else { return }
-
-                            executeProcessEveryThreeTimes()
-                            executeProcessEveryfifTimes()
-                        }
-                        authManager.fetchUserRewardFlag()
-                        reward.checkRewardReset()
-                        authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
-                            self.userName = name ?? ""
-                            self.avatar = avatar ?? [[String: Any]]()
-                            self.userMoney = money ?? 0
-                            self.userHp = hp ?? 100
-                            self.userAttack = attack ?? 20
-                            self.tutorialNum = tutorialNum ?? 0
-                            self.isLoading = false
-                        }
-                        authManager.fetchCurrentLoginStreak { streakCount in
-                            self.loginCount = streakCount
-                        }
-                        authManager.fetchAvatars {
-                            self.avatar = authManager.avatars.map { avatar in
-                                return ["name": avatar.name]
-                            }
-                        }
-                        authManager.fetchUserExperienceAndLevel()
-                        presentLoginBonusIfEligible()
-                    } else {
-                        self.isLoading = false
-                    }
-                }
-            } else {
-                self.isLoading = false
-            }
+            initializeUserIfNeeded()
         }
         .fullScreenCover(isPresented: $preFlag) {
             PreView(audioManager: audioManager, source: .ad)
+        }
+        .sheet(item: $presentedAppUpdate, onDismiss: continueHomePresentations) { update in
+            AppUpdateSheet(update: update)
         }
         .onChange(of: showCoinAlert) { userMoney in
             authManager.getUserMoney { userMoney in
                 self.userMoney = userMoney
             }
         }
-        .onChange(of: startFlag) { isPresented in
-            guard !isPresented, isPresentingInitialTutorial else { return }
-
-            isPresentingInitialTutorial = false
-            UserDefaults.standard.set(true, forKey: "hasSeenTutorial")
-            NotificationPermissionCoordinator.requestAuthorizationAndRegister()
-            handlePendingNotificationIfNeeded()
-
-            if shouldPresentLoginBonusAfterOnboarding {
-                presentLoginBonusIfEligible()
+        .onChange(of: authManager.money) { money in
+            userMoney = money
+        }
+        .onChange(of: isPresentingInitialDiagnostic) { isPresenting in
+            guard !isPresenting else { return }
+            refreshReviewSummary()
+            initialLearningFlow.finishPractice(
+                completed: hasCompletedInitialPractice,
+                canOfferReminder: !hasSeenReviewReminder,
+                canOfferSpotlight: !learningTour.hasCompleted,
+                canOfferNameRegistration: needsInitialNameRegistration && userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            )
+            if initialLearningFlow.phase == .spotlight { learningTour.start() }
+            if initialLearningFlow.phase == .reminder {
+                hasSeenReviewReminder = true
+            }
+            continueHomePresentations()
+        }
+        .onChange(of: learningTour.isActive) { active in
+            guard !active, initialLearningFlow.phase == .spotlight else { return }
+            if learningTour.exit == .home {
+                DispatchQueue.main.async {
+                    isPresentingQuizList = false
+                    finishLearningTourIfHomeVisible()
+                }
+            } else {
+                finishLearningTourIfHomeVisible()
             }
         }
-        .onChange(of: isFlag) { isPresented in
-            guard !isPresented, shouldPresentLoginBonusAfterOnboarding else { return }
-
-            presentLoginBonusIfEligible()
+        .onChange(of: userName) { name in
+            if !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                needsInitialNameRegistration = false
+                if initialLearningFlow.phase == .nameRegistration { finishInitialNameRegistration() }
+            }
+        }
+        .onChange(of: canPresentHomePrompt) { canPresent in
+            if canPresent { continueHomePresentations() }
+        }
+        .onChange(of: isPresentingDailyQuickQuiz) { isPresenting in
+            if !isPresenting { refreshReviewSummary() }
+        }
+        .onChange(of: isPresentingReviewFromNotification) { isPresenting in
+            if !isPresenting { refreshReviewSummary() }
+        }
+        .onChange(of: isPresentingITReview) { isPresenting in
+            if !isPresenting { refreshReviewSummary() }
+        }
+        .onChange(of: appState.isSubscribed) { _ in
+            refreshReviewSummary()
+        }
+        .onChange(of: canRecordLearningImpressions) { visible in
+            if visible { homeLearningActivities.forEach { recordLearningImpression($0) } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            refreshReviewSummary()
         }
         .onChange(of: isPresentingQuizList) { isPresenting in
+            if !isPresenting {
+                refreshReviewSummary()
+                if learningTour.isActive { learningTour.restartAtHome() }
+                finishLearningTourIfHomeVisible()
+            }
             if connectivity.isConnected {
                 fetchUserInfoIfNeeded(isPresenting: isPresenting)
                 authManager.fetchUserExperienceAndLevel()
@@ -1658,9 +1625,9 @@ struct ContentView: View {
             }
         }
         .onChange(of: connectivity.isConnected) { isConnected in
+            refreshReviewSummary()
             if isConnected {
-                fetchUserInfoIfNeeded(isPresenting: false)
-                refreshHomeStatus()
+                initializeUserIfNeeded()
             } else {
                 isLoading = false
                 showLoginBonus = false
@@ -1669,38 +1636,162 @@ struct ContentView: View {
             }
         }
         .onChange(of: authManager.user?.uid) { userId in
+            refreshReviewSummary()
+            hasInitializedUserForSession = false
+            isInitializingUser = false
+            hasPresentedLoginBonusThisSession = false
+            hasPendingLoginBonus = false
+            isCheckingLoginBonus = false
             guard userId != nil, connectivity.isConnected else { return }
-            fetchUserInfoIfNeeded(isPresenting: false)
+            initializeUserIfNeeded()
         }
         .onChange(of: scenePhase) { phase in
-            guard phase == .active, connectivity.isConnected else { return }
-            refreshHomeStatus()
+            guard phase == .active else { return }
+            guard connectivity.isConnected else {
+                refreshReviewSummary()
+                return
+            }
+            if hasInitializedUserForSession {
+                refreshHomeStatus()
+            } else {
+                initializeUserIfNeeded()
+            }
         }
         .background(Color("purple2").opacity(0.6))
         .edgesIgnoringSafeArea(.all)
-        .onChange(of: tutorialNum) { num in
-            if num == 1 {
-                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                    tutorialPulse = true
-                }
-            } else {
-                tutorialPulse = false
-                if shouldPresentLoginBonusAfterOnboarding {
-                    presentLoginBonusIfEligible()
-                }
+        .learningTourOverlay(step: .home, target: .home)
+    }
+
+    private func resumeLearningTourIfNeeded() {
+        guard offersInitialPractice, hasCompletedInitialPractice, !learningTour.hasCompleted,
+              initialLearningFlow.phase == .home else { return }
+        initialLearningFlow.resumeSpotlight()
+        AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = true
+        learningTour.start()
+    }
+
+    private func finishInitialNameRegistration() {
+        guard initialLearningFlow.phase == .nameRegistration else { return }
+        needsInitialNameRegistration = false
+        initialLearningFlow.finishNameRegistration()
+        if initialLearningFlow.phase == .spotlight {
+            learningTour.start()
+        } else {
+            resumeLearningTourIfNeeded()
+        }
+        if initialLearningFlow.phase == .reminder { hasSeenReviewReminder = true }
+        continueHomePresentations()
+    }
+
+    private func finishLearningTourIfHomeVisible() {
+        guard initialLearningFlow.phase == .spotlight, !learningTour.isActive, !isPresentingQuizList else { return }
+        initialLearningFlow.finishSpotlight(canOfferReminder: !hasSeenReviewReminder)
+        if initialLearningFlow.phase == .reminder { hasSeenReviewReminder = true }
+        continueHomePresentations()
+    }
+
+    private func startInitialPractice() {
+        guard initialLearningFlow.phase == .welcome || initialLearningFlow.phase == .home else { return }
+        GrowthAnalytics.logOnboardingAction("start_diagnostic")
+        initialLearningFlow.startPractice()
+        if !UserDefaults.standard.bool(forKey: "hasSeenTutorial") {
+            needsInitialNameRegistration = userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        offersInitialPractice = true
+        AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = true
+        UserDefaults.standard.set(true, forKey: "hasSeenTutorial")
+        initialPracticeSessionID = UUID()
+        isPresentingInitialDiagnostic = true
+    }
+
+    private func continueHomePresentations() {
+        guard initialLearningFlow.allowsHomePrompts, !isPresentingInitialDiagnostic else { return }
+        handlePendingNotificationIfNeeded()
+        presentLoginBonusIfEligible()
+        guard canPresentHomePrompt, !isCheckingLoginBonus, !hasPendingLoginBonus else { return }
+        if presentAppUpdateIfEligible() { return }
+        AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = false
+        AdvertisingPrivacyCoordinator.shared.prepareIfPossible()
+    }
+
+    private func initializeUserIfNeeded() {
+        guard connectivity.isConnected else {
+            isLoading = false
+            return
+        }
+        guard let userId = authManager.currentUserId else {
+            isLoading = false
+            authManager.anonymousSignIn {}
+            return
+        }
+        if hasInitializedUserForSession {
+            loadInitializedHome()
+            return
+        }
+        guard !isInitializingUser else { return }
+
+        isInitializingUser = true
+        authManager.initializeUserIfNeeded(userName: userName) { result in
+            guard authManager.currentUserId == userId else { return }
+            isInitializingUser = false
+            guard result != .failed else {
+                isLoading = false
+                return
+            }
+
+            hasInitializedUserForSession = true
+            isUserExists = true
+            if result == .created {
+                isSignUpFlag = false
+            }
+            loadInitializedHome()
+        }
+    }
+
+    /// 初期化の確定後にだけ、プロフィールとログイン報酬を読み込む。
+    private func loadInitializedHome() {
+        guard hasInitializedUserForSession, connectivity.isConnected else { return }
+        refreshHomeStatus()
+        appState.checkSubscription()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            if appState.shouldShowAds {
+                executeProcessEveryFortyTimes()
             }
         }
+        authManager.fetchFeedbackPromptOptOutCampaign { optOutCampaign in
+            guard let optOutCampaign,
+                  optOutCampaign != FeedbackPromptPolicy.currentCampaign else { return }
+            executeProcessEveryThreeTimes()
+            executeProcessEveryfifTimes()
+        }
+        authManager.fetchUserRewardFlag()
+        reward.checkRewardReset()
+        authManager.fetchUserInfo { name, avatar, money, hp, attack, _ in
+            self.userName = name ?? ""
+            self.avatar = avatar ?? []
+            self.userMoney = money ?? 0
+            self.userHp = hp ?? 100
+            self.userAttack = attack ?? 20
+            self.isLoading = false
+            presentLoginBonusIfEligible()
+        }
+        authManager.fetchCurrentLoginStreak { streakCount in
+            self.loginCount = streakCount
+        }
+        authManager.fetchAvatars {
+            self.avatar = authManager.avatars.map { ["name": $0.name] }
+        }
+        authManager.fetchUserExperienceAndLevel()
     }
     
     private func fetchUserInfoIfNeeded(isPresenting: Bool) {
-        if !isPresenting && connectivity.isConnected {
-            authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
+        if !isPresenting && connectivity.isConnected && hasInitializedUserForSession {
+            authManager.fetchUserInfo { (name, avatar, money, hp, attack, _) in
                 self.userName = name ?? ""
                 self.avatar = avatar ?? [[String: Any]]()
                 self.userMoney = money ?? 0
                 self.userHp = hp ?? 100
                 self.userAttack = attack ?? 20
-                self.tutorialNum = tutorialNum ?? 0
             }
             authManager.fetchCurrentLoginStreak { streakCount in
                 self.loginCount = streakCount
@@ -1717,24 +1808,148 @@ struct ContentView: View {
     }
 
     private func refreshUserProfile() {
-        guard !updateNameFlag, connectivity.isConnected else { return }
-        authManager.fetchUserInfo { name, avatar, money, hp, attack, tutorialNum in
+        guard !updateNameFlag, connectivity.isConnected, hasInitializedUserForSession else { return }
+        authManager.fetchUserInfo { name, avatar, money, hp, attack, _ in
             self.userName = name ?? ""
             self.avatar = avatar ?? []
             self.userMoney = money ?? 0
             self.userHp = hp ?? 100
             self.userAttack = attack ?? 20
-            self.tutorialNum = tutorialNum ?? 0
         }
     }
 
     private func refreshHomeStatus() {
+        guard hasInitializedUserForSession, connectivity.isConnected else { return }
         AppIconBadgeCoordinator.update(count: homeNotificationCount)
         friendManager.observeIncomingRequests()
         friendManager.fetchPendingThanks()
         battleManager.fetchMyBattles()
         guildManager.fetchMyGuild()
         missionManager.fetchMissions { _ in }
+        refreshReviewSummary()
+    }
+
+    @ViewBuilder
+    private func homeLearningEntry(_ activity: HomeLearningActivity) -> some View {
+        if case .scheduledReview = activity {
+            DailyLearningCard(activity: activity, isSubscribed: appState.isSubscribed) { startDailyLearning(activity) }
+        } else {
+            DailyReviewPillButton(activity: activity, isSubscribed: appState.isSubscribed) { startDailyLearning(activity) }
+        }
+    }
+
+    private var canRecordLearningImpressions: Bool {
+        canPresentHomePrompt
+    }
+
+    private func recordLearningImpression(_ activity: HomeLearningActivity) {
+        guard canRecordLearningImpressions, let userId = authManager.currentUserId else { return }
+        // 同じホーム上の再描画・非同期データ更新を表示回数として水増ししない。
+        let key = "\(userId)|\(DailyReviewStore.dayKey(for: Date()))|\(activity.id)|\(activity.stateName)"
+        guard recordedLearningImpressions.insert(key).inserted else { return }
+        GrowthAnalytics.logDailyLearningCardView(activity)
+    }
+
+    private var homeLearningActivities: [HomeLearningActivity] {
+        guard let userId = authManager.currentUserId,
+              dailyLearningLoadedUserId == userId else { return [] }
+        return HomeLearningActivity.available(
+            dailyReview: dailyReviewProgress,
+            quickQuiz: dailyQuickQuizProgress,
+            scheduledReviewCount: reviewSummary.dueCount,
+            isSubscribed: appState.isSubscribed
+        ).filter { activity in
+            // 解き直しとテーマ確認は共通の「苦手克服」入口にまとめる。
+            if case .scheduledReview = activity { return false }
+            // 初回体験と未開始の「今日の3問」を同時に並べない。
+            if case .quickQuiz = activity,
+               offersInitialPractice && !hasCompletedInitialPractice,
+               dailyQuickQuizProgress == nil {
+                return false
+            }
+            return true
+        }
+    }
+
+    private func startDailyLearning(_ activity: HomeLearningActivity, source: LearningEntryContext.Source = .home) {
+        guard !activity.isCompleted else { return }
+        let context = LearningEntryContext(source: source, activity: activity.analyticsActivity)
+        GrowthAnalytics.logDailyLearningAction(activity: activity, context: context)
+        dailyLearningContext = context
+
+        switch activity {
+        case .savedITReview:
+            generateHapticFeedback()
+            isPresentingITReview = true
+            audioManager.playSound()
+        case .quickQuiz:
+            generateHapticFeedback()
+            isPresentingDailyQuickQuiz = true
+            audioManager.playSound()
+        case .scheduledReview:
+#if DEBUG
+            scheduledReviewContext = context
+            openOnlineFeature("苦手克服") {
+                isPresentingReviewFromNotification = true
+                audioManager.playSound()
+            }
+#endif
+        }
+    }
+
+    private func refreshReviewSummary() {
+        let requestID = UUID()
+        reviewSummaryRequestID = requestID
+        reviewSummary = ReviewScheduleSummary(dueCount: 0, totalCount: 0, nextReviewDate: nil)
+        guard let userId = authManager.currentUserId else {
+            dailyReviewProgress = nil
+            dailyQuickQuizProgress = nil
+            dailyLearningLoadedUserId = nil
+            return
+        }
+        dailyQuickQuizProgress = DailyQuickQuizStore.progress(state: DailyQuickQuizStore.load(userId: userId), now: Date())
+
+        let localQuestions = LocalIncorrectAnswerStore.questions(
+            userId: userId,
+            category: .itPassport
+        )
+        dailyReviewProgress = Self.dailyReviewProgress(userId: userId, questions: localQuestions, subscribed: appState.isSubscribed)
+        dailyLearningLoadedUserId = userId
+        guard appState.isSubscribed, connectivity.isConnected else { return }
+        fetchITIncorrectAnswers(userId: userId) { remoteQuestions in
+            DispatchQueue.main.async {
+                guard reviewSummaryRequestID == requestID,
+                      authManager.currentUserId == userId else { return }
+                dailyReviewProgress = Self.dailyReviewProgress(
+                    userId: userId,
+                    questions: LocalIncorrectAnswerStore.merged(local: localQuestions, remote: remoteQuestions),
+                    subscribed: appState.isSubscribed
+                )
+            }
+        }
+        ReviewScheduleService.fetchSummary(userId: userId) { summary in
+            DispatchQueue.main.async {
+                guard reviewSummaryRequestID == requestID,
+                      authManager.currentUserId == userId else { return }
+                self.reviewSummary = summary
+            }
+        }
+    }
+
+    private static func dailyReviewProgress(userId: String, questions: [QuizQuestion], subscribed: Bool) -> DailyReviewProgress? {
+        if !subscribed {
+            let remaining = ReviewAccessPolicy.remaining(userID: userId)
+            let answered = ReviewAccessPolicy.dailyFreeLimit - remaining
+            let available = ReviewAccessPolicy.available(questions, userID: userId, subscribed: false).count
+            guard answered + available > 0 else { return nil }
+            return DailyReviewProgress(incorrectCount: questions.count, questionCount: answered + available, answeredCount: answered)
+        }
+        var state = DailyReviewStore.startOrResume(
+            state: DailyReviewStore.load(userId: userId), shuffledAvailableKeys: questions.map(\.dailyReviewKey),
+            now: Date(), questionLimit: questions.count)
+        state.questionKeys = Array(Set(state.questionKeys).union(questions.map(\.dailyReviewKey)))
+        guard !state.questionKeys.isEmpty else { return nil }
+        return DailyReviewStore.progress(state: state, availableKeys: questions.map(\.dailyReviewKey), now: Date())
     }
 
     private func openSocialFeature(_ featureName: String, action: () -> Void) {
@@ -1753,28 +1968,82 @@ struct ContentView: View {
         }
     }
 
+    /// 非同期で報酬が返った時点でも、練習や別の画面を開いていないか確認する。
+    private var canPresentHomePrompt: Bool {
+        scenePhase == .active && !isLoading && initialLearningFlow.allowsHomePrompts
+            && !isPresentingInitialDiagnostic && !updateNameFlag
+            && !isPresentingDailyQuickQuiz && !isPresentingQuizList
+            && !isPresentingITReview && !isPresentingReviewFromNotification
+            && !isPresentingFriendView && !isPresentingWeeklyLeagueView
+            && !isPresentingGuildView && !isPresentingTraining
+            && !isPresentingAvatarList && !isPresentingMissionView
+            && !isPresentingGachaView && !isPresentingIllustratedView
+            && !isPresentingRankingView && !isPresentingTittleView
+            && presentedAppUpdate == nil
+            && !preFlag && !customerFlag && !csFlag && !helpFlag
+            && !showLoginBonusModern && !showLoginBonus && !showCoinAlert
+    }
+
     private func presentLoginBonusIfEligible() {
         guard connectivity.isConnected,
-              !startFlag,
-              !isFlag,
-              tutorialNum != 1,
-              UserDefaults.standard.bool(forKey: "hasSeenTutorial") else { return }
+              hasInitializedUserForSession,
+              !isInitializingUser,
+              canPresentHomePrompt,
+              UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
+              !isCheckingLoginBonus,
+              !hasPresentedLoginBonusThisSession else { return }
 
-        shouldPresentLoginBonusAfterOnboarding = false
+        if hasPendingLoginBonus {
+            hasPendingLoginBonus = false
+            hasPresentedLoginBonusThisSession = true
+            showLoginBonusModern = true
+            return
+        }
 
+        isCheckingLoginBonus = true
+        let requestUserID = authManager.currentUserId
         authManager.shouldShowLoginBonus { shouldShow in
-            guard shouldShow else { return }
+            DispatchQueue.main.async {
+                guard authManager.currentUserId == requestUserID else { return }
+                guard shouldShow, canPresentHomePrompt else {
+                    isCheckingLoginBonus = false
+                    if !shouldShow { resumeAdvertisingIfEligible() }
+                    return
+                }
 
-            authManager.checkAndGrantLoginBonus500 { success in
-                guard success else { return }
-
-                DispatchQueue.main.async {
-                    self.loginCount = authManager.loginCount
-                    self.currentBonus = authManager.loginBonus
-                    self.showLoginBonusModern = true
+                authManager.checkAndGrantLoginBonus500 { success in
+                    DispatchQueue.main.async {
+                        guard authManager.currentUserId == requestUserID else { return }
+                        isCheckingLoginBonus = false
+                        guard success else {
+                            resumeAdvertisingIfEligible()
+                            return
+                        }
+                        loginCount = authManager.loginCount
+                        currentBonus = authManager.loginBonus
+                        hasPendingLoginBonus = true
+                        presentLoginBonusIfEligible()
+                    }
                 }
             }
         }
+    }
+
+    private func resumeAdvertisingIfEligible() {
+        guard canPresentHomePrompt else { return }
+        if presentAppUpdateIfEligible() { return }
+        AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = false
+        AdvertisingPrivacyCoordinator.shared.prepareIfPossible()
+    }
+
+    private func presentAppUpdateIfEligible() -> Bool {
+        guard canPresentHomePrompt, !isCheckingLoginBonus, !hasPendingLoginBonus,
+              automaticallyPresentedUpdateID != AppUpdate.latest.id,
+              !AppUpdateReadState.contains(AppUpdate.latest.id, in: readAppUpdateIDs),
+              UserDefaults.standard.bool(forKey: "hasSeenTutorial") else { return false }
+        automaticallyPresentedUpdateID = AppUpdate.latest.id
+        presentedAppUpdate = AppUpdate.latest
+        return true
     }
 
     private func openOnlineFeature(_ featureName: String, action: () -> Void) {
@@ -1809,20 +2078,35 @@ struct ContentView: View {
     }
     
     func executeProcessEveryThreeTimes() {
-        let count = UserDefaults.standard.integer(forKey: "launchCount") + 1
-        UserDefaults.standard.set(count, forKey: "launchCount")
-        if count % 15 == 0 {
+        if advanceLaunchCounter(key: "launchCount", every: 15) {
             customerFlag = true
         }
     }
     
     private func handlePendingNotificationIfNeeded() {
-        guard UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
+        guard canPresentHomePrompt,
+              UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
               let destination = notificationRouter.consume() else { return }
 
         switch destination {
         case .review:
-            isPresentingReviewFromNotification = true
+#if DEBUG
+            if appState.isSubscribed {
+                scheduledReviewContext = LearningEntryContext(source: .notification, activity: .scheduledReview)
+                isPresentingReviewFromNotification = true
+                return
+            }
+#endif
+            // 通知からも途中の3問を再開し、当日の達成を別の学習で上書きしない。
+            refreshReviewSummary()
+            if let activity = homeLearningActivities.first {
+                startDailyLearning(activity, source: .notification)
+            }
+        case .dailyLearning:
+            refreshReviewSummary()
+            if let activity = homeLearningActivities.first {
+                startDailyLearning(activity, source: .notification)
+            }
         case .friendRequests:
             friendInitialSection = .requests
             isPresentingFriendView = true
@@ -1844,19 +2128,30 @@ struct ContentView: View {
     }
 
     func executeProcessEveryfifTimes() {
-        let count = UserDefaults.standard.integer(forKey: "launchCSCount") + 1
-        UserDefaults.standard.set(count, forKey: "launchCSCount")
-        if count % 10 == 0 {
+        if advanceLaunchCounter(key: "launchCSCount", every: 10) {
             csFlag = true
         }
     }
     
     func executeProcessEveryFortyTimes() {
-        let count = UserDefaults.standard.integer(forKey: "launchPreCount") + 1
-        UserDefaults.standard.set(count, forKey: "launchPreCount")
-        if count % 10 == 0 {
+        if advanceLaunchCounter(key: "launchPreCount", every: 10) {
             preFlag = true
         }
+    }
+
+    /// 起動回数カウンタを起動ごとに1回だけ進め、表示タイミングなら販促枠を確保して true を返す。
+    /// 他のポップアップに枠を取られた場合はカウンタを進めず、次回の起動で改めて表示する。
+    private func advanceLaunchCounter(key: String, every interval: Int) -> Bool {
+        guard canPresentHomePrompt,
+              LaunchPromptGate.shared.shouldCountLaunch(for: key) else { return false }
+        let defaults = UserDefaults.standard
+        let count = defaults.integer(forKey: key) + 1
+        let isDue = count % interval == 0
+        if isDue && !LaunchPromptGate.shared.claim() {
+            return false
+        }
+        defaults.set(count, forKey: key)
+        return isDue
     }
     
     func checkForLoginBonus() -> Bool {

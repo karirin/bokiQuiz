@@ -42,9 +42,7 @@ struct InfoManagerListView: View {
     @State private var isLoading: Bool = true
     @State private var animateCards: Bool = false
     @State private var incorrectCount: Int = 0
-#if DEBUG
-    @State private var isDeveloperInfiniteModeEnabled: Bool = false
-#endif
+    @StateObject private var accuracyStore = LearningModeAccuracyStore()
 
     init(isPresenting: Binding<Bool>) {
         _isPresenting = isPresenting
@@ -62,9 +60,6 @@ struct InfoManagerListView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 24) {
                         reviewSection
-#if DEBUG
-                        developerModeSection
-#endif
                         categorySection
                     }
                     .padding(.top, 16)
@@ -78,7 +73,20 @@ struct InfoManagerListView: View {
                 tutorialOverlay
             }
         }
-        .onAppear(perform: setupView)
+        .onAppear {
+            setupView()
+            if !connectivity.isConnected {
+                isLoading = false
+                animateCards = true
+            }
+        }
+        .task(id: accuracyRefreshID) {
+            await accuracyStore.refresh(
+                userID: authManager.currentUserId,
+                isConnected: connectivity.isConnected,
+                isShowingQuiz: isShowingQuiz
+            )
+        }
         .onChange(of: connectivity.isConnected) { isConnected in
             if isConnected {
                 setupView()
@@ -101,25 +109,25 @@ struct InfoManagerListView: View {
         .fullScreenCover(isPresented: $isPresentingQuizIntermediate) {
             QuizInfoBasicListView(
                 isPresenting: $isPresentingQuizIntermediate,
-                isInfiniteMode: developerInfiniteModeEnabled
+                isInfiniteMode: false
             )
         }
         .fullScreenCover(isPresented: $isPresentingQuizNetwork) {
             QuizInfoStrategyListView(
                 isPresenting: $isPresentingQuizNetwork,
-                isInfiniteMode: developerInfiniteModeEnabled
+                isInfiniteMode: false
             )
         }
         .fullScreenCover(isPresented: $isPresentingQuizGod) {
             QuizInfoTechnologyListView(
                 isPresenting: $isPresentingQuizGod,
-                isInfiniteMode: developerInfiniteModeEnabled
+                isInfiniteMode: false
             )
         }
         .fullScreenCover(isPresented: $isPresentingQuizAdvanced) {
             QuizInfoManagementListView(
                 isPresenting: $isPresentingQuizAdvanced,
-                isInfiniteMode: developerInfiniteModeEnabled
+                isInfiniteMode: false
             )
         }
         .alert(isPresented: $showAlert) {
@@ -135,13 +143,6 @@ struct InfoManagerListView: View {
         .navigationBarHidden(true)
     }
 
-    private var developerInfiniteModeEnabled: Bool {
-#if DEBUG
-        isDeveloperInfiniteModeEnabled
-#else
-        false
-#endif
-    }
     
     private var floatingRewardButton: some View {
         VStack {
@@ -257,7 +258,7 @@ struct InfoManagerListView: View {
             authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 3) { _ in }
         }
     }
-    
+
     private var swipeBackGesture: some Gesture {
         DragGesture()
             .onEnded { value in
@@ -268,13 +269,7 @@ struct InfoManagerListView: View {
     }
 
     private func setupView() {
-        guard connectivity.isConnected else {
-            isLoading = false
-            incorrectCount = 0
-            isIncorrectAnswersEmpty = true
-            return
-        }
-
+        guard connectivity.isConnected else { return }
         reward.LoadReward()
 
         if let uid = authManager.currentUserId {
@@ -301,13 +296,25 @@ struct InfoManagerListView: View {
     }
 
 
+    private var isShowingQuiz: Bool {
+        isPresentingQuizIntermediate || isPresentingQuizAdvanced || isPresentingQuizNetwork
+            || isPresentingQuizDatabase || isPresentingQuizGod || isPresentingQuizIncorrectAnswer || preFlag
+    }
+
+    private var accuracyRefreshID: String {
+        "\(authManager.currentUserId ?? "")-\(connectivity.isConnected)-\(isShowingQuiz)"
+    }
+
+    private var accuracyStatus: String? {
+        accuracyStore.status(userID: authManager.currentUserId, isConnected: connectivity.isConnected)
+    }
+
+    private var showsPreviousAccuracy: Bool {
+        accuracyStore.showsPreviousAccuracy(userID: authManager.currentUserId, isConnected: connectivity.isConnected)
+    }
+
     private var backgroundView: some View {
-        LinearGradient(
-            colors: [Color(hex: "f8fafc"), Color(hex: "e2e8f0")],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
+        LearningModeGlassBackground()
     }
 
     private var navigationBar: some View {
@@ -386,78 +393,22 @@ struct InfoManagerListView: View {
                 }
             }
         }) {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle()
-                        .fill(.white.opacity(0.2))
-                        .frame(width: 50, height: 50)
-
-                    if isLoading {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    } else {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundColor(.white)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("復習問題")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-
-                    if !isLoading {
-                        Text(!isIncorrectAnswersEmpty ? "\(incorrectCount)問の復習問題" : "復習問題なし")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white.opacity(0.8))
-                    }
-                }
-
-                Spacer()
-
-                if appState.isBannerVisible {
-                    VStack(spacing: 2) {
-                        Image(systemName: "crown.fill")
-                            .font(.system(size: 16))
-                            .foregroundColor(.yellow)
-                        Text("Premium")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundColor(.white.opacity(0.9))
-                    }
-                } else if !isIncorrectAnswersEmpty {
-                    Text("\(incorrectCount)")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(.white.opacity(0.2))
-                        .clipShape(Capsule())
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
-            .background(
-                ZStack {
-                    LinearGradient(
-                        colors: [Color(hex: "f093fb"), Color(hex: "f5576c")],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-
-                    if isIncorrectAnswersEmpty && !appState.isBannerVisible && !isLoading {
-                        Color.black.opacity(0.4)
-                    }
-                    if appState.isBannerVisible {
-                        Color.black.opacity(0.2)
-                    }
-                }
+            LearningModeGlassCard(
+                title: "復習問題",
+                subtitle: isLoading ? "復習問題を読み込み中" : (!isIncorrectAnswersEmpty ? "\(incorrectCount)問の復習問題" : "復習問題なし"),
+                count: accuracyStore.count(for: .incorrectInfoAnswer, userID: authManager.currentUserId),
+                status: accuracyStatus,
+                showsPreviousAccuracy: showsPreviousAccuracy,
+                icon: "arrow.counterclockwise",
+                badge: appState.isBannerVisible ? "Premium" : (!isIncorrectAnswersEmpty ? "\(incorrectCount)問" : nil),
+                isCompact: true,
+                gradient: QuizColors.review
             )
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: Color(hex: "f093fb").opacity(0.3), radius: 8, x: 0, y: 4)
+            .opacity(isIncorrectAnswersEmpty && !appState.isBannerVisible && !isLoading ? 0.6 : 1)
         }
         .buttonStyle(.plain)
         .disabled(isIncorrectAnswersEmpty && !appState.isBannerVisible)
+        .accessibilityIdentifier("learning.info.review")
     }
 
     private var categorySection: some View {
@@ -488,6 +439,7 @@ struct InfoManagerListView: View {
                     title: "仕訳",
                     subtitle: "取引の仕訳",
                     icon: "book.fill",
+                    quizLevel: .infoBasic,
                     gradient: LinearGradient(
                         colors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
                         startPoint: .topLeading,
@@ -503,6 +455,7 @@ struct InfoManagerListView: View {
                     title: "帳簿・伝票",
                     subtitle: "帳簿組織・伝票会計",
                     icon: "chart.line.uptrend.xyaxis",
+                    quizLevel: .infoStrategy,
                     gradient: LinearGradient(
                         colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
                         startPoint: .topLeading,
@@ -515,6 +468,7 @@ struct InfoManagerListView: View {
                     title: "決算・財務諸表",
                     subtitle: "貸借対照表・損益計算書",
                     icon: "cpu.fill",
+                    quizLevel: .infoTechnology,
                     gradient: LinearGradient(
                         colors: [Color(hex: "667eea"), Color(hex: "764ba2")],
                         startPoint: .topLeading,
@@ -527,6 +481,7 @@ struct InfoManagerListView: View {
                     title: "原価計算",
                     subtitle: "工業簿記・原価計算",
                     icon: "person.3.fill",
+                    quizLevel: .infoManagement,
                     gradient: LinearGradient(
                         colors: [Color(hex: "fa709a"), Color(hex: "fee140")],
                         startPoint: .topLeading,
@@ -539,53 +494,12 @@ struct InfoManagerListView: View {
         }
     }
 
-#if DEBUG
-    private var developerModeSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(Color(hex: "ff6b6b"))
-                    .frame(width: 4, height: 20)
-
-                Image(systemName: "wrench.and.screwdriver.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(Color(hex: "ff6b6b"))
-
-                Text("開発者モード")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.secondary)
-
-                Spacer()
-            }
-            .padding(.horizontal, 20)
-
-            Toggle(isOn: $isDeveloperInfiniteModeEnabled) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("無限出題モード")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(.primary)
-
-                    Text("カテゴリ内の全問題を解いた後、先頭から続けます")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.secondary)
-                }
-            }
-            .tint(Color(hex: "ff6b6b"))
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .background(Color.white.opacity(0.9))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: Color(hex: "ff6b6b").opacity(0.16), radius: 8, x: 0, y: 4)
-            .padding(.horizontal, 16)
-            .accessibilityHint("オンにすると、簿記2級 商業簿記の各カテゴリを終了せずに繰り返し出題します")
-        }
-    }
-#endif
 
     private func categoryButton(
         title: String,
         subtitle: String,
         icon: String,
+        quizLevel: QuizLevel,
         gradient: LinearGradient,
         delay: Double,
         action: @escaping () -> Void
@@ -595,31 +509,19 @@ struct InfoManagerListView: View {
             audioManager.playKetteiSound()
             action()
         }) {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-
-                    Text(subtitle)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.white.opacity(0.8))
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(.white.opacity(0.8))
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
-            .background(gradient)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+            LearningModeGlassCard(
+                title: title,
+                subtitle: subtitle,
+                count: accuracyStore.count(for: quizLevel, userID: authManager.currentUserId),
+                status: accuracyStatus,
+                showsPreviousAccuracy: showsPreviousAccuracy,
+                icon: icon,
+                isCompact: true,
+                gradient: gradient
+            )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("learning.info.\(quizLevel.description)")
         .opacity(animateCards ? 1 : 0)
         .offset(y: animateCards ? 0 : 20)
         .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(delay), value: animateCards)

@@ -447,7 +447,7 @@ struct QuizSystemKaihatuListView: View {
             "現金の収入と支出の詳細",
             "備品の取得と廃棄の詳細"
         ],
-        correctAnswerIndex: 2,
+        correctAnswerIndex: 1,
         explanation: "試算表の作成時には、各勘定科目の残高が確認されます。"
         ),
 
@@ -511,7 +511,7 @@ struct QuizSystemKaihatuListView: View {
         explanation: "受取手形記入帳は受取手形に関する取引を記録するための帳簿です。"
         )
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade3BooksPractice + ChatGPTBookkeeping2026Questions.grade3BooksPractice
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import WebKit
+import FirebaseAuth
 
 struct OtherApp: Identifiable {
     let id = UUID()
@@ -18,7 +19,7 @@ struct OtherApp: Identifiable {
 
 extension OtherApp {
     static let allApps = [
-        OtherApp(name: "簿記クエスト", description: "ゲーム感覚で簿記の資格が学べるアプリ。４級〜１級の階級ごとに、「基礎知識と仕訳」「帳簿と帳簿組織」「決算と財務諸表」「原価計算と管理会計」「税務と法務」の分野別に問題を解くことができます。", description2: "ゲーム感覚で簿記の資格が学べるアプリ。４級〜１級の階級ごとに分野別で問題を解くことができます。", appStoreLink: "https://apps.apple.com/us/app/%E7%B0%BF%E8%A8%98%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88-%E7%B0%BF%E8%A8%98%E3%81%AE%E8%B3%87%E6%A0%BC%E3%81%AB%E5%90%88%E6%A0%BC%E3%81%A7%E3%81%8D%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA/id6740277636"),
+        OtherApp(name: "ITクエスト", description: "ゲーム感覚でITの知識が学べるアプリ。ITパスポート・基本情報技術者・応用情報技術者の問題を、分野別に解くことができます。", description2: "ゲーム感覚でITの知識が学べるアプリ。ITパスポートから応用情報まで分野別に学習できます。", appStoreLink: "https://apps.apple.com/jp/app/id6469339499"),
         OtherApp(name: "FPクエスト", description: "ゲーム感覚でFPの資格が学べるアプリ。３〜１級の階級別に「資産計画」「リスク管理」「金融資産運用」「タックスプランニング」「不動産」「相続・事業継承」で分野別に問題を解くことができます。", description2: "ゲーム感覚でFPの資格が学べるアプリ。３〜１級の階級ごとに分野別で問題を解くことができます。", appStoreLink: "https://apps.apple.com/us/app/%E3%81%8A%E9%87%91%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88/id6476828253"),
         OtherApp(name: "ドリルクエスト", description: "ゲーム感覚で小学生の勉強ができるアプリ。「算数」「国語」「社会」「理科」に分かれており、それぞれ学年別レベルで出題されます。", description2: "ゲーム感覚で小学生の勉強ができるアプリ。「算数」「国語」「社会」「理科」の分野別で学習できます", appStoreLink: "https://apps.apple.com/us/app/%E3%83%89%E3%83%AA%E3%83%AB%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88-%E5%B0%8F%E5%AD%A6%E7%94%9F%E3%81%AE%E5%AD%A6%E7%BF%92%E3%82%A2%E3%83%97%E3%83%AA/id6711333088"),
         OtherApp(name: "英語クエスト", description: "ゲーム感覚で英語の知識が学べるアプリ。「英単語」「英熟語」「英文法」に分かれており、それぞれ『英検』『TOIEC』の難易度別に勉強をゲーム感覚で学べます。", description2: "ゲーム感覚で英語の知識が学べるアプリ。「英単語」「英熟語」「英文法」の分野別で学習できます。", appStoreLink: "https://apps.apple.com/us/app/%E8%8B%B1%E8%AA%9E%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88-%E8%8B%B1%E8%AA%9E%E3%81%AE%E5%95%8F%E9%A1%8C%E3%81%AE%E5%8B%89%E5%BC%B7%E3%81%A8%E5%AD%A6%E7%BF%92%E3%81%8C%E3%81%A7%E3%81%8D%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA/id6477769441"),
@@ -27,17 +28,15 @@ extension OtherApp {
 
 struct SettingView: View {
     @ObservedObject var audioManager = AudioManager.shared
+    @ObservedObject private var appState = AppState.shared
     @Environment(\.presentationMode) var presentationMode
     @State private var isSoundOn: Bool = true
     @ObservedObject var authManager = AuthManager.shared
     @ObservedObject var friendManager = FriendManager.shared
     @ObservedObject var battleManager = BattleManager.shared
     @State private var showingDeleteAlert = false
+    @State private var deleteAccountErrorMessage: String?
     @Environment(\.colorScheme) private var colorScheme
-#if DEBUG
-    @State private var isSeedingDemoData = false
-    @State private var demoDataMessage: String?
-#endif
     var backgroundColor: Color { colorScheme == .dark ? Color(.systemBackground) : Color(.white) }
 
     var body: some View {
@@ -62,6 +61,19 @@ struct SettingView: View {
 
                             NavigationLink(destination: NotificationSettingsView().appNavigationBackButton()) {
                                 settingRow(icon: "bell.badge.fill", iconColor: .orange, title: "通知設定")
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            Divider().padding(.leading, 56)
+
+                            NavigationLink(destination: AppUpdateHistoryView().appNavigationBackButton()) {
+                                settingRow(icon: "megaphone.fill", iconColor: .brown, title: "アップデート情報")
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .accessibilityIdentifier("updates.settings.entry")
+                            Divider().padding(.leading, 56)
+
+                            NavigationLink(destination: AccountLinkView().appNavigationBackButton()) {
+                                settingRow(icon: "icloud.and.arrow.up.fill", iconColor: .indigo, title: "データの引き継ぎ（Apple ID）")
                             }
                             .buttonStyle(PlainButtonStyle())
                             Divider().padding(.leading, 56)
@@ -106,38 +118,6 @@ struct SettingView: View {
                             }
                             Divider().padding(.leading, 56)
 
-#if DEBUG
-                            Button {
-                                seedDemoData()
-                            } label: {
-                                settingRow(
-                                    icon: "wrench.and.screwdriver.fill",
-                                    iconColor: .red,
-                                    title: isSeedingDemoData ? "投入中…" : "デモデータを投入(開発用)"
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .disabled(isSeedingDemoData)
-                            .alert(
-                                "デモデータ",
-                                isPresented: Binding(get: { demoDataMessage != nil }, set: { if !$0 { demoDataMessage = nil } })
-                            ) {
-                                Button("OK", role: .cancel) { demoDataMessage = nil }
-                            } message: {
-                                Text(demoDataMessage ?? "")
-                            }
-                            Divider().padding(.leading, 56)
-
-                            NavigationLink(destination: SplashLogoStyleDeveloperView().appNavigationBackButton()) {
-                                settingRow(
-                                    icon: "textformat",
-                                    iconColor: .red,
-                                    title: "起動ロゴのパターン(開発用)"
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            Divider().padding(.leading, 56)
-#endif
 
                             NavigationLink(destination: TermsOfServiceView()) {
                                 settingRow(icon: "doc.text", iconColor: .blue, title: "利用規約")
@@ -157,14 +137,16 @@ struct SettingView: View {
                             .buttonStyle(PlainButtonStyle())
                             Divider().padding(.leading, 56)
                             
-                            NavigationLink(destination: PreView(
-                                audioManager: audioManager,
-                                source: .settings
-                            ).navigationBarBackButtonHidden(true)) {
-                                settingRow(icon: "eye.slash", iconColor: .purple, title: "広告を非表示にする")
+                            if !appState.isSubscribed {
+                                NavigationLink(destination: PreView(
+                                    audioManager: audioManager,
+                                    source: .settings
+                                ).navigationBarBackButtonHidden(true)) {
+                                    settingRow(icon: "eye.slash", iconColor: .purple, title: "広告を非表示にする")
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                                Divider().padding(.leading, 56)
                             }
-                            .buttonStyle(PlainButtonStyle())
-                            Divider().padding(.leading, 56)
                             
                             deleteAccountRow
                         }
@@ -172,6 +154,7 @@ struct SettingView: View {
                         .cornerRadius(12)
                     }
                     .shadow(color: Color.black.opacity(0.1), radius: 5)
+
                     
                     // おすすめのアプリセクション
                     VStack(spacing: 0) {
@@ -261,24 +244,6 @@ struct SettingView: View {
         }
     }
     
-#if DEBUG
-    private func seedDemoData() {
-        isSeedingDemoData = true
-        DemoDataSeeder.seedAll { success in
-            isSeedingDemoData = false
-            if success {
-                friendManager.observeIncomingRequests()
-                friendManager.fetchFriends()
-                friendManager.fetchPendingThanks()
-                battleManager.fetchMyBattles()
-                GuildManager.shared.fetchMyGuild()
-                demoDataMessage = "フレンド・対戦・ギルドのデモデータを投入しました。各画面を開いて確認してください。"
-            } else {
-                demoDataMessage = "デモデータの投入に失敗しました。時間をおいて再度お試しください。"
-            }
-        }
-    }
-#endif
 
     private func settingRow(icon: String, iconColor: Color, title: String, badge: Int = 0) -> some View {
         HStack(spacing: 12) {
@@ -337,18 +302,45 @@ struct SettingView: View {
         }
         .alert("アカウントを削除してもよろしいですか？この操作は元に戻せません。", isPresented: $showingDeleteAlert) {
             Button("削除", role: .destructive) {
-                authManager.deleteUserAccount { success, error in
-                    if success {
-                        // アカウント削除成功時の処理
-                    } else {
-                        // エラー処理
-                    }
-                }
+                deleteAccount()
             }
             Button("キャンセル", role: .cancel) {}
         }
+        .alert(
+            "削除できませんでした",
+            isPresented: Binding(
+                get: { deleteAccountErrorMessage != nil },
+                set: { if !$0 { deleteAccountErrorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(deleteAccountErrorMessage ?? "")
+        }
     }
     
+    /// Apple ID 連携済みの場合は、App Store の要件に従って Apple のトークンを失効させてから削除する。
+    private func deleteAccount() {
+        let isAppleLinked = AppleAccountService.isLinked
+        AppleAccountService.revokeIfLinked { revokeError in
+            if let revokeError {
+                deleteAccountErrorMessage = "Apple ID の確認に失敗したため、削除を中止しました。\n\(revokeError.localizedDescription)"
+                return
+            }
+            authManager.deleteUserAccount { success, error in
+                guard success else {
+                    deleteAccountErrorMessage = "アカウントの削除に失敗しました。\n\(error?.localizedDescription ?? "")"
+                    return
+                }
+                guard isAppleLinked else { return }
+                // 連携を解除するため Firebase のアカウントも削除し、新しい匿名アカウントで始め直す。
+                Auth.auth().currentUser?.delete { _ in
+                    authManager.anonymousSignIn {}
+                }
+            }
+        }
+    }
+
     private func appRow(app: OtherApp) -> some View {
         Link(destination: URL(string: app.appStoreLink)!) {
             HStack(spacing: 12) {
@@ -418,10 +410,6 @@ struct WebView: UIViewRepresentable {
 struct InventoryView: View {
     private enum GachaDestination: String, Identifiable {
         case normal
-        case rare
-        case meka
-        case god
-        case guardian
 
         var id: String { rawValue }
     }
@@ -437,11 +425,7 @@ struct InventoryView: View {
     @State private var presentedGachaDestination: GachaDestination?
 
     private let ticketTypes: [InventoryItemType] = [
-        .normalGachaTicket,
-        .rareGachaTicket,
-        .mekaGachaTicket,
-        .godGachaTicket,
-        .guardianGachaTicket
+        .normalGachaTicket
     ]
 
     private let supportItemTypes: [InventoryItemType] = [
@@ -792,22 +776,8 @@ struct InventoryView: View {
             gachaNavigationButton(title: "レギュラーガチャへ", color: type.accentColor) {
                 presentedGachaDestination = .normal
             }
-        case .rareGachaTicket:
-            gachaNavigationButton(title: "幸福ガチャへ", color: type.accentColor) {
-                presentedGachaDestination = .rare
-            }
-        case .mekaGachaTicket:
-            gachaNavigationButton(title: "メカガチャへ", color: type.accentColor) {
-                presentedGachaDestination = .meka
-            }
-        case .godGachaTicket:
-            gachaNavigationButton(title: "神ガチャへ", color: type.accentColor) {
-                presentedGachaDestination = .god
-            }
-        case .guardianGachaTicket:
-            gachaNavigationButton(title: "四聖獣ガチャへ", color: type.accentColor) {
-                presentedGachaDestination = .guardian
-            }
+        case .rareGachaTicket, .mekaGachaTicket, .godGachaTicket, .guardianGachaTicket:
+            EmptyView()
         case .staminaPotion:
             useItemButton(
                 title: "回復薬を使う",
@@ -848,14 +818,6 @@ struct InventoryView: View {
         switch destination {
         case .normal:
             GachaView().navigationBarBackButtonHidden(true)
-        case .rare:
-            RareGachaView().navigationBarBackButtonHidden(true)
-        case .meka:
-            MekaGachaView().navigationBarBackButtonHidden(true)
-        case .god:
-            GodGachaView().navigationBarBackButtonHidden(true)
-        case .guardian:
-            GuardianGachaView().navigationBarBackButtonHidden(true)
         }
     }
 

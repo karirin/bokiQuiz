@@ -22,7 +22,7 @@ import SwiftUI
 
 struct StoryQuizResultView: View {
 //    var results: [QuizResult]
-    @State private var showModal = true
+    @State private var showModal = false
     @State private var showLevelUpModal = false
     @State private var showTittleModal = false
     @State private var showMemoView = false
@@ -49,15 +49,17 @@ struct StoryQuizResultView: View {
     @State private var answer100flag: Bool = false
     @State private var rankUpFlag: Bool = false
     @State private var rankDownFlag: Bool = false
-    @State private var userPreFlag: Int = 0
     @State private var preFlag: Bool = false
     @Binding var isPresenting: Bool
 
     @Binding var navigateToQuizResultView: Bool
 //    @Environment(\.rootPresentationMode) private var rootPresentationMode: Binding<RootPresentationMode>
     @State private var isHidden = false
-    private let interstitial = InterstitialStory()
-//    @StateObject var interstitial = Interstitial()
+    @State private var selectedTab = 0
+    @EnvironmentObject private var appState: AppState
+    @StateObject private var interstitial = InterstitialStory()
+    @State private var hasRequestedInterstitial = false
+    @State private var hasAppliedStoryOutcome = false
     @Environment(\.presentationMode) var presentationMode
     private let adViewControllerRepresentable = AdViewControllerRepresentableStory()
     @Binding var victoryFlag : Bool
@@ -81,319 +83,639 @@ struct StoryQuizResultView: View {
 //        print("self.elapsedTime init:\(self.elapsedTime)")
     }
     
+    private var correctAnswersCount: Int {
+        results.filter { $0.isCorrect }.count
+    }
+
+    private var accuracyPercentage: Double {
+        guard !results.isEmpty else { return 0 }
+        return Double(correctAnswersCount) / Double(results.count) * 100
+    }
+
     var body: some View {
         ZStack {
-        NavigationView{
-                VStack{
-                    VStack{
-                        HStack{
-                            Spacer()
-                            Button(action: {
-                                preFlag = true
-                                audioManager.playSound()
-                            }) {
-                                Image("プレミアムプランボタン")
-                                    .resizable()
-                                    .frame(width:250,height:80)
-                            }
-                            .shadow(radius: 3)
-                            .fullScreenCover(isPresented: $showSubFlag) {
-                                SubscriptionView(audioManager: audioManager)
-                            }
-                            Spacer()
-                        }.padding(5)
-                                                }
-                        if elapsedTime != 0 {
-//                            Spacer()
-                            Spacer()
-                                .frame(height: 50)
-                            
-                                HStack{
-                                    Image(systemName: "stopwatch")
-                                        .font(.system(size: 20))
-                                        .foregroundColor(.red)
-                                    Text("タイムアタックの結果")
-                                        .font(.system(size: 20))
-                                }
-                            VStack(spacing: 10){
-                                Text("\(formatDuration(elapsedTime))")
-                                    .font(.system(size: 70))
-                                HStack{
-                                    Spacer()
-                                    Button(action: {
-                                        isHidden.toggle() // isHidden の値を切り替える
-                                    }) {
-                                        Text(isHidden ? "解説" : "解説") // ボタンのラベルを動的に設定
-                                    }
-                                    .padding(.vertical,10)
-                                    .padding(.horizontal,25)
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                    .background(Color("skyBlue"),in: RoundedRectangle(cornerRadius: 25))
-                                    Spacer()
-                                    Button(action: {
-                                        //                                    isHidden.toggle() // isHidden の値を切り替える
-                                    }) {
-                                        Text("ランキング") // ボタンのラベルを動的に設定
-                                    }
-                                    .padding(.vertical,10)
-                                    .padding(.horizontal,25)
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                    .background(Color("skyBlue"),in: RoundedRectangle(cornerRadius: 25))
-                                    Spacer()
-                                }
-                            }
-                                
-                            ScrollView {
-                          ForEach(results, id: \.question) { result in
-                              VStack(alignment: .leading, spacing: 20) {
-                                  HStack {
-                                      Image(systemName: result.isCorrect ? "circle" : "xmark")
-                                          .foregroundColor(result.isCorrect ? .red : .blue)
-                                          .opacity(0.7)
-                                      Text(result.isCorrect ? "正解" : "不正解")
-                                  }
-                                  .font(.system(size: 24))
-                                  Text(result.question)
-                                  Text("あなたの回答: \(result.userAnswer)")
-                                  Text("正解: \(result.correctAnswer)")
-                                  // 解説を表示するための修正
-                                  if result.showExplanation {
-                                      Text("解説: \(result.explanation)")
-                                  }
-                              }
-                              .padding()
-                              .frame(maxWidth: .infinity, alignment: .leading)
-                              Divider()
-                              .onAppear {
-                                  showModal = true
-                              }
-                              .frame(maxWidth: .infinity)
-                          }
-                          .padding(5)
-                            }
-                            .opacity(isHidden ? 1 : 0)
-                                        
-                                        
+            LinearGradient(
+                gradient: Gradient(colors: [
+                    Color(.systemBackground),
+                    Color(.systemGray6)
+                ]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+
+            NavigationView {
+                VStack(spacing: 0) {
+                    if appState.shouldShowAds {
+                        headerView
+                    }
+
+                    ScrollView {
+                        resultSummaryCard
+                            .padding(.horizontal)
+                            .padding(.top, 5)
+
+                        tabSelector
+
+                        if selectedTab == 0 {
+                            resultsContent
                         } else {
-//                            Text("正解")
-//                                .foregroundColor(Color("fontGray1"))
-                        ScrollView{
-                            ForEach(results, id: \.question) { result in
-                                VStack(alignment: .leading,spacing: 20) {
-                                    HStack{
-                                        Image(systemName:result.isCorrect ? "circle" : "xmark")
-                                            .foregroundColor(result.isCorrect ? .red : .blue)
-                                            .opacity(0.7)
-                                        Text(result.isCorrect ? "正解" : "不正解")
-                                    }
-                                    .font(.system(size:24))
-                                    Text(result.question)
-                                    Text("あなたの回答: \(result.userAnswer)")
-//                                    Text("あなたの回答")
-                                    Text("正解: \(result.correctAnswer)")
-                                    Text("解説: \(result.explanation)")
-                                }.padding()
-                                    .frame(maxWidth:.infinity,alignment: .leading)
-                                Divider()
-                                    .onAppear {
-                                        showModal = true
-                                    }
-                                    .frame(maxWidth:.infinity)
-                            }
-                            .padding(5)
-                        }
-                        .foregroundColor(Color("fontGray1"))
-                    }
-//                    Spacer()
-                }
-                .onChange(of: authManager.didLevelUp) { newValue in
-                    if newValue {
-                        // レベルアップ通知を表示した後、フラグをリセット
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                            showLevelUpModal = true
-                            audioManager.playLevelUpSound()
+                            statisticsContent
                         }
                     }
                 }
-                .onChange(of: authManager.rankUp) { newValue in
-                    if newValue {
-                        // レベルアップ通知を表示した後、フラグをリセット
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                            rankUpFlag = true
-                            audioManager.playLevelUpSound()
-                        }
-                    }
-                }
-                .onChange(of: authManager.rankDown) { newValue in
-                    if newValue {
-                        // レベルアップ通知を表示した後、フラグをリセット
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                            rankDownFlag = true
-                            audioManager.playLevelUpSound()
-                        }
-                    }
-                }
-                .onAppear {
-                    authManager.fetchUserStory()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        userPreFlag = 0
-                        if userPreFlag != 1 {
-                            executeProcessEveryFortyTimes()
-                        }
-                    }
-                    DispatchQueue.main.async {
-                        if !interstitial.interstitialAdLoaded && interstitial.wasAdDismissed == false {
-                            interstitial.loadInterstitial(completion: { isLoaded in
-                                if isLoaded {
-                                    self.interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
-                                }
-                            })
-                        } else if !interstitial.wasAdDismissed {
-                            interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
-                        }
-                    }
-                    authManager.fetchUserExperienceAndLevel()
-                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                          if authManager.level > 2 {
-                              authManager.checkTitles(userId: authManager.currentUserId!, title: "レベル３") { exists in
-                                  if !exists {
-                                      level3flag = true
-                                      authManager.saveTitleForUser(userId: authManager.currentUserId!, title: "レベル３")
-                                  }
-                              }
-                          }
-                          if authManager.level > 4 {
-                              authManager.checkTitles(userId: authManager.currentUserId!, title: "レベル５") { exists in
-                                  if !exists {
-                                      level5flag = true
-                                      authManager.saveTitleForUser(userId: authManager.currentUserId!, title: "レベル５")
-                                  }
-                              }
-                          }
-                          if authManager.level > 9 {
-                              authManager.checkTitles(userId: authManager.currentUserId!, title: "レベル１０") { exists in
-                                  if !exists {
-                                      level10flag = true
-                                      authManager.saveTitleForUser(userId: authManager.currentUserId!, title: "レベル１０")
-                                  }
-                              }
-                          }
-                          authManager.fetchTotalAnswersData(userId: authManager.currentUserId!) { (totalData, totalAnswers) in
-                          // ここでtotalDataやtotalAnswersを使用する
-                          if totalAnswers > 30 {
-                              authManager.checkTitles(userId: authManager.currentUserId!, title: "回答数３０") { exists in
-                                  if !exists {
-                                      answer30flag = true
-                                      authManager.saveTitleForUser(userId: authManager.currentUserId!, title: "回答数３０")
-                                  }
-                              }
-                          }
-                          if totalAnswers > 50 {
-                              authManager.checkTitles(userId: authManager.currentUserId!, title: "回答数５０") { exists in
-                                  if !exists {
-                                      answer50flag = true
-                                      authManager.saveTitleForUser(userId: authManager.currentUserId!, title: "回答数５０")
-                                  }
-                              }
-                          }
-                          if totalAnswers > 100 {
-                              authManager.checkTitles(userId: authManager.currentUserId!, title: "回答数１００") { exists in
-                                  if !exists {
-                                      answer100flag = true
-                                      authManager.saveTitleForUser(userId: authManager.currentUserId!, title: "回答数１００")
-                                  }
-                              }
-                          }
-                          }
-                      }
-                }
-                .onDisappear {
-                    if victoryFlag {
-                        if isUserStoryFlag {
-                            viewModel.incrementUserPosition()
-                        } else {
-                            viewModel.incrementPosition()
-                        }
-                    } else {
-                        viewModel.decreaseStamina(by: 10)
-                    }
-                }
-                if showMemoView {
-                    MemoView(memo: $currentMemo, question: selectedQuestion)
-                }
+                .navigationBarBackButtonHidden(true)
+                .navigationBarItems(leading: backButton)
+                .navigationTitle("結果")
+                .navigationBarTitleDisplayMode(.inline)
             }
-            .sheet(isPresented: $preFlag) {
-                PreView(audioManager: audioManager)
-            }
+            .gesture(
+                DragGesture()
+                    .onEnded { value in
+                        if value.translation.width > 80 {
+                            completeStoryAndDismiss()
+                        }
+                    }
+            )
             .background {
-                if userPreFlag != 1 {
+                if appState.shouldShowAds {
                     adViewControllerRepresentable
                         .frame(width: .zero, height: .zero)
                 }
             }
-            .background(Color("Color2"))
-            .navigationBarBackButtonHidden(true)
-            .navigationBarItems(leading: Button(action: {
-                isPresenting = false
-                audioManager.playCancelSound()
-            }) {
-                Image(systemName: "chevron.left")
-                    .foregroundColor(Color("fontGray1"))
-                Text("戻る")
-                    .foregroundColor(Color("fontGray1"))
-            })
-            .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        Text("クイズ結果")
-                            .font(.system(size: 20)) // ここでフォントサイズを指定
-                    }
+
+            modalOverlays
+        }
+        .fullScreenCover(isPresented: $showSubFlag) {
+            PreView(audioManager: audioManager, source: .result)
+        }
+        .sheet(isPresented: $preFlag) {
+            PreView(audioManager: audioManager, source: .result)
+        }
+        .onChange(of: authManager.didLevelUp) { newValue in
+            if newValue {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    showLevelUpModal = true
+                    audioManager.playLevelUpSound()
                 }
-            if showModal {
-                ExperienceModalView(showModal: $showModal, addedExperience: playerExperience, addedMoney: playerMoney, authManager: authManager)
             }
-            if showLevelUpModal {
-                LevelUpModalView(showLevelUpModal: $showLevelUpModal, authManager: authManager)
+        }
+        .onChange(of: authManager.rankUp) { newValue in
+            if newValue {
+                rankUpFlag = true
+                audioManager.playLevelUpSound()
             }
-            if answer30flag {
-                ModalTittleView(showLevelUpModal: $answer30flag, authManager: authManager, tittleNumber: .constant(30))
+        }
+        .onChange(of: authManager.rankDown) { newValue in
+            if newValue {
+                rankDownFlag = true
+                audioManager.playLevelUpSound()
             }
-            if answer50flag {
-                ModalTittleView(showLevelUpModal: $answer50flag, authManager: authManager, tittleNumber: .constant(50))
-            }
-            if answer100flag {
-                ModalTittleView(showLevelUpModal: $answer100flag, authManager: authManager, tittleNumber: .constant(100))
-            }
-            if level3flag {
-                ModalTittleView(showLevelUpModal: $level3flag, authManager: authManager, tittleNumber: .constant(3))
-            }
-            if level5flag {
-                ModalTittleView(showLevelUpModal: $level5flag, authManager: authManager, tittleNumber: .constant(5))
-            }
-            if level10flag {
-                ModalTittleView(showLevelUpModal: $level10flag, authManager: authManager, tittleNumber: .constant(10))
-            }
-            if showModal {
-                ExperienceModalView(showModal: $showModal, addedExperience: playerExperience, addedMoney: playerMoney, authManager: authManager)
-            }
-            if showLevelUpModal {
-                LevelUpModalView(showLevelUpModal: $showLevelUpModal, authManager: authManager)
+        }
+        .onAppear {
+            setupStoryResult()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                showModal = true
             }
         }
     }
-    
-    func executeProcessEveryFortyTimes() {
+
+    private var headerView: some View {
+        HStack {
+            Spacer()
+
+            Button {
+                generateHapticFeedback()
+                showSubFlag = true
+                audioManager.playSound()
+            } label: {
+                Image("プレミアムプランボタン")
+                    .resizable()
+                    .frame(width: 240, height: 70)
+            }
+            .shadow(color: .black.opacity(0.2), radius: 5, x: 0, y: 2)
+
+            Spacer()
+        }
+        .padding(.horizontal)
+        .padding(.top, 10)
+    }
+
+    private var resultSummaryCard: some View {
+        Group {
+            if elapsedTime != 0 {
+                timeAttackSummary
+            } else {
+                regularSummary
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(20)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+        )
+    }
+
+    private var timeAttackSummary: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Image(systemName: "stopwatch.fill")
+                    .font(.title2)
+                    .foregroundColor(.orange)
+                Text("タイムアタック結果")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+            }
+
+            Text(formatDuration(elapsedTime))
+                .font(.system(size: 48, weight: .bold, design: .rounded))
+                .foregroundColor(.primary)
+
+            HStack(spacing: 20) {
+                resultActionButton(title: "解説を見る", systemImage: "book.fill") {
+                    generateHapticFeedback()
+                    withAnimation(.spring()) {
+                        isHidden.toggle()
+                    }
+                }
+
+                resultActionButton(title: "ランキング", systemImage: "chart.bar.fill") {
+                    generateHapticFeedback()
+                }
+            }
+        }
+    }
+
+    private var regularSummary: some View {
+        HStack(spacing: 30) {
+            ZStack {
+                Circle()
+                    .stroke(Color(.systemGray5), lineWidth: 8)
+                    .frame(width: 50, height: 50)
+
+                Circle()
+                    .trim(from: 0, to: accuracyPercentage / 100)
+                    .stroke(
+                        accuracyPercentage >= 80 ? Color.green :
+                            accuracyPercentage >= 60 ? Color.orange : Color.red,
+                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                    )
+                    .frame(width: 50, height: 50)
+                    .rotationEffect(.degrees(-90))
+                    .animation(.easeInOut(duration: 1.0), value: accuracyPercentage)
+
+                Text("\(correctAnswersCount)/\(results.count)")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+            }
+            .padding(.top, 8)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("正解率")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Text("\(String(format: "%.1f", accuracyPercentage))%")
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .foregroundColor(.primary)
+            }
+        }
+    }
+
+    private var tabSelector: some View {
+        HStack(spacing: 0) {
+            tabButton(title: "結果詳細", index: 0, systemImage: "list.bullet")
+            tabButton(title: "統計", index: 1, systemImage: "chart.pie")
+        }
+        .padding(.horizontal)
+        .padding(.top, 16)
+    }
+
+    private func tabButton(title: String, index: Int, systemImage: String) -> some View {
+        Button {
+            generateHapticFeedback()
+            withAnimation(.spring()) {
+                selectedTab = index
+            }
+        } label: {
+            HStack {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .medium))
+                Text(title)
+                    .font(.system(size: 16, weight: .medium))
+            }
+            .foregroundColor(selectedTab == index ? .white : .primary)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(selectedTab == index ? Color.accentColor : Color.clear)
+            )
+        }
+    }
+
+    private var resultsContent: some View {
+        LazyVStack(spacing: 12) {
+            ForEach(results.indices, id: \.self) { index in
+                resultCard(for: results[index], index: index)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 16)
+        .opacity(elapsedTime != 0 ? (isHidden ? 1 : 0) : 1)
+    }
+
+    private func resultCard(for result: QuizResult, index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: result.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(result.isCorrect ? .green : .red)
+
+                Text("問題 \(index + 1)")
+                    .font(.headline)
+                    .foregroundColor(.primary)
+
+                Spacer()
+
+                Text(result.isCorrect ? "正解" : "不正解")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(result.isCorrect ? Color.green.opacity(0.2) : Color.red.opacity(0.2))
+                    )
+                    .foregroundColor(result.isCorrect ? .green : .red)
+            }
+
+            Text(result.question)
+                .font(.body)
+                .foregroundColor(.primary)
+
+            VStack(alignment: .leading, spacing: 8) {
+                answerRow(
+                    title: "あなたの回答",
+                    answer: result.userAnswer,
+                    isCorrect: result.isCorrect,
+                    isUserAnswer: true
+                )
+                answerRow(
+                    title: "正解",
+                    answer: result.correctAnswer,
+                    isCorrect: true,
+                    isUserAnswer: false
+                )
+            }
+
+            if !result.explanation.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "lightbulb.fill")
+                            .font(.caption)
+                            .foregroundColor(.orange)
+                        Text("解説")
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.secondary)
+                        Spacer()
+                    }
+
+                    Text(result.explanation)
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                }
+                .padding(.top, 4)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+        )
+    }
+
+    private func answerRow(
+        title: String,
+        answer: String,
+        isCorrect: Bool,
+        isUserAnswer: Bool
+    ) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(title)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .frame(width: 80, alignment: .leading)
+
+            Text(answer)
+                .font(.body)
+                .foregroundColor(isUserAnswer ? (isCorrect ? .green : .red) : .primary)
+                .fontWeight(isUserAnswer ? .medium : .regular)
+
+            Spacer()
+        }
+    }
+
+    private var statisticsContent: some View {
+        VStack(spacing: 20) {
+            statisticsCards
+            detailedStatistics
+        }
+        .padding(.horizontal)
+        .padding(.top, 16)
+    }
+
+    private var statisticsCards: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                statisticCard(
+                    title: "正解数",
+                    value: "\(correctAnswersCount)",
+                    icon: "checkmark.circle.fill",
+                    color: .green
+                )
+                statisticCard(
+                    title: "不正解数",
+                    value: "\(results.count - correctAnswersCount)",
+                    icon: "xmark.circle.fill",
+                    color: .red
+                )
+            }
+
+            HStack(spacing: 12) {
+                statisticCard(
+                    title: "正解率",
+                    value: "\(String(format: "%.1f", accuracyPercentage))%",
+                    icon: "percent",
+                    color: .blue
+                )
+                statisticCard(
+                    title: "総問題数",
+                    value: "\(results.count)",
+                    icon: "questionmark.circle.fill",
+                    color: .orange
+                )
+            }
+        }
+    }
+
+    private func statisticCard(
+        title: String,
+        value: String,
+        icon: String,
+        color: Color
+    ) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundColor(color)
+
+            Text(value)
+                .font(.title)
+                .fontWeight(.bold)
+                .foregroundColor(.primary)
+
+            Text(title)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+        )
+    }
+
+    private var detailedStatistics: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("詳細統計")
+                .font(.headline)
+                .foregroundColor(.primary)
+
+            VStack(spacing: 12) {
+                statisticRow(title: "平均回答時間", value: averageAnswerTime)
+                statisticRow(title: "最高連続正解", value: "\(maxConsecutiveCorrect())問")
+                statisticRow(title: "レベル", value: "Level \(authManager.level)")
+                statisticRow(title: "経験値", value: "\(authManager.experience) XP")
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+        )
+    }
+
+    private var averageAnswerTime: String {
+        guard elapsedTime > 0, !results.isEmpty else { return "未計測" }
+        return "\(String(format: "%.1f", elapsedTime / Double(results.count)))秒"
+    }
+
+    private func statisticRow(title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .font(.body)
+                .foregroundColor(.secondary)
+            Spacer()
+            Text(value)
+                .font(.body)
+                .fontWeight(.medium)
+                .foregroundColor(.primary)
+        }
+    }
+
+    private func resultActionButton(
+        title: String,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 14, weight: .medium))
+                Text(title)
+                    .font(.system(size: 14, weight: .medium))
+            }
+            .foregroundColor(.white)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 16)
+            .background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.accentColor)
+            )
+        }
+    }
+
+    private var backButton: some View {
+        Button {
+            generateHapticFeedback()
+            completeStoryAndDismiss()
+            audioManager.playCancelSound()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .medium))
+                Text("戻る")
+                    .font(.system(size: 16, weight: .medium))
+            }
+            .foregroundColor(.accentColor)
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var modalOverlays: some View {
+        if showModal {
+            ExperienceModalView(
+                showModal: $showModal,
+                addedExperience: playerExperience,
+                addedMoney: playerMoney,
+                authManager: authManager
+            )
+        }
+        if showLevelUpModal {
+            LevelUpModalView(showLevelUpModal: $showLevelUpModal, authManager: authManager)
+        }
+        if answer30flag {
+            ModalTittleView(showLevelUpModal: $answer30flag, authManager: authManager, tittleNumber: .constant(30))
+        }
+        if answer50flag {
+            ModalTittleView(showLevelUpModal: $answer50flag, authManager: authManager, tittleNumber: .constant(50))
+        }
+        if answer100flag {
+            ModalTittleView(showLevelUpModal: $answer100flag, authManager: authManager, tittleNumber: .constant(100))
+        }
+        if level3flag {
+            ModalTittleView(showLevelUpModal: $level3flag, authManager: authManager, tittleNumber: .constant(3))
+        }
+        if level5flag {
+            ModalTittleView(showLevelUpModal: $level5flag, authManager: authManager, tittleNumber: .constant(5))
+        }
+        if level10flag {
+            ModalTittleView(showLevelUpModal: $level10flag, authManager: authManager, tittleNumber: .constant(10))
+        }
+        if showMemoView {
+            MemoView(memo: $currentMemo, question: selectedQuestion)
+        }
+    }
+
+    private func maxConsecutiveCorrect() -> Int {
+        var maxStreak = 0
+        var currentStreak = 0
+
+        for result in results {
+            if result.isCorrect {
+                currentStreak += 1
+                maxStreak = max(maxStreak, currentStreak)
+            } else {
+                currentStreak = 0
+            }
+        }
+
+        return maxStreak
+    }
+
+    private func setupStoryResult() {
+        authManager.fetchUserStory()
+        prepareAdvertisingIfNeeded()
+        authManager.fetchUserExperienceAndLevel()
+        checkAchievementTitles()
+    }
+
+    private func checkAchievementTitles() {
+        guard let userId = authManager.currentUserId else { return }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            let levelTitles = [
+                (threshold: 3, title: "レベル３", flag: $level3flag),
+                (threshold: 5, title: "レベル５", flag: $level5flag),
+                (threshold: 10, title: "レベル１０", flag: $level10flag)
+            ]
+
+            for item in levelTitles where authManager.level >= item.threshold {
+                authManager.checkTitles(userId: userId, title: item.title) { exists in
+                    guard !exists else { return }
+                    item.flag.wrappedValue = true
+                    authManager.saveTitleForUser(userId: userId, title: item.title)
+                }
+            }
+
+            authManager.fetchTotalAnswersData(userId: userId) { _, totalAnswers in
+                let answerTitles = [
+                    (threshold: 30, title: "回答数３０", flag: $answer30flag),
+                    (threshold: 50, title: "回答数５０", flag: $answer50flag),
+                    (threshold: 100, title: "回答数１００", flag: $answer100flag)
+                ]
+
+                for item in answerTitles where totalAnswers >= item.threshold {
+                    authManager.checkTitles(userId: userId, title: item.title) { exists in
+                        guard !exists else { return }
+                        item.flag.wrappedValue = true
+                        authManager.saveTitleForUser(userId: userId, title: item.title)
+                    }
+                }
+            }
+        }
+    }
+
+    private func prepareAdvertisingIfNeeded() {
+        guard !hasRequestedInterstitial else { return }
+        hasRequestedInterstitial = true
+
+        Task { @MainActor in
+            if !appState.hasResolvedSubscriptionState {
+                await appState.refreshSubscriptionState()
+            }
+
+            guard appState.shouldShowAds else { return }
+            guard !showPremiumUpsellIfNeeded() else { return }
+
+            interstitial.loadInterstitial { isLoaded in
+                DispatchQueue.main.async {
+                    guard isLoaded, !self.interstitial.wasAdDismissed else { return }
+                    self.interstitial.presentInterstitial(from: adViewControllerRepresentable.viewController)
+                }
+            }
+        }
+    }
+
+    private func completeStoryAndDismiss() {
+        guard !hasAppliedStoryOutcome else { return }
+        hasAppliedStoryOutcome = true
+
+        if victoryFlag {
+            if isUserStoryFlag {
+                viewModel.incrementUserPosition()
+            } else {
+                viewModel.incrementPosition()
+            }
+        } else {
+            viewModel.decreaseStamina(by: 10)
+        }
+
+        isPresenting = false
+    }
+
+    private func showPremiumUpsellIfNeeded() -> Bool {
         // UserDefaultsからカウンターを取得
         let count = UserDefaults.standard.integer(forKey: "launchPreCount") + 1
         
         // カウンターを更新
         UserDefaults.standard.set(count, forKey: "launchPreCount")
         
-        // 3回に1回の割合で処理を実行
+        // 5回に1回だけプレミアム案内を表示する
         if count % 5 == 0 {
             preFlag = true
+            return true
         }
+
+        return false
     }
     
     func formatDuration(_ duration: TimeInterval) -> String {
@@ -418,6 +740,6 @@ struct StoyrQuizResultView_Previews: PreviewProvider {
 
         // プレビュー用にビューを初期化
         StoryQuizResultView(results: dummyResults, authManager: authManager, isPresenting: $isPresenting, navigateToQuizResultView: $navigateToQuizResultView, playerExperience: 10, playerMoney: 10, elapsedTime: 0, quizLevel: .beginner, victoryFlag: .constant(true), isUserStoryFlag: .constant(false), viewModel: PositionViewModel.shared)
+            .environmentObject(AppState.shared)
     }
 }
-

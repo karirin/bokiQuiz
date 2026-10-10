@@ -118,11 +118,11 @@ extension GuildRank {
         case .beginner: return nil
         case .bronze: return GuildRankReward(rank: self, coin: 300, itemType: .staminaPotion, itemAmount: 2)
         case .silver: return GuildRankReward(rank: self, coin: 500, itemType: .normalGachaTicket, itemAmount: 2)
-        case .gold: return GuildRankReward(rank: self, coin: 700, itemType: .rareGachaTicket, itemAmount: 1)
-        case .platinum: return GuildRankReward(rank: self, coin: 1_000, itemType: .mekaGachaTicket, itemAmount: 1)
-        case .diamond: return GuildRankReward(rank: self, coin: 1_500, itemType: .mekaGachaTicket, itemAmount: 2)
-        case .master: return GuildRankReward(rank: self, coin: 2_000, itemType: .godGachaTicket, itemAmount: 1)
-        case .legend: return GuildRankReward(rank: self, coin: 5_000, itemType: .godGachaTicket, itemAmount: 3)
+        case .gold: return GuildRankReward(rank: self, coin: 700, itemType: .normalGachaTicket, itemAmount: 1)
+        case .platinum: return GuildRankReward(rank: self, coin: 1_000, itemType: .normalGachaTicket, itemAmount: 1)
+        case .diamond: return GuildRankReward(rank: self, coin: 1_500, itemType: .normalGachaTicket, itemAmount: 2)
+        case .master: return GuildRankReward(rank: self, coin: 2_000, itemType: .normalGachaTicket, itemAmount: 1)
+        case .legend: return GuildRankReward(rank: self, coin: 5_000, itemType: .normalGachaTicket, itemAmount: 3)
         }
     }
 }
@@ -326,64 +326,64 @@ private enum GuildMissionCatalog {
         mission("answer_500", .learning, "ギルド全体で問題を解こう", "ギルド全体で問題を500問解答しよう", 500, "問", 100, .staminaPotion, 1, .counter("answers")),
         mission("correct_300", .learning, "ギルド全体で正解しよう", "ギルド全体で300問正解しよう", 300, "問", 150, .normalGachaTicket, 1, .counter("correctAnswers")),
         mission("experience_10000", .learning, "ギルド全体で経験値を獲得しよう", "ギルド全体で経験値を10,000獲得しよう", 10_000, "XP", 150, .boostTicket, 1, .counter("experience")),
-        mission("review_30", .learning, "ギルド全体で苦手問題を克服しよう", "苦手問題を合計30問克服しよう", 30, "問", 200, .rareGachaTicket, 1, .counter("reviews")),
+        mission("review_30", .learning, "ギルド全体で苦手問題を克服しよう", "苦手問題を合計30問克服しよう", 30, "問", 200, .normalGachaTicket, 1, .counter("reviews")),
 
         mission("dungeon_500", .adventure, "ギルド全体でダンジョンを進もう", "ダンジョンを合計500コマ進もう", 500, "コマ", 150, .staminaPotion, 2, .counter("dungeonSteps")),
         mission("story_50", .adventure, "ギルド全体でストーリーをクリアしよう", "ストーリーを合計50回クリアしよう", 50, "回", 150, .boostTicket, 1, .counter("storyClears")),
-        mission("boss_30", .adventure, "ギルド全体でボスを倒そう", "ストーリーボスを合計30体倒そう", 30, "体", 200, .rareGachaTicket, 1, .counter("bossKills")),
+        mission("boss_30", .adventure, "ギルド全体でボスを倒そう", "ストーリーボスを合計30体倒そう", 30, "体", 200, .normalGachaTicket, 1, .counter("bossKills")),
 
         mission("guerrilla_join_30", .battle, "ギルド全体でゲリラに参加しよう", "ゲリラに合計30回参加しよう", 30, "回", 150, .staminaPotion, 1, .counter("guerrillaParticipations")),
-        mission("guerrilla_win_20", .battle, "ギルド全体でゲリラに勝利しよう", "ゲリラに合計20回勝利しよう", 20, "回", 200, .rareGachaTicket, 1, .counter("guerrillaWins")),
-        mission("guerrilla_first_10", .battle, "ギルド全体でゲリラ1位を取ろう", "ゲリラで合計10回1位を取ろう", 10, "回", 300, .godGachaTicket, 1, .counter("guerrillaFirsts")),
-        mission("raid_defeat", .battle, "ギルドボスを討伐しよう", "出現中のギルドボスを討伐しよう", 1, "体", 200, .mekaGachaTicket, 1, .raidDefeated),
+        mission("guerrilla_win_20", .battle, "ギルド全体でゲリラに勝利しよう", "ゲリラに合計20回勝利しよう", 20, "回", 200, .normalGachaTicket, 1, .counter("guerrillaWins")),
+        mission("guerrilla_first_10", .battle, "ギルド全体でゲリラ1位を取ろう", "ゲリラで合計10回1位を取ろう", 10, "回", 300, .normalGachaTicket, 1, .counter("guerrillaFirsts")),
+        mission("raid_defeat", .battle, "ギルドボスを討伐しよう", "出現中のギルドボスを討伐しよう", 1, "体", 200, .normalGachaTicket, 1, .raidDefeated),
 
         mission("login_days_50", .participation, "ギルドメンバーでログインしよう", "メンバーのログインを合計50日分記録しよう", 50, "日分", 150, .normalGachaTicket, 1, .loginMemberDays(lifetime: false)),
-        mission("daily_complete_30", .participation, "デイリーミッションを全クリアしよう", "デイリーミッションを合計30回全クリアしよう", 30, "回", 200, .mekaGachaTicket, 1, .counter("dailyCompletes")),
-        mission("active_3days_5members", .participation, "3日以上活動するメンバーを増やそう", "3日以上問題を解いたメンバーを5人にしよう", 5, "人", 200, .rareGachaTicket, 1, .activeMembers(minimumDays: 3)),
+        mission("daily_complete_30", .participation, "デイリーミッションを全クリアしよう", "デイリーミッションを合計30回全クリアしよう", 30, "回", 200, .normalGachaTicket, 1, .counter("dailyCompletes")),
+        mission("active_3days_5members", .participation, "3日以上活動するメンバーを増やそう", "3日以上問題を解いたメンバーを5人にしよう", 5, "人", 200, .normalGachaTicket, 1, .activeMembers(minimumDays: 3)),
         mission("answer_members_8", .participation, "1問以上解答したメンバーを増やそう", "1問以上解答したメンバーを8人にしよう", 8, "人", 150, .staminaPotion, 2, .answeredMembers(minimumAnswers: 1)),
 
         mission("answer_1500", .hardLearning, "ギルド全体で大量演習しよう", "ギルド全体で1,500問解答しよう", 1_500, "問", 300, .staminaPotion, 3, .counter("answers")),
-        mission("correct_1000", .hardLearning, "ギルド全体で知識を極めよう", "ギルド全体で1,000問正解しよう", 1_000, "問", 300, .rareGachaTicket, 1, .counter("correctAnswers")),
+        mission("correct_1000", .hardLearning, "ギルド全体で知識を極めよう", "ギルド全体で1,000問正解しよう", 1_000, "問", 300, .normalGachaTicket, 1, .counter("correctAnswers")),
         mission("experience_50000", .hardLearning, "ギルド全体で経験値を稼ごう", "ギルド全体で経験値を50,000獲得しよう", 50_000, "XP", 300, .boostTicket, 2, .counter("experience")),
-        mission("review_100", .hardLearning, "苦手問題を徹底攻略しよう", "苦手問題を合計100問克服しよう", 100, "問", 400, .mekaGachaTicket, 1, .counter("reviews")),
-        mission("accuracy_500_80", .hardLearning, "高い正解率を維持しよう", "500問以上解答し、ギルド正解率80%以上を達成しよう", 500, "問", 500, .mekaGachaTicket, 1, .accuracy(minimumAnswers: 500, minimumPercent: 80)),
-        mission("correct_streak_100", .hardLearning, "正解をつなげよう", "ギルド全体で100問連続正解しよう", 100, "問", 500, .godGachaTicket, 1, .correctStreak),
+        mission("review_100", .hardLearning, "苦手問題を徹底攻略しよう", "苦手問題を合計100問克服しよう", 100, "問", 400, .normalGachaTicket, 1, .counter("reviews")),
+        mission("accuracy_500_80", .hardLearning, "高い正解率を維持しよう", "500問以上解答し、ギルド正解率80%以上を達成しよう", 500, "問", 500, .normalGachaTicket, 1, .accuracy(minimumAnswers: 500, minimumPercent: 80)),
+        mission("correct_streak_100", .hardLearning, "正解をつなげよう", "ギルド全体で100問連続正解しよう", 100, "問", 500, .normalGachaTicket, 1, .correctStreak),
 
         mission("dungeon_2000", .hardAdventure, "ダンジョン大遠征", "ダンジョンを合計2,000コマ進もう", 2_000, "コマ", 300, .staminaPotion, 3, .counter("dungeonSteps")),
-        mission("story_150", .hardAdventure, "ストーリー大攻略", "ストーリーを合計150回クリアしよう", 150, "回", 300, .rareGachaTicket, 1, .counter("storyClears")),
-        mission("boss_100", .hardAdventure, "ボスハンター", "ストーリーボスを合計100体倒そう", 100, "体", 400, .mekaGachaTicket, 1, .counter("bossKills")),
+        mission("story_150", .hardAdventure, "ストーリー大攻略", "ストーリーを合計150回クリアしよう", 150, "回", 300, .normalGachaTicket, 1, .counter("storyClears")),
+        mission("boss_100", .hardAdventure, "ボスハンター", "ストーリーボスを合計100体倒そう", 100, "体", 400, .normalGachaTicket, 1, .counter("bossKills")),
         mission("guerrilla_join_100", .hardAdventure, "ゲリラ大作戦", "ゲリラに合計100回参加しよう", 100, "回", 300, .staminaPotion, 3, .counter("guerrillaParticipations")),
-        mission("guerrilla_win_50", .hardAdventure, "ゲリラ制圧", "ゲリラで合計50回勝利しよう", 50, "回", 400, .mekaGachaTicket, 1, .counter("guerrillaWins")),
-        mission("guerrilla_first_25", .hardAdventure, "最強ギルドへの挑戦", "ゲリラで合計25回1位を取ろう", 25, "回", 500, .godGachaTicket, 1, .counter("guerrillaFirsts")),
+        mission("guerrilla_win_50", .hardAdventure, "ゲリラ制圧", "ゲリラで合計50回勝利しよう", 50, "回", 400, .normalGachaTicket, 1, .counter("guerrillaWins")),
+        mission("guerrilla_first_25", .hardAdventure, "最強ギルドへの挑戦", "ゲリラで合計25回1位を取ろう", 25, "回", 500, .normalGachaTicket, 1, .counter("guerrillaFirsts")),
 
-        mission("players_answer_10x50", .hardCooperation, "総力戦", "10人がそれぞれ50問解答しよう", 10, "人", 500, .godGachaTicket, 1, .playerCount(field: "answers", minimumValue: 50)),
-        mission("players_correct_7x50", .hardCooperation, "精鋭ギルド", "7人がそれぞれ50問正解しよう", 7, "人", 400, .mekaGachaTicket, 1, .playerCount(field: "correctAnswers", minimumValue: 50)),
-        mission("players_guerrilla_10x3", .hardCooperation, "全員参加", "10人がそれぞれゲリラに3回参加しよう", 10, "人", 500, .godGachaTicket, 1, .playerCount(field: "guerrillaParticipations", minimumValue: 3)),
-        mission("activity_7days_5", .hardCooperation, "毎日活動しよう", "7日間、毎日5人以上が問題を解こう", 7, "日", 500, .godGachaTicket, 1, .activityStreak(minimumMembers: 5)),
-        mission("daily_complete_50", .hardCooperation, "デイリー完全攻略", "デイリーミッションを合計50回全クリアしよう", 50, "回", 400, .mekaGachaTicket, 1, .counter("dailyCompletes")),
-        mission("login_days_60", .hardCooperation, "活発なギルドを作ろう", "メンバーのログインを合計60日分記録しよう", 60, "日分", 400, .mekaGachaTicket, 1, .loginMemberDays(lifetime: false)),
+        mission("players_answer_10x50", .hardCooperation, "総力戦", "10人がそれぞれ50問解答しよう", 10, "人", 500, .normalGachaTicket, 1, .playerCount(field: "answers", minimumValue: 50)),
+        mission("players_correct_7x50", .hardCooperation, "精鋭ギルド", "7人がそれぞれ50問正解しよう", 7, "人", 400, .normalGachaTicket, 1, .playerCount(field: "correctAnswers", minimumValue: 50)),
+        mission("players_guerrilla_10x3", .hardCooperation, "全員参加", "10人がそれぞれゲリラに3回参加しよう", 10, "人", 500, .normalGachaTicket, 1, .playerCount(field: "guerrillaParticipations", minimumValue: 3)),
+        mission("activity_7days_5", .hardCooperation, "毎日活動しよう", "7日間、毎日5人以上が問題を解こう", 7, "日", 500, .normalGachaTicket, 1, .activityStreak(minimumMembers: 5)),
+        mission("daily_complete_50", .hardCooperation, "デイリー完全攻略", "デイリーミッションを合計50回全クリアしよう", 50, "回", 400, .normalGachaTicket, 1, .counter("dailyCompletes")),
+        mission("login_days_60", .hardCooperation, "活発なギルドを作ろう", "メンバーのログインを合計60日分記録しよう", 60, "日分", 400, .normalGachaTicket, 1, .loginMemberDays(lifetime: false)),
 
-        mission("raid_all_10", .hardRaid, "連携攻撃", "3人以上がそれぞれ5問以上正解して討伐しよう", 3, "人", 500, .godGachaTicket, 1, .raidCorrectPlayers(minimumCorrect: 5)),
-        mission("raid_elite_5", .hardRaid, "精鋭討伐", "3人以上が現在のボス最大HPの10%以上のダメージを与えよう", 3, "人", 400, .mekaGachaTicket, 1, .raidDamagePlayers(maxHPPercent: 10)),
-        mission("raid_damage_100000", .hardRaid, "大ダメージ作戦", "ギルド全体で現在のボス最大HPと同じダメージを与えよう", 1, "ダメージ", 400, .rareGachaTicket, 2, .raidDamage),
-        mission("raid_participants_7", .hardRaid, "最後まで戦おう", "5人以上が攻撃に参加してギルドボスを討伐しよう", 5, "人", 400, .mekaGachaTicket, 1, .raidParticipantsAfterDefeat),
+        mission("raid_all_10", .hardRaid, "連携攻撃", "3人以上がそれぞれ5問以上正解して討伐しよう", 3, "人", 500, .normalGachaTicket, 1, .raidCorrectPlayers(minimumCorrect: 5)),
+        mission("raid_elite_5", .hardRaid, "精鋭討伐", "3人以上が現在のボス最大HPの10%以上のダメージを与えよう", 3, "人", 400, .normalGachaTicket, 1, .raidDamagePlayers(maxHPPercent: 10)),
+        mission("raid_damage_100000", .hardRaid, "大ダメージ作戦", "ギルド全体で現在のボス最大HPと同じダメージを与えよう", 1, "ダメージ", 400, .normalGachaTicket, 2, .raidDamage),
+        mission("raid_participants_7", .hardRaid, "最後まで戦おう", "5人以上が攻撃に参加してギルドボスを討伐しよう", 5, "人", 400, .normalGachaTicket, 1, .raidParticipantsAfterDefeat),
 
         mission("login_guild_3x3", .weeklyLogin, "ギルド活動開始", "3日連続で毎日3人以上がログインしよう", 3, "日", 100, .staminaPotion, 1, .loginGuildStreak(minimumMembers: 3, lifetime: false)),
-        mission("login_guild_7x3", .weeklyLogin, "毎日集まろう", "7日連続で毎日3人以上がログインしよう", 7, "日", 200, .rareGachaTicket, 1, .loginGuildStreak(minimumMembers: 3, lifetime: false)),
-        mission("login_guild_5x5", .weeklyLogin, "活発なギルド", "5日連続で毎日5人以上がログインしよう", 5, "日", 250, .mekaGachaTicket, 1, .loginGuildStreak(minimumMembers: 5, lifetime: false)),
-        mission("login_guild_7x5", .weeklyLogin, "みんなで皆勤", "7日連続で毎日5人以上がログインしよう", 7, "日", 400, .mekaGachaTicket, 1, .loginGuildStreak(minimumMembers: 5, lifetime: false)),
-        mission("login_guild_3x10", .weeklyLogin, "全員集合", "3日連続で毎日10人がログインしよう", 3, "日", 500, .godGachaTicket, 1, .loginGuildStreak(minimumMembers: 10, lifetime: false)),
+        mission("login_guild_7x3", .weeklyLogin, "毎日集まろう", "7日連続で毎日3人以上がログインしよう", 7, "日", 200, .normalGachaTicket, 1, .loginGuildStreak(minimumMembers: 3, lifetime: false)),
+        mission("login_guild_5x5", .weeklyLogin, "活発なギルド", "5日連続で毎日5人以上がログインしよう", 5, "日", 250, .normalGachaTicket, 1, .loginGuildStreak(minimumMembers: 5, lifetime: false)),
+        mission("login_guild_7x5", .weeklyLogin, "みんなで皆勤", "7日連続で毎日5人以上がログインしよう", 7, "日", 400, .normalGachaTicket, 1, .loginGuildStreak(minimumMembers: 5, lifetime: false)),
+        mission("login_guild_3x10", .weeklyLogin, "全員集合", "3日連続で毎日10人がログインしよう", 3, "日", 500, .normalGachaTicket, 1, .loginGuildStreak(minimumMembers: 10, lifetime: false)),
 
         mission("login_members_5x3", .memberLogin, "ログイン仲間を増やそう", "5人がそれぞれ3日連続ログインしよう", 5, "人", 150, .staminaPotion, 2, .loginMemberStreak(requiredDays: 3, lifetime: false)),
-        mission("login_members_5x7", .memberLogin, "継続するギルド", "5人がそれぞれ7日連続ログインしよう", 5, "人", 300, .rareGachaTicket, 1, .loginMemberStreak(requiredDays: 7, lifetime: false)),
-        mission("login_members_7x7", .memberLogin, "精鋭メンバー", "7人がそれぞれ7日連続ログインしよう", 7, "人", 400, .mekaGachaTicket, 1, .loginMemberStreak(requiredDays: 7, lifetime: false)),
-        mission("login_members_10x7", .memberLogin, "全員皆勤", "10人がそれぞれ7日連続ログインしよう", 10, "人", 700, .godGachaTicket, 1, .loginMemberStreak(requiredDays: 7, lifetime: false)),
+        mission("login_members_5x7", .memberLogin, "継続するギルド", "5人がそれぞれ7日連続ログインしよう", 5, "人", 300, .normalGachaTicket, 1, .loginMemberStreak(requiredDays: 7, lifetime: false)),
+        mission("login_members_7x7", .memberLogin, "精鋭メンバー", "7人がそれぞれ7日連続ログインしよう", 7, "人", 400, .normalGachaTicket, 1, .loginMemberStreak(requiredDays: 7, lifetime: false)),
+        mission("login_members_10x7", .memberLogin, "全員皆勤", "10人がそれぞれ7日連続ログインしよう", 10, "人", 700, .normalGachaTicket, 1, .loginMemberStreak(requiredDays: 7, lifetime: false)),
 
-        mission("lifetime_guild_14x3", .lifetimeLogin, "いつもにぎやか", "14日連続で毎日3人以上がログインしよう", 14, "日", 500, .mekaGachaTicket, 1, .loginGuildStreak(minimumMembers: 3, lifetime: true)),
-        mission("lifetime_guild_30x3", .lifetimeLogin, "活動拠点", "30日連続で毎日3人以上がログインしよう", 30, "日", 1_000, .godGachaTicket, 1, .loginGuildStreak(minimumMembers: 3, lifetime: true)),
-        mission("lifetime_members_5x14", .lifetimeLogin, "結束の証", "5人がそれぞれ14日連続ログインしよう", 5, "人", 700, .mekaGachaTicket, 2, .loginMemberStreak(requiredDays: 14, lifetime: true)),
-        mission("lifetime_members_5x30", .lifetimeLogin, "強い絆", "5人がそれぞれ30日連続ログインしよう", 5, "人", 1_500, .godGachaTicket, 1, .loginMemberStreak(requiredDays: 30, lifetime: true)),
-        mission("lifetime_members_10x30", .lifetimeLogin, "最高のギルド", "10人がそれぞれ30日連続ログインしよう", 10, "人", 3_000, .godGachaTicket, 3, .loginMemberStreak(requiredDays: 30, lifetime: true))
+        mission("lifetime_guild_14x3", .lifetimeLogin, "いつもにぎやか", "14日連続で毎日3人以上がログインしよう", 14, "日", 500, .normalGachaTicket, 1, .loginGuildStreak(minimumMembers: 3, lifetime: true)),
+        mission("lifetime_guild_30x3", .lifetimeLogin, "活動拠点", "30日連続で毎日3人以上がログインしよう", 30, "日", 1_000, .normalGachaTicket, 1, .loginGuildStreak(minimumMembers: 3, lifetime: true)),
+        mission("lifetime_members_5x14", .lifetimeLogin, "結束の証", "5人がそれぞれ14日連続ログインしよう", 5, "人", 700, .normalGachaTicket, 2, .loginMemberStreak(requiredDays: 14, lifetime: true)),
+        mission("lifetime_members_5x30", .lifetimeLogin, "強い絆", "5人がそれぞれ30日連続ログインしよう", 5, "人", 1_500, .normalGachaTicket, 1, .loginMemberStreak(requiredDays: 30, lifetime: true)),
+        mission("lifetime_members_10x30", .lifetimeLogin, "最高のギルド", "10人がそれぞれ30日連続ログインしよう", 10, "人", 3_000, .normalGachaTicket, 3, .loginMemberStreak(requiredDays: 30, lifetime: true))
     ]
 }
 
@@ -1203,9 +1203,18 @@ final class GuildManager: ObservableObject {
                 DispatchQueue.main.async { completion?(false) }
                 return
             }
-            AuthManager.shared.addMoney(amount: reward.coin)
-            AuthManager.shared.addItems(reward.items) { itemSuccess in
-                DispatchQueue.main.async { completion?(itemSuccess) }
+            AuthManager.shared.grantRewardBundle(
+                idempotencyKey: "guildRankReward:\(guildId):\(rank.rawValue)",
+                coinAmount: reward.coin,
+                itemRewards: reward.items
+            ) { rewardSuccess in
+                guard rewardSuccess else {
+                    ref.removeValue { _, _ in
+                        DispatchQueue.main.async { completion?(false) }
+                    }
+                    return
+                }
+                DispatchQueue.main.async { completion?(true) }
             }
         }
     }
@@ -1582,9 +1591,18 @@ final class GuildManager: ObservableObject {
                 DispatchQueue.main.async { completion?(false) }
                 return
             }
-            AuthManager.shared.addMoney(amount: progress.definition.rewardCoin)
-            AuthManager.shared.addItems(progress.definition.rewardItems) { itemSuccess in
-                DispatchQueue.main.async { completion?(itemSuccess) }
+            AuthManager.shared.grantRewardBundle(
+                idempotencyKey: "guildMissionReward:\(guildId):\(progress.definition.section.rawValue):\(progress.definition.id):\(userId)",
+                coinAmount: progress.definition.rewardCoin,
+                itemRewards: progress.definition.rewardItems
+            ) { rewardSuccess in
+                guard rewardSuccess else {
+                    ref.removeValue { _, _ in
+                        DispatchQueue.main.async { completion?(false) }
+                    }
+                    return
+                }
+                DispatchQueue.main.async { completion?(true) }
             }
         }
     }

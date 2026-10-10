@@ -89,11 +89,11 @@ struct QuizITTechnologyListView: View {
                 "企業の資金の流れ",
                 "企業の純資産の変動"
             ],
-            correctAnswerIndex: 3,
+            correctAnswerIndex: 2,
             explanation: "キャッシュフロー計算書は、企業の資金の流れを示します。他の選択肢は異なる財務諸表で示されます。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、当期純利益を計算するために必要な項目はどれですか？",
+            question: "当期純利益の計算において、総収益から差し引く項目はどれですか？",
             choices: [
                 "売上高",
                 "費用",
@@ -295,11 +295,11 @@ struct QuizITTechnologyListView: View {
             choices: [
                 "費用が発生しており、現金が支払われていない場合",
                 "収益が発生しており、現金がまだ受け取られていない場合",
-                "費用が発生しており、現金が既に支払われている場合",
+                "費用として記帳した支払額に、翌期以降のサービスに対応する部分がある場合",
                 "収益が発生しておらず、現金が受け取られている場合"
             ],
             correctAnswerIndex: 2,
-            explanation: "前払費用は、費用が発生しており、現金が既に支払われている場合に計上されます。"
+            explanation: "支払時に費用として記帳した金額のうち、翌期以降のサービスに対応する部分を当期の費用から除き、前払費用として翌期へ繰り越します。"
         ),
         QuizQuestion(
             question: "財務諸表におけるキャッシュフロー計算書の役割は何ですか？",
@@ -309,7 +309,7 @@ struct QuizITTechnologyListView: View {
                 "企業の資金の流れを示す",
                 "企業の負債の状況を示す"
             ],
-            correctAnswerIndex: 3,
+            correctAnswerIndex: 2,
             explanation: "キャッシュフロー計算書は、企業の資金の流れを示します。収益性や財政状態、負債の状況は他の財務諸表で示されます。"
         ),
         QuizQuestion(
@@ -401,15 +401,15 @@ struct QuizITTechnologyListView: View {
             explanation: "支払手形は負債に分類され、費用には含まれません。他の選択肢はすべて費用に含まれます。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、現金預金の増加を記録するのはどのような場合ですか？",
+            question: "商品を販売し、その代金を現金で受け取った場合、現金の増加とともに計上する項目はどれですか？",
             choices: [
-                "収益が発生し、現金が受け取られた場合",
-                "収益が発生し、現金がまだ受け取られていない場合",
-                "費用が発生し、現金が支払われた場合",
-                "費用が発生し、現金がまだ支払われていない場合"
+                "売上",
+                "買掛金",
+                "前払費用",
+                "支払利息"
             ],
             correctAnswerIndex: 0,
-            explanation: "現金預金の増加は、収益が発生し、現金が受け取られた場合に記録されます。"
+            explanation: "商品販売の代金を現金で受け取る取引は、借方に現金、貸方に売上を記録します。これは通常の取引の仕訳であり、決算整理仕訳ではありません。"
         ),
         QuizQuestion(
             question: "財務諸表における株主資本等変動計算書の役割は何ですか？",
@@ -423,26 +423,15 @@ struct QuizITTechnologyListView: View {
             explanation: "株主資本等変動計算書は、企業の純資産の変動を示します。他の選択肢は異なる財務諸表で示されます。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、売上原価の算定に必要な手続きはどれですか？",
+            question: "次のうち、決算日の翌日から1年以内に支払う流動負債はどれですか？",
             choices: [
-                "仕入の計上",
-                "前払費用の計上",
-                "未収収益の計上",
-                "棚卸資産の評価"
+                "返済期限が決算日の3年後の長期借入金",
+                "償還期限が決算日の5年後の社債",
+                "支払期限が決算日の2か月後の未払金",
+                "支払予定が決算日の3年後の退職給付引当金"
             ],
-            correctAnswerIndex: 3,
-            explanation: "売上原価の算定には棚卸資産の評価が必要です。他の選択肢は売上原価の算定には直接関係ありません。"
-        ),
-        QuizQuestion(
-            question: "貸借対照表における固定負債に含まれないものはどれですか？",
-            choices: [
-                "長期借入金",
-                "社債",
-                "未払金",
-                "引当金"
-            ],
-            correctAnswerIndex: 3,
-            explanation: "引当金は一般的に流動負債に含まれます。他の選択肢はすべて固定負債に含まれます。"
+            correctAnswerIndex: 2,
+            explanation: "2か月後に支払う未払金は流動負債です。返済・償還・支払予定が1年を超える長期借入金、社債、退職給付引当金は固定負債に分類します。引当金を一律に流動負債とすることはできません。"
         ),
         QuizQuestion(
             question: "次のうち、損益計算書の売上原価に含まれるものはどれですか？",
@@ -476,17 +465,6 @@ struct QuizITTechnologyListView: View {
             ],
             correctAnswerIndex: 3,
             explanation: "商品の販売はキャッシュフロー計算書の営業活動に該当します。他の選択肢はそれぞれ異なる活動に該当します。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で、未払費用の計上が必要となるのはどのような場合ですか？",
-            choices: [
-                "費用が発生しておらず、現金が支払われた場合",
-                "費用が発生しており、現金がまだ支払われていない場合",
-                "収益が発生しており、現金がまだ受け取られていない場合",
-                "収益が発生しておらず、現金が受け取られた場合"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "未払費用は、費用が発生しており、現金がまだ支払われていない場合に計上されます。"
         ),
         QuizQuestion(
             question: "貸借対照表において、資本の部に含まれないものはどれですか？",
@@ -533,7 +511,7 @@ struct QuizITTechnologyListView: View {
             explanation: "株式の発行はキャッシュフロー計算書の財務活動に該当します。他の選択肢はそれぞれ異なる活動に該当します。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、当期純利益を計算するために必要な項目はどれですか？",
+            question: "当期純利益の計算において、総収益から差し引く項目はどれですか？",
             choices: [
                 "現金",
                 "費用",
@@ -573,7 +551,7 @@ struct QuizITTechnologyListView: View {
                 "費用の繰延べ",
                 "費用の認識"
             ],
-            correctAnswerIndex: 2,
+            correctAnswerIndex: 1,
             explanation: "前受収益は次期に繰り越されるため、収益の繰延べとして処理されます。"
         ),
         QuizQuestion(
@@ -586,17 +564,6 @@ struct QuizITTechnologyListView: View {
             ],
             correctAnswerIndex: 1,
             explanation: "貸借対照表の目的は、企業の財政状態を示すことです。他の選択肢は異なる財務諸表で示されます。"
-        ),
-        QuizQuestion(
-            question: "決算整理仕訳で、減価償却費の計上が必要となるのはどの資産ですか？",
-            choices: [
-                "現金",
-                "売掛金",
-                "建物",
-                "商品"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "減価償却費の計上は建物などの固定資産に対して行われます。"
         ),
         QuizQuestion(
             question: "貸借対照表において、負債の部に含まれないものはどれですか？",
@@ -623,13 +590,13 @@ struct QuizITTechnologyListView: View {
         QuizQuestion(
             question: "財務諸表における損益計算書の純利益に関する説明で正しいものはどれですか？",
             choices: [
-                "総売上高から全ての費用を差し引いた額",
+                "当期の総収益から当期の総費用を差し引いた額",
                 "営業利益から営業外収益を差し引いた額",
-                "営業利益から営業外費用を差し引いた額",
+                "営業利益から営業外費用だけを差し引いた額",
                 "経常利益から特別利益を差し引いた額"
             ],
             correctAnswerIndex: 0,
-            explanation: "純利益は、総売上高から全ての費用を差し引いた額です。"
+            explanation: "当期純利益は、売上高に加えて受取利息や固定資産売却益などを含む当期の総収益から、法人税等を含む当期の総費用を差し引いた額です。"
         ),
         QuizQuestion(
             question: "貸借対照表における固定資産の部に含まれるものはどれですか？",
@@ -655,7 +622,7 @@ struct QuizITTechnologyListView: View {
         ),
 
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade3Closing + ChatGPTBookkeeping2026Questions.grade3Closing
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

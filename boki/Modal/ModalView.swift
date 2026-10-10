@@ -21,6 +21,11 @@ struct ModalView: View {
     var pauseTimer: () -> Void
     var resumeTimer: () -> Void
     @Binding var userFlag: Int
+    var helpTutorialStep: Int = 4
+    var resumeButtonTitle: String = "クイズに戻る"
+    var exitTitle = "ホームに戻る"
+    var onExit: (() -> Void)? = nil
+    var onHelp: (() -> Void)? = nil
     @Environment(\.presentationMode) var presentationMode
     
     // アニメーション用
@@ -66,11 +71,12 @@ struct ModalView: View {
                     // ホームに戻るボタン
                     MenuButton(
                         icon: "house.fill",
-                        title: "ホームに戻る",
+                        title: exitTitle,
                         iconColor: Color(hex: "FF6B6B"),
                         action: {
                             generateHapticFeedback()
-                            isPresenting = false
+                            if let onExit { onExit() }
+                            else { isPresenting = false }
                             audioManager.playReturnSound()
                         }
                     )
@@ -88,12 +94,10 @@ struct ModalView: View {
                             generateHapticFeedback()
                             isSoundOn.toggle()
                             audioManager.playSound()
-                            if userFlag == 0 {
-                                userFlag = 1
-                                authManager.updateUserFlag(userId: authManager.currentUserId!, userFlag: 1)
-                            } else {
-                                userFlag = 0
-                                authManager.updateUserFlag(userId: authManager.currentUserId!, userFlag: 0)
+                            userFlag = isSoundOn ? 0 : 1
+                            authManager.userFlag = userFlag
+                            if let userID = authManager.currentUserId {
+                                authManager.updateUserFlag(userId: userID, userFlag: userFlag)
                             }
                         }
                     )
@@ -108,8 +112,11 @@ struct ModalView: View {
                         action: {
                             generateHapticFeedback()
                             showHomeModal = false
-                            tutorialNum = 4
-                            authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 4) { _ in }
+                            if let onHelp { onHelp() }
+                            else {
+                                tutorialNum = helpTutorialStep
+                                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: helpTutorialStep) { _ in }
+                            }
                             audioManager.playSound()
                         }
                     )
@@ -124,7 +131,7 @@ struct ModalView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "play.fill")
                             .font(.system(size: 14, weight: .bold))
-                        Text("クイズに戻る")
+                        Text(resumeButtonTitle)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                     }
                     .foregroundColor(.white)

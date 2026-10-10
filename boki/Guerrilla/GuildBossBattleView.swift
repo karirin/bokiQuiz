@@ -263,7 +263,7 @@ struct GuildBossBattleView: View {
                         multiplier: MonsterComboSystem.multiplier(for: comboCount),
                         isPulsing: reduceMotion ? false : comboPulse
                     )
-                    .offset(x: isSmallDevice() ? 90 : 120, y: 40)
+                    .offset(x: isSmallDevice() ? 65 : 90, y: 32)
                     .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                     .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: comboCount)
                 }

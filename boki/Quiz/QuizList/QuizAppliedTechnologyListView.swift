@@ -132,7 +132,7 @@ struct QuizAppliedTechnologyListView: View {
             "売上総利益",
             "純利益"
           ],
-          correctAnswerIndex: 3,
+          correctAnswerIndex: 2,
           explanation: "売上高から売上原価を差し引いた金額は売上総利益と呼ばれます。"
         ),
         QuizQuestion(
@@ -224,15 +224,15 @@ struct QuizAppliedTechnologyListView: View {
           explanation: "株式払込剰余金は資本剰余金に該当します。"
         ),
         QuizQuestion(
-          question: "棚卸資産の評価方法として一般的でないものはどれですか？",
+          question: "現在の日本の会計基準で、棚卸資産の評価方法として認められていないものはどれですか？",
           choices: [
             "先入先出法",
             "後入先出法",
             "総平均法",
             "移動平均法"
           ],
-          correctAnswerIndex: 2,
-          explanation: "後入先出法は棚卸資産の評価方法として一般的ではありません。"
+          correctAnswerIndex: 1,
+          explanation: "後入先出法は、日本の棚卸資産の評価に関する会計基準では選択できる評価方法から削除されています。先入先出法、総平均法、移動平均法は認められています。"
         ),
         QuizQuestion(
           question: "法人税等を計上する際の仕訳として適切なものはどれですか？",
@@ -389,15 +389,15 @@ struct QuizAppliedTechnologyListView: View {
           explanation: "仕入れた商品を売上原価として計上するためには、仕入れを売上原価として振り替える仕訳が必要です。"
         ),
         QuizQuestion(
-          question: "引当金の設定が必要となるのはどのような場合ですか？",
+          question: "引当金の計上要件に該当するものはどれですか？",
           choices: [
-            "将来の収益が確定している場合",
-            "過去に発生した費用が確定している場合",
-            "将来の費用や損失が見込まれる場合",
-            "将来の資産増加が見込まれる場合"
+            "将来の収益が確定していること",
+            "過去に発生した費用の金額が確定していること",
+            "将来の特定の費用や損失が当期以前の事象に起因し、発生の可能性が高く、金額を合理的に見積もれること",
+            "将来の資産増加が見込まれること"
           ],
-          correctAnswerIndex: 3,
-          explanation: "引当金の設定は、将来の費用や損失が見込まれる場合に必要となります。"
+          correctAnswerIndex: 2,
+          explanation: "引当金は、将来の特定の費用や損失が当期以前の事象に起因し、発生の可能性が高く、金額を合理的に見積もれる場合に、当期の負担に属する金額を計上します。"
         ),
         QuizQuestion(
           question: "当期純利益を計算するためにはどのような項目を考慮する必要がありますか？",
@@ -599,7 +599,7 @@ struct QuizAppliedTechnologyListView: View {
         )
 
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CommercialComprehensive + ChatGPTBookkeeping2026Questions.grade2CommercialComprehensive
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

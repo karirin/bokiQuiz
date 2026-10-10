@@ -27,6 +27,7 @@ struct TopView: View {
     @Environment(\.scenePhase) var scenePhase
     @EnvironmentObject private var connectivity: ConnectivityMonitor
     @State private var selectedTab = 0
+    @ObservedObject private var learningTour = InitialLearningTour.shared
 
     var body: some View {
         ZStack{
@@ -36,6 +37,7 @@ struct TopView: View {
                 TabView(selection: $selectedTab) {
                     HStack{
                             ContentView()
+                                .toolbar(learningTour.isActive ? .hidden : .visible, for: .tabBar)
                                 .background(Color("sky"))
                         }
                     
@@ -47,19 +49,15 @@ struct TopView: View {
                         }
                         .tag(0)
 
-                        Group {
-                            if connectivity.isConnected {
-                                NavigationView {
-                                    ManagerListView(
-                                        isPresenting: $isPresentingQuizList,
-                                        showsBackButton: false
-                                    )
-                                }
-                                .navigationViewStyle(.stack)
-                            } else {
-                                OfflineUnavailableView(featureName: "学習モード")
-                            }
+                        // 学習モードはオフラインでも問題演習ができる（画面内にオフライン表示あり）。
+                        // ホームの「学習モード」ボタンと挙動をそろえ、タブからも開けるようにする。
+                        NavigationView {
+                            ManagerListView(
+                                isPresenting: $isPresentingQuizList,
+                                showsBackButton: false
+                            )
                         }
+                        .navigationViewStyle(.stack)
                             .tabItem {
                                 Image(systemName: "book.fill")
                                 Text("学習モード")
@@ -115,7 +113,7 @@ struct TopView: View {
              }
         }
         .onChange(of: connectivity.isConnected) { isConnected in
-            if !isConnected && selectedTab != 4 {
+            if !isConnected && selectedTab != 4 && selectedTab != 1 {
                 selectedTab = 0
             }
         }

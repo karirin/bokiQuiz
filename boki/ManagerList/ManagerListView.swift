@@ -1,6 +1,6 @@
 //
 //  ManagerListView.swift
-//  it
+//  boki
 //
 //  Created by Apple on 2024/03/09.
 //  Redesigned with modern UI/UX
@@ -20,8 +20,15 @@ struct ManagerListPositionKey: PreferenceKey {
 
 struct ManagerListView: View {
     // MARK: - Properties
-    private let showsReviewMode = false
+    private var showsReviewMode: Bool {
+#if DEBUG
+        return true
+#else
+        return false
+#endif
+    }
 
+    @ObservedObject private var learningTour = InitialLearningTour.shared
     @ObservedObject var authManager = AuthManager.shared
     @ObservedObject var audioManager = AudioManager.shared
     @Environment(\.presentationMode) var presentationMode
@@ -31,13 +38,9 @@ struct ManagerListView: View {
     // Navigation States
     @State private var isPresentingITView: Bool = false
     @State private var isPresentingInfoView: Bool = false
-    @State private var isPresentingAppliedView: Bool = false
     @State private var isPresentingESView: Bool = false
     @State private var isPresentingStrategyView: Bool = false
     @State private var isPresentingReview: Bool = false
-#if DEBUG
-    @State private var isPresentingReviewDeveloperMode: Bool = false
-#endif
     
     // UI States
     @State private var tutorialNum: Int = 0
@@ -45,6 +48,10 @@ struct ManagerListView: View {
     @State private var bubbleHeight: CGFloat = 0.0
     @State private var showAlert: Bool = false
     @State private var reviewSummary = ReviewScheduleSummary(dueCount: 0, totalCount: 0, nextReviewDate: nil)
+    @State private var accuracyData: [String: QuizData] = [:]
+    @State private var accuracyUserID: String?
+    @State private var isLoadingAccuracy = true
+    @State private var accuracyLoadFailed = false
     
     // Reward
     @StateObject var reward = Reward()
@@ -82,6 +89,7 @@ struct ManagerListView: View {
                         headerSection
                         categoryCardsSection
                     }
+                    .padding(.bottom, 130)
                 }
             }
 
@@ -93,7 +101,7 @@ struct ManagerListView: View {
                 guerrillaBossButton
             }
 
-            if tutorialNum == 2 {
+            if tutorialNum == 2 && !learningTour.isActive {
                 tutorialOverlay
             }
 
@@ -101,8 +109,14 @@ struct ManagerListView: View {
             navigationLinks
         }
         .onAppear(perform: setupView)
+        .task(id: accuracyRefreshID) {
+            await refreshAccuracy()
+        }
         .onChange(of: guerrillaManager.status) { _ in
             updateGuerrillaButtonVisibility()
+        }
+        .onChange(of: isPresentingITView) { presenting in
+            if !presenting && learningTour.isActive { learningTour.revisit(.qualification) }
         }
         .onChange(of: isPresentingReview) { isPresenting in
             if !isPresenting {
@@ -112,11 +126,6 @@ struct ManagerListView: View {
         .fullScreenCover(isPresented: $isPresentingReview) {
             QuizIncorrectAnswerListView(isPresenting: $isPresentingReview)
         }
-#if DEBUG
-        .fullScreenCover(isPresented: $isPresentingReviewDeveloperMode) {
-            ReviewDeveloperModeView(isPresenting: $isPresentingReviewDeveloperMode)
-        }
-#endif
 
         .alert(isPresented: $showAlert) {
             Alert(
@@ -129,38 +138,19 @@ struct ManagerListView: View {
             )
         }
         .navigationBarHidden(true)
+        .learningTourOverlay(step: .qualification, target: .qualification)
     }
     
     // MARK: - Background View
     private var backgroundView: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(hex: "667eea").opacity(0.1), Color(hex: "764ba2").opacity(0.05)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            
-            // Decorative circles
-            GeometryReader { geo in
-                Circle()
-                    .fill(Color(hex: "667eea").opacity(0.08))
-                    .frame(width: 300, height: 300)
-                    .offset(x: -100, y: -50)
-                
-                Circle()
-                    .fill(Color(hex: "764ba2").opacity(0.06))
-                    .frame(width: 250, height: 250)
-                    .offset(x: geo.size.width - 100, y: geo.size.height - 200)
-            }
-        }
-        .ignoresSafeArea()
+        LearningModeGlassBackground()
     }
     
     // MARK: - Header Section
     private var headerSection: some View {
         VStack(spacing: 8) {
             
-            Text("学習する分野を選択してください")
+            Text("級別コースと目的別トレーニングから選べます")
                 .font(.system(size: 15, weight: .medium))
                 .foregroundColor(.secondary)
         }
@@ -202,33 +192,12 @@ struct ManagerListView: View {
             
             Spacer()
             
-#if DEBUG
-            if showsReviewMode {
-                Button(action: {
-                    isPresentingReviewDeveloperMode = true
-                }) {
-                    Image(systemName: "wrench.and.screwdriver.fill")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(Color(hex: "ff6b6b"))
-                        .frame(width: 54, alignment: .trailing)
-                }
-                .accessibilityLabel("苦手克服モード開発者メニュー")
-            } else {
-                // バランス用
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.left")
-                    Text("戻る")
-                }
-                .opacity(0)
-            }
-#else
             // バランス用
             HStack(spacing: 6) {
                 Image(systemName: "chevron.left")
                 Text("戻る")
             }
             .opacity(0)
-#endif
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -240,8 +209,9 @@ struct ManagerListView: View {
         VStack(spacing: 16) {
             if showsReviewMode {
                 certificationCard(
-                    title: reviewSummary.dueCount > 0 ? "今日の復習 \(reviewSummary.dueCount)問" : "苦手克服モード",
+                    title: "苦手克服",
                     subtitle: reviewCardSubtitle,
+                    quizLevels: [.incorrectAnswer, .incorrectITAnswer, .incorrectInfoAnswer, .incorrectAppliedAnswer, .incorrectITStrategyAnswer, .incorrectESAnswer],
                     gradient: LinearGradient(
                         colors: [Color(hex: "ff6b6b"), Color(hex: "feca57")],
                         startPoint: .topLeading,
@@ -253,10 +223,11 @@ struct ManagerListView: View {
                 }
             }
 
-            // IT Passport
+            // 日商簿記3級
             certificationCard(
-                title: "簿記3級",
+                title: "日商簿記3級",
                 subtitle: "仕訳・帳簿・決算の基礎",
+                quizLevels: [.kikaku, .itBasic, .itStrategy, .kaihatu, .itTechnology, .sekkei],
                 gradient: LinearGradient(
                     colors: [Color(hex: "11998e"), Color(hex: "38ef7d")],
                     startPoint: .topLeading,
@@ -264,8 +235,11 @@ struct ManagerListView: View {
                 ),
                 delay: 0.1
             ) {
+                learningTour.advance(from: .qualification)
                 isPresentingITView = true
             }
+            .learningTourTarget(.qualification)
+            .accessibilityIdentifier("learningTour.selectGrade3")
             .overlay(
                 GeometryReader { geometry in
                     Color.clear
@@ -277,11 +251,13 @@ struct ManagerListView: View {
                 }
                 .allowsHitTesting(false)
             )
-            
-            // Basic Information Technology Engineer
+
+            // 日商簿記2級
             certificationCard(
-                title: "簿記2級 商業簿記",
-                subtitle: "商業簿記の応用論点",
+                title: "日商簿記2級",
+                subtitle: "商業簿記と工業簿記・原価計算",
+                quizLevels: [.infoBasic, .appliedBasic, .infoStrategy, .appliedStrategy, .infoTechnology, .appliedTechnology,
+                             .itManagement, .infoManagement, .appliedManagement, .unyouhoshu],
                 gradient: LinearGradient(
                     colors: [Color(hex: "4facfe"), Color(hex: "00f2fe")],
                     startPoint: .topLeading,
@@ -291,45 +267,33 @@ struct ManagerListView: View {
             ) {
                 isPresentingInfoView = true
             }
-            
-            // Applied Information Technology Engineer
+
+            // 目的別トレーニング
             certificationCard(
-                title: "工業簿記・原価計算",
-                subtitle: "製造業の簿記",
+                title: "目的別トレーニング",
+                subtitle: "仕訳・帳簿・決算・原価計算を集中演習",
+                quizLevels: [.itBasic, .infoBasic, .itStrategy, .itTechnology, .appliedManagement],
                 gradient: LinearGradient(
-                    colors: [Color(hex: "fa709a"), Color(hex: "fee140")],
+                    colors: [Color(hex: "f97316"), Color(hex: "facc15")],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
                 delay: 0.2
             ) {
-                isPresentingAppliedView = true
+                isPresentingStrategyView = true
             }
-            
-            // IT Strategy
+
+            // 発展・実務学習
             certificationCard(
-                title: "仕訳トレーニング",
-                subtitle: "取引仕訳を集中演習",
+                title: "発展・実務学習",
+                subtitle: "税務・会社法など（検定範囲外を含む）",
+                quizLevels: [.appliedZeimu, .infoZeimu, .zeimu],
                 gradient: LinearGradient(
-                    colors: [Color(hex: "a18cd1"), Color(hex: "fbc2eb")],
+                    colors: [Color(hex: "be123c"), Color(hex: "fb7185")],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
                 delay: 0.25
-            ) {
-                isPresentingStrategyView = true
-            }
-            
-            // 税務・その他
-            certificationCard(
-                title: "税務・その他",
-                subtitle: "税務・連結・特殊論点",
-                gradient: LinearGradient(
-                    colors: [Color(hex: "ff9a9e"), Color(hex: "fecfef")],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                delay: 0.3
             ) {
                 isPresentingESView = true
             }
@@ -340,6 +304,7 @@ struct ManagerListView: View {
     private func certificationCard(
         title: String,
         subtitle: String,
+        quizLevels: [QuizLevel],
         gradient: LinearGradient,
         delay: Double,
         action: @escaping () -> Void
@@ -349,46 +314,18 @@ struct ManagerListView: View {
             audioManager.playSound()
             action()
         }) {
-            HStack(spacing: 16) {
-                // Icon Container
-//                ZStack {
-//                    RoundedRectangle(cornerRadius: 14)
-//                        .fill(.white.opacity(0.2))
-//                        .frame(width: 56, height: 56)
-//                    
-//                    Image(systemName: icon)
-//                        .font(.system(size: 26, weight: .semibold))
-//                        .foregroundColor(.white)
-//                }
-                
-                // Text Content
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(.white)
-                    
-                    Text(subtitle)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.white.opacity(0.85))
-                        .lineLimit(1)
-                }
-                
-                Spacer()
-                
-                // Difficulty Badge & Arrow
-                VStack(alignment: .trailing, spacing: 8) {
-                    
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-            }
-            .padding(20)
-            .background(gradient)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 5)
+            LearningModeGlassCard(
+                title: title,
+                subtitle: subtitle,
+                count: accuracyCount(for: quizLevels),
+                status: accuracyStatus,
+                showsPreviousAccuracy: accuracyUserID == authManager.currentUserId
+                    && (!connectivity.isConnected || accuracyLoadFailed),
+                gradient: gradient
+            )
         }
         .buttonStyle(ScaleButtonStyle())
+        .accessibilityIdentifier("learning.mode.\(quizLevels.first?.description ?? "review")")
         .opacity(animateCards ? 1 : 0)
         .offset(y: animateCards ? 0 : 30)
         .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(delay), value: animateCards)
@@ -520,50 +457,45 @@ struct ManagerListView: View {
             cornerRadius: 20,
             step: 2,
             icon: "hand.tap.fill",
-            title: "「簿記3級」をタップ",
-            message: "学習したい資格を選択しましょう",
+            title: "「日商簿記3級」をタップ",
+            message: "まずは仕訳・帳簿・決算の基礎を学びましょう",
             accent: [Color(hex: "11998e"), Color(hex: "38ef7d")],
             placement: .below,
             onSkip: {
                 generateHapticFeedback()
                 tutorialNum = 0
                 authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in }
+            },
+            onAdvance: {
+                audioManager.playSound()
+                tutorialNum = 3
+                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 3) { _ in
+                    DispatchQueue.main.async {
+                        isPresentingITView = true
+                    }
+                }
             }
         )
-        .onTapGesture {
-            audioManager.playSound()
-            tutorialNum = 0
-            authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 3) { _ in }
-        }
     }
     
     private var navigationLinks: some View {
         Group {
             NavigationLink(
-                destination: ITManagerListView(isPresenting: $isPresentingITView).navigationBarBackButtonHidden(true),
+                destination: BookkeepingLearningView(course: .grade3).navigationBarBackButtonHidden(true),
                 isActive: $isPresentingITView
             ) { EmptyView() }
-
             NavigationLink(
-                destination: InfoManagerListView(isPresenting: $isPresentingInfoView).navigationBarBackButtonHidden(true),
+                destination: BookkeepingLearningView(course: .grade2).navigationBarBackButtonHidden(true),
                 isActive: $isPresentingInfoView
             ) { EmptyView() }
-
             NavigationLink(
-                destination: AppliedManagerListView(isPresenting: $isPresentingAppliedView).navigationBarBackButtonHidden(true),
-                isActive: $isPresentingAppliedView
-            ) { EmptyView() }
-
-            NavigationLink(
-                destination: ESManagerListView(isPresenting: $isPresentingESView).navigationBarBackButtonHidden(true),
+                destination: BookkeepingLearningView(course: .advanced).navigationBarBackButtonHidden(true),
                 isActive: $isPresentingESView
             ) { EmptyView() }
-
             NavigationLink(
-                destination: ITStoratagyManagerListView(isPresenting: $isPresentingStrategyView).navigationBarBackButtonHidden(true),
+                destination: BookkeepingLearningView(course: .training).navigationBarBackButtonHidden(true),
                 isActive: $isPresentingStrategyView
             ) { EmptyView() }
-
             NavigationLink(
                 destination: GuerrillaLobbyView(authManager: authManager, audioManager: audioManager, isPresenting: $isPresentingGuerrilla).navigationBarBackButtonHidden(true),
                 isActive: $isPresentingGuerrilla
@@ -619,14 +551,68 @@ struct ManagerListView: View {
     }
     
     // MARK: - Helper
+    private var isShowingLearningDetail: Bool {
+        isPresentingITView || isPresentingInfoView
+            || isPresentingStrategyView || isPresentingESView || isPresentingReview
+    }
+
+    private var accuracyRefreshID: String {
+        "\(authManager.currentUserId ?? "")-\(connectivity.isConnected)-\(isShowingLearningDetail)"
+    }
+
+    private var accuracyStatus: String? {
+        guard accuracyUserID != nil, accuracyUserID == authManager.currentUserId else {
+            if !connectivity.isConnected { return "オフライン" }
+            if authManager.currentUserId == nil { return "記録を準備中" }
+            if accuracyLoadFailed { return "取得できませんでした" }
+            return isLoadingAccuracy ? "読み込み中" : nil
+        }
+        return nil
+    }
+
+    private func accuracyCount(for levels: [QuizLevel]) -> LearningCount {
+        guard accuracyUserID == authManager.currentUserId else { return LearningCount() }
+        return levels.reduce(LearningCount()) { total, level in
+            guard let data = accuracyData[level.description] else { return total }
+            return total + LearningCount(answers: data.answer, correct: data.correct)
+        }
+    }
+
+    @MainActor
+    private func refreshAccuracy() async {
+        let userID = authManager.currentUserId
+        if accuracyUserID != userID {
+            accuracyData = [:]
+            accuracyUserID = nil
+            accuracyLoadFailed = false
+        }
+        guard !isShowingLearningDetail, connectivity.isConnected,
+              let userID, !userID.isEmpty else {
+            isLoadingAccuracy = false
+            return
+        }
+        isLoadingAccuracy = true
+        accuracyLoadFailed = false
+        defer { if !Task.isCancelled { isLoadingAccuracy = false } }
+        do {
+            let data = try await RateManager.shared.fetchAccuracyData(userId: userID)
+            guard !Task.isCancelled, userID == authManager.currentUserId else { return }
+            accuracyData = data
+            accuracyUserID = userID
+        } catch {
+            guard !Task.isCancelled, userID == authManager.currentUserId else { return }
+            accuracyLoadFailed = true
+        }
+    }
+
     private var reviewCardSubtitle: String {
         if reviewSummary.dueCount > 0 {
-            return "1日・3日・7日後の復習をクリアして報酬獲得"
+            return "今日の解き直し \(reviewSummary.dueCount)問・説明と類題でも練習"
         }
         if let nextReviewDate = reviewSummary.nextReviewDate {
-            return "次回は\(nextReviewDate.formatted(date: .abbreviated, time: .omitted))に出題"
+            return "次の解き直しは\(nextReviewDate.formatted(date: .abbreviated, time: .omitted))・テーマも練習できます"
         }
-        return "間違えた問題を忘れかけた頃に自動出題"
+        return "問題の解き直し・テーマの説明・類題をひとつに"
     }
 
     private func refreshReviewSummary() {
@@ -648,10 +634,269 @@ struct ManagerListView: View {
     }
 }
 
+final class LearningModeAccuracyStore: ObservableObject {
+    @Published private var data: [String: QuizData] = [:]
+    @Published private var loadedUserID: String?
+    @Published private var isLoading = true
+    @Published private var loadFailed = false
+
+    func count(for level: QuizLevel, userID: String?) -> LearningCount {
+        guard loadedUserID == userID, let record = data[level.description] else {
+            return LearningCount()
+        }
+        return LearningCount(answers: record.answer, correct: record.correct)
+    }
+
+    func status(userID: String?, isConnected: Bool) -> String? {
+        guard loadedUserID != nil, loadedUserID == userID else {
+            if !isConnected { return "オフライン" }
+            if userID == nil { return "記録を準備中" }
+            if loadFailed { return "取得できませんでした" }
+            return isLoading ? "読み込み中" : nil
+        }
+        return nil
+    }
+
+    func showsPreviousAccuracy(userID: String?, isConnected: Bool) -> Bool {
+        loadedUserID != nil && loadedUserID == userID && (!isConnected || loadFailed)
+    }
+
+    @MainActor
+    func refresh(userID: String?, isConnected: Bool, isShowingQuiz: Bool) async {
+        if loadedUserID != userID {
+            data = [:]
+            loadedUserID = nil
+            loadFailed = false
+        }
+        guard !isShowingQuiz, isConnected, let userID, !userID.isEmpty else {
+            isLoading = false
+            return
+        }
+        isLoading = true
+        loadFailed = false
+        defer { if !Task.isCancelled { isLoading = false } }
+        do {
+            let records = try await RateManager.shared.fetchAccuracyData(userId: userID)
+            guard !Task.isCancelled else { return }
+            data = records
+            loadedUserID = userID
+        } catch {
+            guard !Task.isCancelled else { return }
+            loadFailed = true
+        }
+    }
+}
+
+struct LearningModeGlassBackground: View {
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemGroupedBackground)
+            LinearGradient(
+                colors: [Color(hex: "b9e9e1").opacity(0.4), Color(hex: "d4d9fa").opacity(0.3), Color(hex: "f5d8e7").opacity(0.35)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            GeometryReader { geometry in
+                Circle()
+                    .fill(Color(hex: "38c9ae").opacity(0.2))
+                    .frame(width: 300, height: 300)
+                    .blur(radius: 40)
+                    .offset(x: -100, y: -50)
+                Circle()
+                    .fill(Color(hex: "667eea").opacity(0.22))
+                    .frame(width: 250, height: 250)
+                    .blur(radius: 40)
+                    .offset(x: geometry.size.width - 100, y: geometry.size.height - 200)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// Shared card material used by the learning list and analysis dashboard.
+private struct LearningModeGlassSurface: ViewModifier {
+    let gradient: LinearGradient
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(reduceTransparency
+                          ? AnyShapeStyle(Color(uiColor: .secondarySystemGroupedBackground))
+                          : AnyShapeStyle(Material.ultraThin))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(gradient.opacity(colorScheme == .dark ? 0.1 : 0.12))
+                    }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(colorScheme == .dark ? 0.4 : 0.9), .white.opacity(0.1)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .shadow(color: .black.opacity(0.07), radius: 12, x: 0, y: 6)
+    }
+}
+
+extension View {
+    func learningModeGlassSurface(gradient: LinearGradient) -> some View {
+        modifier(LearningModeGlassSurface(gradient: gradient))
+    }
+}
+
+struct LearningModeGlassCard: View {
+    let title: String
+    let subtitle: String
+    let count: LearningCount
+    var status: String? = nil
+    var showsPreviousAccuracy = false
+    var icon: String? = nil
+    var badge: String? = nil
+    var isCompact = false
+    let gradient: LinearGradient
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var accuracyText: String {
+        if let status { return status }
+        guard let rate = count.rate else { return "未回答" }
+        return String(format: "%.0f%%", rate * 100)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isCompact ? 8 : 16) {
+            HStack(spacing: isCompact ? 10 : 12) {
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: isCompact ? 17 : 20, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .frame(width: isCompact ? 34 : 44, height: isCompact ? 34 : 44)
+                        .background(gradient.opacity(0.14), in: Circle())
+                }
+                VStack(alignment: .leading, spacing: isCompact ? 3 : 5) {
+                    Text(title)
+                        .font(.system(size: isCompact ? 17 : 18, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(subtitle)
+                        .font(.system(size: isCompact ? 11 : 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if isCompact {
+                    HStack(spacing: 6) {
+                        cardBadge
+                        cardChevron
+                    }
+                } else {
+                    VStack(alignment: .trailing, spacing: 6) {
+                        cardBadge
+                        cardChevron
+                    }
+                }
+            }
+
+            if isCompact {
+                HStack(spacing: 8) {
+                    accuracyLabel.fixedSize()
+                    accuracyGauge
+                    accuracyValue.fixedSize()
+                }
+            } else {
+                VStack(spacing: 7) {
+                    HStack(alignment: .firstTextBaseline) {
+                        accuracyLabel
+                        Spacer(minLength: 8)
+                        accuracyValue
+                    }
+                    accuracyGauge
+                }
+            }
+        }
+        .padding(.horizontal, isCompact ? 16 : 20)
+        .padding(.vertical, isCompact ? 12 : 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .learningModeGlassSurface(gradient: gradient)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title)、\(subtitle)" + (badge.map { "、\($0)" } ?? ""))
+        .accessibilityValue("\(showsPreviousAccuracy ? "前回の正答率" : "正答率")、\(accuracyText)" + (status == nil && count.answers > 0 ? "、\(count.answers)問回答、\(count.correct)問正解" : ""))
+    }
+
+    @ViewBuilder
+    private var cardBadge: some View {
+        if let badge {
+            Text(badge)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(gradient.opacity(0.14), in: Capsule())
+        }
+    }
+
+    private var cardChevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(.secondary)
+            .frame(width: isCompact ? 26 : 30, height: isCompact ? 26 : 30)
+            .background(.white.opacity(colorScheme == .dark ? 0.08 : 0.5), in: Circle())
+    }
+
+    private var accuracyLabel: some View {
+        Text(showsPreviousAccuracy ? "正答率（前回）" : "正答率")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
+    }
+
+    private var accuracyValue: some View {
+        Text(accuracyText)
+            .font(.system(size: isCompact ? 13 : 14, weight: .bold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(.primary)
+    }
+
+    private var accuracyGauge: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.primary.opacity(0.08))
+                Capsule()
+                    .fill(gradient)
+                    .frame(width: geometry.size.width * CGFloat(status == nil ? count.rate ?? 0 : 0))
+            }
+            .clipShape(Capsule())
+        }
+        .frame(height: isCompact ? 5 : 7)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: count.rate)
+    }
+}
+
 // MARK: - Preview
 #Preview {
     NavigationView {
         ManagerListView(isPresenting: .constant(false))
     }
     .environmentObject(ConnectivityMonitor.shared)
+}
+
+#Preview("学習モード・正答率ゲージ") {
+    ScrollView {
+        VStack(spacing: 16) {
+            LearningModeGlassCard(title: "日商簿記3級", subtitle: "仕訳・帳簿・決算の基礎", count: LearningCount(answers: 100, correct: 72), gradient: QuizColors.itPassport)
+            LearningModeGlassCard(title: "日商簿記2級", subtitle: "商業簿記と工業簿記・原価計算", count: LearningCount(answers: 10, correct: 0), gradient: QuizColors.basicInfo)
+            LearningModeGlassCard(title: "目的別トレーニング", subtitle: "仕訳・帳簿・決算・原価計算を集中演習", count: LearningCount(), gradient: QuizColors.appliedInfo)
+        }
+        .padding(20)
+    }
+    .background(QuizColors.background)
 }

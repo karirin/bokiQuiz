@@ -175,7 +175,7 @@ class MissionManager: ObservableObject {
                     targetCount: 3,
                     rewardCoin: 200,
                     rewardIcon: "ミッションゲリラ",
-                    rewardItemType: .rareGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
 
             Mission(type: .dailyComplete,
@@ -185,7 +185,7 @@ class MissionManager: ObservableObject {
                     targetCount: 3,
                     rewardCoin: 300,
                     rewardIcon: "デイリー全クリア",
-                    rewardItemType: .mekaGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
         ]
     }
@@ -219,7 +219,7 @@ class MissionManager: ObservableObject {
                     targetCount: 9,
                     rewardCoin: 200,
                     rewardIcon: "ライム",
-                    rewardItemType: .rareGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
 
             Mission(type: .gacha,
@@ -229,7 +229,7 @@ class MissionManager: ObservableObject {
                     targetCount: 10,
                     rewardCoin: 150,
                     rewardIcon: "ミッションガチャ",
-                    rewardItemType: .rareGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
 
             Mission(type: .level,
@@ -259,7 +259,7 @@ class MissionManager: ObservableObject {
                     targetCount: 1000,
                     rewardCoin: 500,
                     rewardIcon: "ミッションコイン",
-                    rewardItemType: .mekaGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
 
             Mission(type: .guerrilla,
@@ -269,7 +269,7 @@ class MissionManager: ObservableObject {
                     targetCount: 5,
                     rewardCoin: 300,
                     rewardIcon: "ミッションゲリラ",
-                    rewardItemType: .rareGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
 
             Mission(type: .guerrillaWin,
@@ -279,7 +279,7 @@ class MissionManager: ObservableObject {
                     targetCount: 3,
                     rewardCoin: 500,
                     rewardIcon: "ミッションゲリラ勝利",
-                    rewardItemType: .godGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
 
             Mission(type: .login,
@@ -309,7 +309,7 @@ class MissionManager: ObservableObject {
                     targetCount: 1,
                     rewardCoin: 300,
                     rewardIcon: "ミッション正解",
-                    rewardItemType: .rareGachaTicket,
+                    rewardItemType: .normalGachaTicket,
                     rewardItemAmount: 1),
         ]
     }
@@ -796,51 +796,95 @@ class MissionManager: ObservableObject {
 
         let reward = missions[index].rewardCoin
         let items = itemRewards(for: missions[index])
-        missions[index].isClaimed = true
 
-        authManager.addMoney(amount: reward)
+        authManager.grantRewardBundle(
+            idempotencyKey: "missionReward:\(missionId)",
+            coinAmount: reward,
+            itemRewards: items
+        ) { rewardSuccess in
+            guard rewardSuccess,
+                  let currentIndex = self.missions.firstIndex(where: { $0.id == missionId }) else {
+                completion(false, 0, [])
+                return
+            }
 
-        authManager.addItems(items) { itemSuccess in
-            self.saveMissions { success in
-                completion(success && itemSuccess, reward, items)
+            self.missions[currentIndex].isClaimed = true
+            self.saveMissions { saveSuccess in
+                if saveSuccess {
+                    completion(true, reward, items)
+                } else {
+                    self.missions[currentIndex].isClaimed = false
+                    completion(false, 0, [])
+                }
             }
         }
     }
 
     func claimAllRewards(for category: MissionCategory? = nil, completion: @escaping (Bool, Int, [InventoryReward]) -> Void) {
-        let targetMissions: [Mission]
-        if let category = category {
-            targetMissions = missions.filter { $0.category == category && $0.isCompleted && !$0.isClaimed }
+        let targets: [Mission]
+        if let category {
+            targets = missions.filter { $0.category == category && $0.isCompleted && !$0.isClaimed }
         } else {
-            targetMissions = missions.filter { $0.isCompleted && !$0.isClaimed }
+            targets = missions.filter { $0.isCompleted && !$0.isClaimed }
         }
 
-        let totalReward = targetMissions.reduce(0) { $0 + $1.rewardCoin }
-        let totalItemRewards = mergedRewards(targetMissions.flatMap { itemRewards(for: $0) })
-
-        guard totalReward > 0 || !totalItemRewards.isEmpty else {
+        guard !targets.isEmpty else {
             completion(false, 0, [])
             return
         }
 
-        for index in missions.indices {
-            if let cat = category {
-                if missions[index].category == cat && missions[index].isCompleted && !missions[index].isClaimed {
-                    missions[index].isClaimed = true
-                }
-            } else {
-                if missions[index].isCompleted && !missions[index].isClaimed {
-                    missions[index].isClaimed = true
+        let totalReward = targets.reduce(0) { $0 + $1.rewardCoin }
+        let totalItems = InventoryReward.merged(targets.flatMap { itemRewards(for: $0) })
+
+        grantRewardsSequentially(for: targets) { rewardSuccess in
+            guard rewardSuccess else {
+                completion(false, 0, [])
+                return
+            }
+
+            let claimedIDs = Set(targets.map(\.id))
+            for index in self.missions.indices where claimedIDs.contains(self.missions[index].id) {
+                self.missions[index].isClaimed = true
+            }
+
+            self.saveMissions { saveSuccess in
+                if saveSuccess {
+                    completion(true, totalReward, totalItems)
+                } else {
+                    for index in self.missions.indices where claimedIDs.contains(self.missions[index].id) {
+                        self.missions[index].isClaimed = false
+                    }
+                    completion(false, 0, [])
                 }
             }
         }
+    }
 
-        authManager.addMoney(amount: totalReward)
+    private func grantRewardsSequentially(
+        for targets: [Mission],
+        at index: Int = 0,
+        completion: @escaping (Bool) -> Void
+    ) {
+        guard index < targets.count else {
+            completion(true)
+            return
+        }
 
-        authManager.addItems(totalItemRewards) { itemSuccess in
-            self.saveMissions { success in
-                completion(success && itemSuccess, totalReward, totalItemRewards)
+        let mission = targets[index]
+        authManager.grantRewardBundle(
+            idempotencyKey: "missionReward:\(mission.id)",
+            coinAmount: mission.rewardCoin,
+            itemRewards: itemRewards(for: mission)
+        ) { success in
+            guard success else {
+                completion(false)
+                return
             }
+            self.grantRewardsSequentially(
+                for: targets,
+                at: index + 1,
+                completion: completion
+            )
         }
     }
 

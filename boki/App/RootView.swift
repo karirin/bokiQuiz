@@ -19,7 +19,8 @@ final class ConnectivityMonitor: ObservableObject {
 
     private init() {
 #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ForceOfflineMode") {
+        if ProcessInfo.processInfo.arguments.contains("-ForceOfflineMode")
+            || ProcessInfo.processInfo.arguments.contains("-ReviewExercisePreview") {
             isConnected = false
             return
         }
@@ -105,222 +106,6 @@ struct OfflineFeatureNotice: View {
     }
 }
 
-private enum SocialFeaturesUpdateAnnouncement {
-    static let campaign = "social-features-2026-08-v2"
-    static let lastSeenCampaignKey = "lastSeenSocialFeaturesUpdateCampaign"
-}
-
-private struct SocialFeaturesUpdateView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 0) {
-            updateHeader
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
-                    hero
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("このアップデートでできること")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundColor(.primary)
-
-                        featureRow(
-                            icon: "trophy.fill",
-                            color: Color(hex: "f59e0b"),
-                            title: "週間リーグ",
-                            message: "仲間と毎週の順位を競い、上位リーグへの昇格を目指そう"
-                        )
-                        featureRow(
-                            icon: "person.2.fill",
-                            color: Color(hex: "ec4899"),
-                            title: "フレンド",
-                            message: "あいさつや応援、助っ人機能で友だちとつながろう"
-                        )
-                        featureRow(
-                            icon: "shield.fill",
-                            color: Color(hex: "10b981"),
-                            title: "ギルド",
-                            message: "仲間とギルドを作り、ミッションやギルドボスに挑戦しよう"
-                        )
-                    }
-
-                    Label("ホーム画面のボタンから、すぐに始められます", systemImage: "hand.tap.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 22)
-            }
-
-            Button {
-                dismiss()
-            } label: {
-                HStack(spacing: 8) {
-                    Text("新機能を見てみる")
-                    Image(systemName: "arrow.right")
-                }
-                .font(.system(size: 17, weight: .bold))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 15)
-                .background(
-                    LinearGradient(
-                        colors: [Color(hex: "6366f1"), Color(hex: "8b5cf6")],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: Color(hex: "6366f1").opacity(0.28), radius: 12, y: 6)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("お知らせを閉じてホーム画面を表示します")
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-        }
-        .background(
-            LinearGradient(
-                colors: [Color(hex: "f5f7ff"), Color(.systemGroupedBackground)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-        )
-    }
-
-    private var updateHeader: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("UPDATE")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .tracking(1.6)
-                    .foregroundColor(Color(hex: "6366f1"))
-                Text("アップデート情報")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(.primary)
-            }
-
-            Spacer()
-
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.secondary)
-                    .frame(width: 36, height: 36)
-                    .background(Color(.secondarySystemGroupedBackground))
-                    .clipShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("閉じる")
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 8)
-    }
-
-    private var hero: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkles")
-                    Text("NEW FEATURES")
-                }
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
-                .foregroundColor(Color(hex: "6366f1"))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color(hex: "6366f1").opacity(0.10))
-                .clipShape(Capsule())
-
-                Text("仲間と遊べる機能が\nもっと楽しくなりました")
-                    .font(.system(size: 25, weight: .heavy, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(.primary)
-
-                Text("競う・つながる・一緒に挑む")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
-
-            ZStack(alignment: .bottom) {
-                Image("SocialUpdateHomePreview")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 238)
-                    .clipped()
-
-                LinearGradient(
-                    colors: [.clear, Color.black.opacity(0.42)],
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-
-                HStack(spacing: 8) {
-                    Image(systemName: "house.fill")
-                    Text("新しいホーム画面をチェック")
-                }
-                .font(.system(size: 13, weight: .bold))
-                .foregroundColor(.white)
-                .padding(.bottom, 14)
-            }
-            .frame(height: 238)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.9), Color(hex: "6366f1").opacity(0.25)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1.5
-                    )
-            }
-            .shadow(color: Color(hex: "6366f1").opacity(0.16), radius: 18, y: 8)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func featureRow(icon: String, color: Color, title: String, message: String) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundColor(.white)
-                .frame(width: 50, height: 50)
-                .background(color.gradient)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(.primary)
-                Text(message)
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(color.opacity(0.18), lineWidth: 1)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 struct RootView: View {
     @ObservedObject var authManager: AuthManager
     @State static private var showExperienceModalPreview = false
@@ -331,12 +116,8 @@ struct RootView: View {
     @Environment(\.requestReview) var requestReview
     @Environment(\.scenePhase) var scenePhase
     let viewModel = PositionViewModel.shared
-    @State private var isShowingSocialFeaturesUpdateSheet = false
-    @State private var hasScheduledSocialFeaturesUpdateSheet = false
     @State private var isShowingOtherAppsSheet = false
     @State private var hasScheduledOtherAppsSheet = false
-    @AppStorage(SocialFeaturesUpdateAnnouncement.lastSeenCampaignKey)
-    private var lastSeenSocialFeaturesUpdateCampaign = ""
     @AppStorage(OtherAppsPromotionPreference.isSuppressedKey)
     private var isOtherAppsPromotionSuppressed = false
     @AppStorage("hasCompletedFirstLaunch")
@@ -362,24 +143,9 @@ struct RootView: View {
                                       .fraction(isSmallDevice() ? 0.95 : isiPhone12Or13() ? 0.7 : 0.7)
                 ])
         }
-        .sheet(isPresented: $isShowingSocialFeaturesUpdateSheet) {
-            SocialFeaturesUpdateView()
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-        }
         .onAppear {
-#if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-ShowSocialFeaturesUpdatePreview") {
-                isDataReady = true
-                isActive = true
-                DispatchQueue.main.async {
-                    isShowingSocialFeaturesUpdateSheet = true
-                }
-                return
-            }
-#endif
             // チュートリアルの状態に関係なく、アプリ自体の初回起動を判定する。
-            // 初回起動中にチュートリアルを完了しても、このセッションでは更新情報を表示しない。
+            // 初回起動中にチュートリアルを完了しても、このセッションでは他のアプリの案内を表示しない。
             isFirstLaunchSession = !hasCompletedFirstLaunch
             beginInitialLoad()
         }
@@ -452,7 +218,6 @@ struct RootView: View {
             guard !self.isDataReady else { return }
             self.isStartingInitialLoad = false
             self.isDataReady = true
-            scheduleOtherAppsSheetIfEligible()
             tryActivate()
         }
     }
@@ -495,36 +260,7 @@ struct RootView: View {
         if !hasCompletedFirstLaunch {
             hasCompletedFirstLaunch = true
         }
-        if !scheduleSocialFeaturesUpdateSheetIfEligible() {
-            scheduleOtherAppsSheetIfEligible()
-        }
-    }
-
-    /// 初回起動では表示せず、チュートリアル完了済みユーザーにキャンペーンごとに1回だけ表示する。
-    @discardableResult
-    private func scheduleSocialFeaturesUpdateSheetIfEligible() -> Bool {
-        guard isActive,
-              connectivity.isConnected,
-              isUserExists == true,
-              !isFirstLaunchSession,
-              UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
-              lastSeenSocialFeaturesUpdateCampaign != SocialFeaturesUpdateAnnouncement.campaign,
-              !hasScheduledSocialFeaturesUpdateSheet else { return false }
-
-        hasScheduledSocialFeaturesUpdateSheet = true
-        authManager.shouldShowLoginBonus { shouldShow in
-            let delay = shouldShow ? 10.0 : 1.0
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                guard !isFirstLaunchSession,
-                      connectivity.isConnected,
-                      isUserExists == true,
-                      !isShowingOtherAppsSheet else { return }
-
-                lastSeenSocialFeaturesUpdateCampaign = SocialFeaturesUpdateAnnouncement.campaign
-                isShowingSocialFeaturesUpdateSheet = true
-            }
-        }
-        return true
+        scheduleOtherAppsSheetIfEligible()
     }
 
     private func scheduleOtherAppsSheetIfEligible() {
@@ -532,32 +268,26 @@ struct RootView: View {
               connectivity.isConnected,
               isUserExists == true,
               !isFirstLaunchSession,
+              !InitialLearningTour.shared.needsPresentation,
               UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
               !isOtherAppsPromotionSuppressed,
+              OtherAppsPromotionPreference.isDue(),
               !hasScheduledOtherAppsSheet else { return }
 
         hasScheduledOtherAppsSheet = true
         checkLoginBonusThenShowOtherApps()
     }
     
-    /// ログインボーナスが必要か確認し、不要ならOtherAppsを表示
-    /// 必要ならログインボーナス終了後に表示されるよう遅延させる
+    /// ログインボーナスを表示する日は重ねて出さず、次回以降の起動に回す。
     private func checkLoginBonusThenShowOtherApps() {
         authManager.shouldShowLoginBonus { shouldShow in
-            if shouldShow {
-                // ログインボーナスが表示される → 3秒後に表示（ボーナス画面が閉じる頃）
-                DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) {
-                    if connectivity.isConnected, isUserExists == true {
-                        isShowingOtherAppsSheet = true
-                    }
-                }
-            } else {
-                // ログインボーナスなし → すぐ表示
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    if connectivity.isConnected, isUserExists == true {
-                        isShowingOtherAppsSheet = true
-                    }
-                }
+            guard !shouldShow else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                guard connectivity.isConnected,
+                      isUserExists == true,
+                      LaunchPromptGate.shared.claim() else { return }
+                OtherAppsPromotionPreference.recordShown()
+                isShowingOtherAppsSheet = true
             }
         }
     }

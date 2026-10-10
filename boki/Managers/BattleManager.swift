@@ -6,7 +6,7 @@
 //  勝敗結果はそのまま週間リーグのスコアに反映されます。
 //
 
-import Foundation
+import SwiftUI
 import FirebaseDatabase
 
 enum BattleCategory: String, CaseIterable, Identifiable {
@@ -20,34 +20,38 @@ enum BattleCategory: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .itPassport: return "ITパスポート"
-        case .security: return "情報セキュリティ"
-        case .fundamentalInfo: return "基本情報技術者"
-        case .appliedInfo: return "応用情報技術者"
-        case .leagueMixed: return "3試験ミックス"
+        case .itPassport: return "日商簿記3級"
+        case .security: return "税務・会社法"
+        case .fundamentalInfo: return "2級 商業簿記"
+        case .appliedInfo: return "2級 工業簿記"
+        case .leagueMixed: return "3級・2級ミックス"
         }
     }
 
+    // rawValue は保存済みの対戦データと互換を保つため、IT版の名前のまま使う。
     var questionPool: [QuizQuestion] {
         let pools: [QuizQuestion]
+        let binding = Binding.constant(false)
         switch self {
         case .itPassport:
-            pools = QuizITBasicList(isPresenting: .constant(false)).quizBeginnerList +
-                QuizITStrategyListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizITTechnologyListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizITManagementListView(isPresenting: .constant(false)).quizBeginnerList
+            pools = QuizSystemKikakuListView(isPresenting: binding).quizBeginnerList +
+                QuizITBasicList(isPresenting: binding).quizBeginnerList +
+                QuizITStrategyListView(isPresenting: binding).quizBeginnerList +
+                QuizITTechnologyListView(isPresenting: binding).quizBeginnerList
         case .security:
-            pools = QuizESsecurityListView(isPresenting: .constant(false)).quizBeginnerList
+            pools = QuizAppliedZeimuListView(isPresenting: binding).quizBeginnerList +
+                QuizInfoZeimuListView(isPresenting: binding).quizBeginnerList +
+                QuizSystemZeimuListView(isPresenting: binding).quizBeginnerList
         case .fundamentalInfo:
-            pools = QuizInfoBasicListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizInfoStrategyListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizInfoTechnologyListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizInfoManagementListView(isPresenting: .constant(false)).quizBeginnerList
+            pools = QuizInfoBasicListView(isPresenting: binding).quizBeginnerList +
+                QuizInfoStrategyListView(isPresenting: binding).quizBeginnerList +
+                QuizInfoTechnologyListView(isPresenting: binding).quizBeginnerList +
+                grade2CommercialAssetsQuestions
         case .appliedInfo:
-            pools = QuizAppliedBasicListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizAppliedStrategyListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizAppliedTechnologyListView(isPresenting: .constant(false)).quizBeginnerList +
-                QuizAppliedManagementListView(isPresenting: .constant(false)).quizBeginnerList
+            pools = QuizITManagementListView(isPresenting: binding).quizBeginnerList +
+                QuizInfoManagementListView(isPresenting: binding).quizBeginnerList +
+                QuizAppliedManagementListView(isPresenting: binding).quizBeginnerList +
+                QuizSystemUnyouHoshuListView(isPresenting: binding).quizBeginnerList
         case .leagueMixed:
             pools = BattleCategory.itPassport.questionPool +
                 BattleCategory.fundamentalInfo.questionPool +

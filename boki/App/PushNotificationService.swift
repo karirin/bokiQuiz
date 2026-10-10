@@ -8,6 +8,7 @@ import UserNotifications
 
 enum AppNotificationDestination: Equatable {
     case review
+    case dailyLearning
     case friendRequests
     case weeklyLeague
     case battleInvitations
@@ -28,8 +29,12 @@ final class AppNotificationRouter: ObservableObject {
         guard let rawType = userInfo["type"] as? String else { return }
 
         switch rawType {
+        case "initial_learning":
+            if let userID = userInfo["userID"] as? String,
+               userID != (Auth.auth().currentUser?.uid ?? InitialLearningPlanStore.localGuestID) { return }
+            pendingDestination = .dailyLearning
         case "review_due":
-            pendingDestination = .review
+            pendingDestination = userInfo["reminderKind"] as? String == "quick_quiz" ? .dailyLearning : .review
         case "friend_request":
             pendingDestination = .friendRequests
         case "battle_invite":
@@ -109,6 +114,7 @@ final class PushNotificationService: ObservableObject {
             let previousUserId = self.registeredUserId
             if let previousUserId, previousUserId != user?.uid {
                 self.removeLatestToken(from: previousUserId)
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.initialLearningReminderID])
             }
 
             if let user {
@@ -121,15 +127,35 @@ final class PushNotificationService: ObservableObject {
         }
     }
 
-    func requestAuthorization(completion: ((Bool) -> Void)? = nil) {
+    func requestAuthorization(source: String = "settings", completion: ((Bool) -> Void)? = nil) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { [weak self] granted, _ in
             DispatchQueue.main.async {
                 self?.refreshAuthorizationStatus()
+                GrowthAnalytics.logNotificationPermission(
+                    status: granted ? "authorized" : "denied",
+                    source: source
+                )
                 if granted {
                     UIApplication.shared.registerForRemoteNotifications()
                     self?.refreshRegistrationToken()
                 }
                 completion?(granted)
+            }
+        }
+    }
+
+    /// 起動時はシステム許諾ダイアログを出さず、既に許可済みの端末だけ再登録する。
+    func registerForRemoteNotificationsIfAuthorized() {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            DispatchQueue.main.async {
+                self?.authorizationStatus = settings.authorizationStatus
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral:
+                    UIApplication.shared.registerForRemoteNotifications()
+                    self?.refreshRegistrationToken()
+                default:
+                    break
+                }
             }
         }
     }
@@ -188,10 +214,81 @@ final class PushNotificationService: ObservableObject {
     }
 
     func update(_ change: (inout PushNotificationPreferences) -> Void) {
+        let previousHour = preferences.reminderHour
         var updated = preferences
         change(&updated)
         preferences = updated
+        if !updated.learning {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.initialLearningReminderID])
+            if let userId = Auth.auth().currentUser?.uid {
+                Database.database().reference().child("notificationPreferences").child(userId)
+                    .child("initialLearningReminderAt").removeValue()
+            }
+        }
         savePreferences()
+        if updated.learning, updated.reminderHour != previousHour,
+           let plan = InitialLearningPlanStore.load(userID: Auth.auth().currentUser?.uid ?? InitialLearningPlanStore.localGuestID),
+           plan.reminderDate(hour: updated.reminderHour) != nil {
+            UNUserNotificationCenter.current().getPendingNotificationRequests { [weak self] requests in
+                guard requests.contains(where: { $0.identifier == Self.initialLearningReminderID }) else { return }
+                DispatchQueue.main.async {
+                    self?.scheduleInitialLearningReminder(plan: plan, hour: updated.reminderHour) { _ in }
+                }
+            }
+        }
+    }
+
+    private static let initialLearningReminderID = "initial-learning-next-day"
+
+    /// 今日の学習が終わったら、サーバーのお誘いと当日の初回リマインドを控える。
+    func recordLearningActivity(userId: String) {
+        guard !userId.isEmpty, userId == Auth.auth().currentUser?.uid else { return }
+        Database.database().reference().child("notificationPreferences").child(userId)
+            .updateChildValues([
+                "lastLearnedAt": ServerValue.timestamp(),
+                "timeZone": TimeZone.current.identifier
+            ])
+        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            guard let request = requests.first(where: { $0.identifier == Self.initialLearningReminderID }),
+                  request.content.userInfo["userID"] as? String == userId,
+                  let trigger = request.trigger as? UNCalendarNotificationTrigger,
+                  let date = trigger.nextTriggerDate(), Calendar.current.isDateInToday(date) else { return }
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [request.identifier])
+        }
+    }
+
+    /// 最初の翌日だけ端末で予約する。無料ユーザーにも届き、サーバーの復習件数に依存しない。
+    func scheduleInitialLearningReminder(plan: InitialLearningPlan, hour: Int, completion: @escaping (Error?) -> Void) {
+        guard let date = plan.reminderDate(hour: hour) else {
+            completion(NSError(domain: "InitialLearningReminder", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "翌日の学習日は過ぎています。ホームから学習を続けられます。"]))
+            return
+        }
+        let content = UNMutableNotificationContent()
+        let userId = Auth.auth().currentUser?.uid
+        content.title = "今日も3問、少しだけ学ぼう"
+        content.body = plan.incorrectCount > 0
+            ? "最初の3問で間違えた問題を復習しましょう。ホームからすぐに始められます。"
+            : "簿記の新しい3問が待っています。ホームからすぐに始められます。"
+        content.sound = .default
+        content.userInfo = ["type": "initial_learning",
+                            "userID": userId ?? InitialLearningPlanStore.localGuestID]
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let request = UNNotificationRequest(identifier: Self.initialLearningReminderID, content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+        UNUserNotificationCenter.current().add(request) { [weak self] error in
+            DispatchQueue.main.async {
+                if error == nil, userId == Auth.auth().currentUser?.uid {
+                    self?.update { $0.learning = true; $0.reminderHour = min(23, max(6, hour)) }
+                    // 初回の翌日通知と、火曜・金曜の定期配信を同じ日に重ねない。
+                    if let userId {
+                        Database.database().reference().child("notificationPreferences").child(userId)
+                            .child("initialLearningReminderAt").setValue(date.timeIntervalSince1970 * 1_000)
+                    }
+                }
+                completion(error)
+            }
+        }
     }
 
     private func loadPreferences(userId: String) {
@@ -206,7 +303,7 @@ final class PushNotificationService: ObservableObject {
                 self.isLoadingPreferences = false
             }
             if !snapshot.exists() {
-                ref.setValue(loaded.firebaseValue)
+                ref.updateChildValues(loaded.firebaseValue)
             }
             if let latestToken = self.latestToken {
                 self.register(token: latestToken)
@@ -221,7 +318,7 @@ final class PushNotificationService: ObservableObject {
         Database.database().reference()
             .child("notificationPreferences")
             .child(userId)
-            .setValue(preferences.firebaseValue)
+            .updateChildValues(preferences.firebaseValue)
     }
 
     private static func tokenKey(_ token: String) -> String {
@@ -256,9 +353,9 @@ struct NotificationSettingsView: View {
                 }
                 .disabled(!service.preferences.learning)
             } header: {
-                Text("復習リマインド")
+                Text("学習リマインド")
             } footer: {
-                Text("復習できる問題がある日だけ、設定した時刻に1回通知します。")
+                Text("火曜・金曜の週2回、設定した時刻に学習や復習をお知らせします。その日に学習済みの場合や、ほかの通知が直前に届いた場合は控えます。初回は翌日にもお知らせします。")
             }
         }
         .navigationTitle("通知設定")

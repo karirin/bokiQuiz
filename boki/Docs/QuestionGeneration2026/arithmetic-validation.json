@@ -1,0 +1,39 @@
+{
+  "checked": 1652,
+  "mismatches": [],
+  "balancedJournalEntries": 274,
+  "journalMismatches": [],
+  "skippedUnsupportedExpressions": [
+    {
+      "id": "boki-chatgpt-20261007-practical-corporate-032",
+      "expression": "6/36=6万円",
+      "reason": "A prose label separates an earlier operand from this numeric suffix"
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-foundation-035",
+      "expression": "800万円*15%+480万円*23.2%=120万円",
+      "reason": "Right side is a compound expression, not a scalar"
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-017",
+      "expression": "550,000*10/110*80%+330,000*10/110*70%=40,000",
+      "reason": "Right side is a compound expression, not a scalar"
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-070",
+      "expression": "50,000*99%=189,500円",
+      "reason": "A prose label separates an earlier operand from this numeric suffix"
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-085",
+      "expression": "2万円*70%=1",
+      "reason": "Mixed Japanese monetary notation, such as 1万4,000円"
+    },
+    {
+      "id": "boki-chatgpt-20261007-practical-tax-095",
+      "expression": "800万円*15%+400万円*23.2%=120万円",
+      "reason": "Right side is a compound expression, not a scalar"
+    }
+  ],
+  "scope": "Explicit unparenthesized arithmetic only; does not verify accounting assumptions or rounded results."
+}

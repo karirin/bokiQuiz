@@ -343,15 +343,15 @@ struct QuizSystemUnyouHoshuListView: View {
         ),
 
         QuizQuestion(
-            question: "原価計算における標準直接材料費差異は何によって生じますか？",
+            question: "標準直接材料費と実際直接材料費との差異を分析する場合、その原因となる主な2つの要素はどれですか？",
             choices: [
-                "材料の使用量の差異",
-                "材料の価格の差異",
-                "生産量の差異",
-                "販売量の差異"
+                "材料の使用量と販売数量",
+                "材料の価格と使用量",
+                "製品の販売価格と販売量",
+                "固定費予算と販売量"
             ],
             correctAnswerIndex: 1,
-            explanation: "標準直接材料費差異は、実際の材料の価格と標準価格の差異によって生じます。"
+            explanation: "直接材料費差異は、材料価格の違いによる価格差異と、実際消費量と実際生産量に対する標準消費量の違いによる数量差異に分けて分析します。"
         ),
 
         QuizQuestion(
@@ -536,11 +536,11 @@ struct QuizSystemUnyouHoshuListView: View {
             choices: [
                 "直接材料費と直接労務費",
                 "予算と実際の費用",
-                "間接費総額と配賦基準",
+                "間接費総額と配賦基準の総量",
                 "固定費と変動費"
             ],
-            correctAnswerIndex: 3,
-            explanation: "間接費配賦率は、間接費総額を配賦基準で割って計算されます。"
+            correctAnswerIndex: 2,
+            explanation: "間接費配賦率は、間接費総額を配賦基準の総量で割って計算します。予定配賦率であれば、予定間接費総額と予定操業度などを用います。"
         ),
         QuizQuestion(
             question: "原価計算における損益分岐点分析の主な目的は何ですか？",
@@ -616,13 +616,13 @@ struct QuizSystemUnyouHoshuListView: View {
         QuizQuestion(
             question: "変動費率を計算するために必要な要素はどれですか？",
             choices: [
-                "固定費",
-                "変動費",
-                "総費用",
-                "販売価格"
+                "固定費と売上高",
+                "変動費と売上高",
+                "総費用と固定費",
+                "販売価格と固定費"
             ],
             correctAnswerIndex: 1,
-            explanation: "変動費率は、総費用に占める変動費の割合を示します。"
+            explanation: "変動費率は変動費÷売上高で計算します。総費用に占める変動費の割合ではありません。"
         ),
 
         QuizQuestion(
@@ -663,10 +663,10 @@ struct QuizSystemUnyouHoshuListView: View {
         QuizQuestion(
             question: "固定費と変動費の違いは何ですか？",
             choices: [
-                "生産量に応じて変動する費用と、生産量に関わらず一定の費用",
-                "製品の原材料費と労務費",
-                "営業費と販売費",
-                "直接材料費と間接材料費"
+                "固定費は操業度が変わっても関連範囲内では総額が一定で、変動費は操業度に比例して総額が変動する",
+                "固定費は製品の原材料費で、変動費は工場の家賃である",
+                "固定費は営業費で、変動費は販売費である",
+                "固定費は操業度に比例して総額が変動し、変動費は総額が一定である"
             ],
             correctAnswerIndex: 0,
             explanation: "固定費は生産量に関わらず一定の費用（例：家賃）、変動費は生産量に応じて変動する費用（例：原材料費）です。"
@@ -697,18 +697,18 @@ struct QuizSystemUnyouHoshuListView: View {
         ),
 
         QuizQuestion(
-            question: "直接配賦法とは何ですか？",
+            question: "部門別原価計算における補助部門費の直接配賦法とはどれですか？",
             choices: [
-                "直接費を製品に配賦する方法",
-                "間接費を直接配賦する方法",
-                "管理費を各部門に直接配賦する方法",
-                "営業費を製品に直接配賦する方法"
+                "補助部門相互の用役提供をすべて反復計算する方法",
+                "補助部門相互の用役提供を考慮せず、補助部門費を製造部門に直接配賦する方法",
+                "直接材料費だけを補助部門に配賦する方法",
+                "販売費を製造部門に配賦する方法"
             ],
             correctAnswerIndex: 1,
-            explanation: "直接配賦法は、間接費を直接的に製品や部門に配賦する方法です。"
+            explanation: "直接配賦法では、補助部門相互間の用役提供を無視し、補助部門費を製造部門へ直接配賦します。階梯式配賦法や相互配賦法とは補助部門相互の用役提供の扱いが異なります。"
         )
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CostDirect + ChatGPTBookkeeping2026Questions.grade2CostDirect
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

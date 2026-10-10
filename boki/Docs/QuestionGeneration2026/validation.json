@@ -1,0 +1,241 @@
+{
+  "imported": true,
+  "categories": 21,
+  "questions": 2100,
+  "integratedCategories": 21,
+  "integratedQuestions": 2100,
+  "existingQuestionsChecked": 3454,
+  "results": [
+    {
+      "slug": "g3-foundation",
+      "route": "grade3Foundation",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "1": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g3-journal",
+      "route": "grade3Journal",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "0": 25,
+        "1": 25,
+        "3": 25
+      }
+    },
+    {
+      "slug": "g3-books",
+      "route": "grade3Books",
+      "count": 100,
+      "distribution": {
+        "0": 25,
+        "2": 25,
+        "1": 25,
+        "3": 25
+      }
+    },
+    {
+      "slug": "g3-books-practice",
+      "route": "grade3BooksPractice",
+      "count": 100,
+      "distribution": {
+        "3": 25,
+        "2": 25,
+        "0": 25,
+        "1": 25
+      }
+    },
+    {
+      "slug": "g3-closing",
+      "route": "grade3Closing",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "1": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g3-closing-practice",
+      "route": "grade3ClosingPractice",
+      "count": 100,
+      "distribution": {
+        "1": 25,
+        "3": 25,
+        "2": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g2-journal",
+      "route": "grade2CommercialJournal",
+      "count": 100,
+      "distribution": {
+        "3": 25,
+        "2": 25,
+        "0": 25,
+        "1": 25
+      }
+    },
+    {
+      "slug": "g2-journal-practice",
+      "route": "grade2CommercialJournalPractice",
+      "count": 100,
+      "distribution": {
+        "3": 25,
+        "0": 25,
+        "2": 25,
+        "1": 25
+      }
+    },
+    {
+      "slug": "g2-assets",
+      "route": "grade2CommercialAssets",
+      "count": 100,
+      "distribution": {
+        "1": 25,
+        "3": 25,
+        "0": 25,
+        "2": 25
+      }
+    },
+    {
+      "slug": "g2-consolidation",
+      "route": "grade2CommercialConsolidation",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "1": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g2-books",
+      "route": "grade2CommercialBooks",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "0": 25,
+        "3": 25,
+        "1": 25
+      }
+    },
+    {
+      "slug": "g2-books-practice",
+      "route": "grade2CommercialBooksPractice",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "0": 25,
+        "1": 25
+      }
+    },
+    {
+      "slug": "g2-closing",
+      "route": "grade2CommercialClosing",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "1": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g2-comprehensive",
+      "route": "grade2CommercialComprehensive",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "1": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g2-cost-foundation",
+      "route": "grade2CostFoundation",
+      "count": 100,
+      "distribution": {
+        "1": 25,
+        "0": 25,
+        "3": 25,
+        "2": 25
+      }
+    },
+    {
+      "slug": "g2-cost-management",
+      "route": "grade2CostManagement",
+      "count": 100,
+      "distribution": {
+        "0": 25,
+        "1": 25,
+        "3": 25,
+        "2": 25
+      }
+    },
+    {
+      "slug": "g2-cost-overhead",
+      "route": "grade2CostOverhead",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "3": 25,
+        "1": 25,
+        "0": 25
+      }
+    },
+    {
+      "slug": "g2-cost-direct",
+      "route": "grade2CostDirect",
+      "count": 100,
+      "distribution": {
+        "3": 25,
+        "0": 25,
+        "1": 25,
+        "2": 25
+      }
+    },
+    {
+      "slug": "practical-foundation",
+      "route": "practicalTaxFoundation",
+      "count": 100,
+      "distribution": {
+        "3": 25,
+        "2": 25,
+        "0": 25,
+        "1": 25
+      }
+    },
+    {
+      "slug": "practical-tax",
+      "route": "practicalTax",
+      "count": 100,
+      "distribution": {
+        "3": 25,
+        "1": 25,
+        "0": 25,
+        "2": 25
+      }
+    },
+    {
+      "slug": "practical-corporate",
+      "route": "practicalCorporate",
+      "count": 100,
+      "distribution": {
+        "2": 25,
+        "0": 25,
+        "3": 25,
+        "1": 25
+      }
+    }
+  ]
+}

@@ -36,15 +36,15 @@ struct QuizSystemSekkeiListView: View {
         ),
 
         QuizQuestion(
-        question: "次のうち、決算整理仕訳として正しいものはどれですか？",
+        question: "決算にあたり、当期に発生した支払利息のうち未払いの部分を計上する。正しい決算整理仕訳はどれですか？",
         choices: [
-        "借方 減価償却累計額／貸方 減価償却費",
-        "借方 前払費用／貸方 費用",
-        "借方 費用／貸方 未払費用",
-        "借方 売掛金／貸方 売上高"
+        "借方 未払利息／貸方 支払利息",
+        "借方 前払利息／貸方 支払利息",
+        "借方 支払利息／貸方 未払利息",
+        "借方 支払利息／貸方 現金"
         ],
         correctAnswerIndex: 2,
-        explanation: "「借方 費用／貸方 未払費用」が正しい決算整理仕訳です。他の選択肢は決算整理仕訳として不適切です。"
+        explanation: "当期に発生した利息は支払利息として借方に計上し、未払いの金額は負債である未払利息として貸方に計上します。現金はまだ支払っていません。"
         ),
 
         QuizQuestion(
@@ -543,15 +543,15 @@ struct QuizSystemSekkeiListView: View {
         explanation: "「受取利息」は営業外収益に該当します。他の選択肢は営業外収益には該当しません。"
         ),
         QuizQuestion(
-        question: "次のうち、棚卸資産に含まれないものはどれですか？",
+        question: "次のうち、通常の製造業において棚卸資産に含まれないものはどれですか？",
         choices: [
         "商品",
         "製品",
         "原材料",
-        "仕掛品"
+        "機械装置"
         ],
         correctAnswerIndex: 3,
-        explanation: "「仕掛品」は棚卸資産に含まれません。他の選択肢はすべて棚卸資産に含まれます。"
+        explanation: "商品、製品、原材料、仕掛品は棚卸資産です。製造のために継続して使用する機械装置は有形固定資産であり、棚卸資産には含まれません。"
         ),
 
         QuizQuestion(
@@ -720,7 +720,7 @@ struct QuizSystemSekkeiListView: View {
         explanation: "流動負債には「短期借入金」が含まれます。「社債」や「長期借入金」は固定負債、「資本金」は純資産です。"
         ),
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade3ClosingPractice + ChatGPTBookkeeping2026Questions.grade3ClosingPractice + grade3ClosingComprehensiveQuestions
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

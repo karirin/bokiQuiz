@@ -9,6 +9,42 @@ import SwiftUI
 
 enum OtherAppsPromotionPreference {
     static let isSuppressedKey = "otherAppsPromotion.isSuppressed"
+    static let lastShownAtKey = "otherAppsPromotion.lastShownAt"
+    /// 毎回の起動で表示すると離脱につながるため、表示間隔を空ける。
+    static let minimumInterval: TimeInterval = 3 * 24 * 60 * 60
+
+    static func isDue(now: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
+        guard let lastShownAt = defaults.object(forKey: lastShownAtKey) as? Date else { return true }
+        return now.timeIntervalSince(lastShownAt) >= minimumInterval
+    }
+
+    static func recordShown(now: Date = Date(), defaults: UserDefaults = .standard) {
+        defaults.set(now, forKey: lastShownAtKey)
+    }
+}
+
+/// 起動1回あたりに出す販促系ポップアップ（更新告知・他アプリ宣伝・課金画面・レビュー依頼・ヘルプ）を1つまでに制限する。
+/// ログインボーナスは報酬のため対象外。メインスレッドからのみ呼び出す。
+final class LaunchPromptGate {
+    static let shared = LaunchPromptGate()
+
+    private var hasPresentedPrompt = false
+    private var countedKeys = Set<String>()
+
+    private init() {}
+
+    /// このプロセスでまだ販促ポップアップを出していなければ枠を確保して true を返す。
+    func claim() -> Bool {
+        guard !hasPresentedPrompt else { return false }
+        hasPresentedPrompt = true
+        return true
+    }
+
+    /// 起動回数カウンタを起動ごとに1回だけ進めるための判定。
+    /// ホームタブへ戻るたびに onAppear が呼ばれても数え直さない。
+    func shouldCountLaunch(for key: String) -> Bool {
+        countedKeys.insert(key).inserted
+    }
 }
 
 struct OtherAppsPromotionView: View {
@@ -40,7 +76,7 @@ struct OtherAppsPromotionView: View {
                         Label("今後は表示しない", systemImage: "eye.slash")
                             .font(.system(size: 15, weight: .semibold))
 
-                        Text("オンにすると次回の起動時から表示しません")
+                        Text("オンにすると今後は自動で表示しません")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

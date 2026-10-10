@@ -623,6 +623,7 @@ struct TutorialSpotlight: View {
     var accent: [Color] = [Color(hex: "667eea"), Color(hex: "764ba2")]
     var placement: Placement = .auto
     let onSkip: () -> Void
+    var onAdvance: (() -> Void)? = nil
 
     /// tutorialNum 1〜7 に対応する。
     static let defaultTotalSteps = 7
@@ -647,7 +648,17 @@ struct TutorialSpotlight: View {
 
             ZStack {
                 scrim(midX: midX, midY: midY, width: width, height: height)
+                    .allowsHitTesting(false)
                 ring(midX: midX, midY: midY, width: width, height: height)
+
+                if let onAdvance {
+                    Button(action: onAdvance) {
+                        Color.clear
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("次へ")
+                }
 
                 VStack(spacing: 0) {
                     if below {
@@ -665,6 +676,7 @@ struct TutorialSpotlight: View {
                 .padding(.horizontal, 20)
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared ? 0 : (below ? 12 : -12))
+                .allowsHitTesting(false)
 
                 skipButton
             }

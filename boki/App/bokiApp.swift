@@ -28,6 +28,8 @@ final class AdvertisingPrivacyCoordinator {
 
     private var state: State = .idle
     private var pendingActions: [() -> Void] = []
+    // 初回の3問と通知案内が終わるまで、ATTで学習を中断しない。
+    var isInitialLearningActive = false
 
     var isReady: Bool {
         state == .ready
@@ -38,6 +40,10 @@ final class AdvertisingPrivacyCoordinator {
     /// アプリがアクティブになったタイミングで ATT を提示する。
     func prepareIfPossible() {
         guard state == .idle,
+              UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
+              !UserDefaults.standard.bool(forKey: "onboarding.needsNameRegistration"),
+              !isInitialLearningActive,
+              !InitialLearningTour.shared.needsPresentation,
               UIApplication.shared.applicationState == .active else {
             return
         }
@@ -89,8 +95,8 @@ final class AdvertisingPrivacyCoordinator {
 }
 
 enum NotificationPermissionCoordinator {
-    static func requestAuthorizationAndRegister() {
-        PushNotificationService.shared.requestAuthorization()
+    static func requestAuthorizationAndRegister(source: String = "unknown") {
+        PushNotificationService.shared.requestAuthorization(source: source)
     }
 }
 
@@ -137,6 +143,7 @@ private enum DebugReviewDataSeeder {
         }
     }
 }
+
 #endif
 
 class AppDelegate: NSObject, UIApplicationDelegate {
@@ -149,7 +156,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = self
 
         if UserDefaults.standard.bool(forKey: "hasSeenTutorial") {
-            NotificationPermissionCoordinator.requestAuthorizationAndRegister()
+            PushNotificationService.shared.registerForRemoteNotificationsIfAuthorized()
         }
 
         Messaging.messaging().token { token, error in
@@ -205,6 +212,8 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
+        let notificationType = userInfo["type"] as? String ?? "unknown"
+        GrowthAnalytics.logNotificationOpen(type: notificationType)
         Task { @MainActor in
             AppNotificationRouter.shared.handle(userInfo: userInfo)
         }
@@ -221,6 +230,7 @@ struct bokiApp: App {
     
     init() {
         FirebaseApp.configure()
+        _ = InterstitialOpportunityCoordinator.shared
         authManager = AuthManager.shared
         PushNotificationService.shared.start()
 #if DEBUG
@@ -230,9 +240,36 @@ struct bokiApp: App {
     
     var body: some Scene {
         WindowGroup {
-            RootView(authManager: authManager)
+            launchContent
                 .environmentObject(appState)
                 .environmentObject(connectivity)
         }
+    }
+
+    @ViewBuilder
+    private var launchContent: some View {
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-InitialLearningPreview") {
+            InitialLearningPreview(startsAtResult: ProcessInfo.processInfo.arguments.contains("-InitialLearningResult"))
+        } else if ProcessInfo.processInfo.arguments.contains("-LearningTourAnswersPreview") {
+            LearningTourAnswersPreview()
+        } else if ProcessInfo.processInfo.arguments.contains("-DeveloperSettingsPreview") {
+            SettingView()
+        } else if ProcessInfo.processInfo.arguments.contains("-AppUpdatePreview") {
+            AppUpdatePreview()
+        } else if ProcessInfo.processInfo.arguments.contains("-SlimeLoadingPreview") {
+            SlimeLoadingDebugPreview()
+        } else if ProcessInfo.processInfo.arguments.contains("-WeaknessCoursePreview") {
+            WeaknessCoursePreview()
+        } else if ProcessInfo.processInfo.arguments.contains("-LearningAnalysisPreview") {
+            LearningAnalysisPreview()
+        } else if ProcessInfo.processInfo.arguments.contains("-ReviewExercisePreview") {
+            ReviewExercisePreview()
+        } else {
+            RootView(authManager: authManager)
+        }
+#else
+        RootView(authManager: authManager)
+#endif
     }
 }

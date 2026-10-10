@@ -23,9 +23,12 @@ struct HelpModalView: View {
     @State private var scale: CGFloat = 0.85
     @State private var opacity: Double = 0
     @State private var isSubmitting: Bool = false
+    @State private var hasRecordedOptOut = false
+    private let optOutAction: (() -> Void)?
     
-    init(isPresented: Binding<Bool>) {
+    init(isPresented: Binding<Bool>, optOutAction: (() -> Void)? = nil) {
         self._isPresented = isPresented
+        self.optOutAction = optOutAction
         UITextView.appearance().backgroundColor = .clear
     }
     
@@ -225,9 +228,7 @@ struct HelpModalView: View {
         generateHapticFeedback()
         isSubmitting = true
         
-        if toggle {
-            authManager.optOutOfCurrentFeedbackPrompts()
-        }
+        recordOptOutIfNeeded()
         
         authManager.updateContact(userId: authManager.currentUserId!, newContact: text) { success in
             isSubmitting = false
@@ -240,9 +241,7 @@ struct HelpModalView: View {
     private func dismissModal() {
         generateHapticFeedback()
         
-        if toggle {
-            authManager.optOutOfCurrentFeedbackPrompts()
-        }
+        recordOptOutIfNeeded()
         
         withAnimation(.easeOut(duration: 0.2)) {
             scale = 0.85
@@ -256,6 +255,16 @@ struct HelpModalView: View {
     
     func isSmallDevice() -> Bool {
         return UIScreen.main.bounds.width < 390
+    }
+
+    private func recordOptOutIfNeeded() {
+        guard toggle, !hasRecordedOptOut else { return }
+        hasRecordedOptOut = true
+        if let optOutAction {
+            optOutAction()
+        } else {
+            authManager.optOutOfCurrentFeedbackPrompts()
+        }
     }
 }
 

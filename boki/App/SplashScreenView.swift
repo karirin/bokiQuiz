@@ -223,9 +223,26 @@ private struct SplashCompanionLayer: View {
 }
 
 struct SplashScreenView: View {
-    // RootViewとの互換性を保つ。今回の演出では専用イラスト5体を表示する。
+    // RootViewとの互換性を保つ。現在の演出（スライム・バウンス）では使わない。
     let party: [String]
-    /// 開発者モードのプレビューから特定パターンを強制表示するための指定。
+    /// 個別のプレビューでロゴの表示パターンを指定するための値。
+    let logoStyleOverride: SplashLogoStyle?
+
+    init(party: [String] = [], logoStyleOverride: SplashLogoStyle? = nil) {
+        self.party = party
+        self.logoStyleOverride = logoStyleOverride
+    }
+
+    var body: some View {
+        SlimeBounceSplashView()
+    }
+}
+
+/// 以前の起動演出（背景画像＋仲間5体が飛び込む）。
+struct LegacyAdventureSplashView: View {
+    // 専用イラスト5体を表示する。
+    let party: [String]
+    /// 個別のプレビューでロゴの表示パターンを指定するための値。
     let logoStyleOverride: SplashLogoStyle?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -417,120 +434,14 @@ struct SplashScreenView: View {
     }
 }
 
-#if DEBUG
-/// 開発者モード専用。ロゴ文字の全パターンを並べて確認する。
-struct SplashLogoStyleDeveloperView: View {
-    @State private var previewingStyle: SplashLogoStyle?
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Text("起動時は「クリーン白抜き」を使用します。各カードをタップすると、実際のスプラッシュ演出でほかの案も確認できます。")
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
-
-                ForEach(SplashLogoStyle.allCases) { style in
-                    styleCard(for: style)
-                }
-            }
-            .padding(16)
-        }
-        .navigationTitle("スプラッシュロゴ")
-        .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(item: $previewingStyle) { style in
-            ZStack(alignment: .topTrailing) {
-                SplashScreenView(logoStyleOverride: style)
-
-                Button {
-                    previewingStyle = nil
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 30))
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, .black.opacity(0.4))
-                        .padding(20)
-                }
-                .accessibilityLabel("プレビューを閉じる")
-            }
-        }
-    }
-
-    private func styleCard(for style: SplashLogoStyle) -> some View {
-        let isSelected = style == .cleanWhite
-
-        return VStack(spacing: 0) {
-            ZStack {
-                Color(red: 0.12, green: 0.58, blue: 0.94)
-
-                Image("SplashAdventureBackground")
-                    .resizable()
-                    .scaledToFill()
-
-                SplashLogoText(style: style, maxWidth: .infinity, fontSize: 34)
-            }
-            .frame(height: 132)
-            .clipped()
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    previewingStyle = style
-                } label: {
-                    Label("プレビュー", systemImage: "play.fill")
-                        .font(.system(size: 11, weight: .semibold))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(.ultraThinMaterial, in: Capsule())
-                }
-                .buttonStyle(PlainButtonStyle())
-                .padding(8)
-            }
-
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 18))
-                    .foregroundColor(isSelected ? Color(hex: "ff6b6b") : .secondary.opacity(0.5))
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(style.displayName)
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.primary)
-
-                    Text(style.spec)
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 0)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // ロゴ画像部分を含めたカード全体でプレビューできるようにする。
-        .contentShape(Rectangle())
-        .onTapGesture {
-            previewingStyle = style
-        }
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(isSelected ? Color(hex: "ff6b6b") : .clear, lineWidth: 2)
-        )
-        .accessibilityElement(children: .contain)
-    }
-}
-#endif
-
-struct SplashScreenView_Previews: PreviewProvider {
+struct LegacyAdventureSplashView_Previews: PreviewProvider {
     static var previews: some View {
         Group {
-            SplashScreenView()
+            LegacyAdventureSplashView()
                 .previewDevice("iPhone SE (3rd generation)")
                 .previewDisplayName("iPhone SE")
 
-            SplashScreenView()
+            LegacyAdventureSplashView()
                 .previewDevice("iPhone 15 Pro")
                 .previewDisplayName("iPhone 15 Pro")
         }

@@ -716,7 +716,7 @@ struct QuizInfoManagementListView: View {
                 "700円",
                 "750円"
             ],
-            correctAnswerIndex: 2,
+            correctAnswerIndex: 1,
             explanation: "製品Bの総原価は直接材料費300円、直接労務費200円、製造間接費150円を合計した650円です。"
         ),
         QuizQuestion(
@@ -763,7 +763,7 @@ struct QuizInfoManagementListView: View {
             correctAnswerIndex: 2,
             explanation: "原価計算の目的には、製品の原価算定やコスト管理のためのデータ提供が含まれますが、税務申告書の作成は含まれません。"
         )
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CostManagement + ChatGPTBookkeeping2026Questions.grade2CostManagement
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared

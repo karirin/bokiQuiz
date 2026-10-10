@@ -429,7 +429,7 @@ struct BattleChallengeSheet: View {
 
             ruleRow(
                 icon: "books.vertical.fill",
-                text: "ITパスポート・基本情報・応用情報からランダム出題"
+                text: "簿記3級・2級からランダム出題"
             )
             ruleRow(
                 icon: "checkmark.circle.fill",

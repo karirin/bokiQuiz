@@ -78,17 +78,6 @@ struct QuizInfoZeimuListView: View {
             explanation: "国外取引は消費税の課税対象外です。"
         ),
         QuizQuestion(
-            question: "法人税の申告書に記載する減価償却費の計算方法はどれですか？",
-            choices: [
-                "定額法",
-                "定率法",
-                "両方の方法を選択可能",
-                "定額法のみ"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "法人税の申告書に記載する減価償却費は、定額法と定率法の両方の方法を選択可能です。"
-        ),
-        QuizQuestion(
             question: "青色申告特別控除を受けるための要件に該当しないものはどれですか？",
             choices: [
                 "複式簿記で記帳する",
@@ -186,17 +175,6 @@ struct QuizInfoZeimuListView: View {
             ],
             correctAnswerIndex: 1,
             explanation: "固定資産税は、租税公課として計上される費用です。"
-        ),
-        QuizQuestion(
-            question: "法人税の中間申告は通常、事業年度開始後何ヶ月以内に行いますか？",
-            choices: [
-                "3ヶ月以内",
-                "6ヶ月以内",
-                "9ヶ月以内",
-                "12ヶ月以内"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "法人税の中間申告は通常、事業年度開始後6ヶ月以内に行います。"
         ),
         QuizQuestion(
             question: "税務調査において、税務署が確認する主な帳簿はどれですか？",
@@ -298,17 +276,6 @@ struct QuizInfoZeimuListView: View {
             explanation: "法人税の前払金は、前払法人税として記録されます。"
         ),
         QuizQuestion(
-            question: "消費税の課税事業者が行う税額控除の対象となるのは次のうちどれですか？",
-            choices: [
-                "課税売上に対する仕入税額",
-                "非課税売上に対する仕入税額",
-                "免税売上に対する仕入税額",
-                "全ての売上に対する仕入税額"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "消費税の課税事業者は、課税売上に対する仕入税額を税額控除の対象とします。"
-        ),
-        QuizQuestion(
             question: "法人税の確定申告において、繰越欠損金を控除するために必要な条件は次のうちどれですか？",
             choices: [
                 "当期の所得が黒字であること",
@@ -329,17 +296,6 @@ struct QuizInfoZeimuListView: View {
             ],
             correctAnswerIndex: 2,
             explanation: "租税特別措置法に基づく中小企業の特別償却の対象となるのは機械装置です。"
-        ),
-        QuizQuestion(
-            question: "所得税の確定申告において、医療費控除の適用を受けるために必要な証拠書類はどれですか？",
-            choices: [
-                "医療費の領収書",
-                "医師の診断書",
-                "病院の診療明細書",
-                "全ての証拠書類が必要"
-            ],
-            correctAnswerIndex: 3,
-            explanation: "医療費控除の適用を受けるためには、医療費の領収書、医師の診断書、病院の診療明細書など全ての証拠書類が必要です。"
         ),
         QuizQuestion(
             question: "法人税法における繰越欠損金の繰越期間は通常何年間ですか？",
@@ -364,72 +320,6 @@ struct QuizInfoZeimuListView: View {
             explanation: "消費税の納付が免除されるのは、年商が1,000万円以下の事業者です。"
         ),
         QuizQuestion(
-            question: "法人税の申告書に記載する減価償却費の計算方法はどれですか？",
-            choices: [
-                "定額法",
-                "定率法",
-                "両方の方法を選択可能",
-                "定額法のみ"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "法人税の申告書に記載する減価償却費は、定額法と定率法の両方の方法を選択可能です。"
-        ),
-        QuizQuestion(
-            question: "青色申告特別控除を受けるための要件に該当しないものはどれですか？",
-            choices: [
-                "複式簿記で記帳する",
-                "事業所得がある",
-                "簡易帳簿で記帳する",
-                "確定申告を期限内に行う"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "青色申告特別控除を受けるためには、複式簿記で記帳する必要があります。簡易帳簿で記帳することは要件に該当しません。"
-        ),
-        QuizQuestion(
-            question: "個人事業主が確定申告を行う際、所得税の計算に必要な書類はどれですか？",
-            choices: [
-                "青色申告決算書",
-                "貸借対照表",
-                "棚卸表",
-                "源泉徴収票"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "個人事業主が所得税の確定申告を行う際には、青色申告決算書が必要です。"
-        ),
-        QuizQuestion(
-            question: "法人税の中間申告は通常、事業年度開始後何ヶ月以内に行いますか？",
-            choices: [
-                "3ヶ月以内",
-                "6ヶ月以内",
-                "9ヶ月以内",
-                "12ヶ月以内"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "法人税の中間申告は通常、事業年度開始後6ヶ月以内に行います。"
-        ),
-        QuizQuestion(
-            question: "税務上、棚卸資産の評価方法として認められているのはどれですか？",
-            choices: [
-                "先入先出法",
-                "後入先出法",
-                "平均原価法",
-                "全ての方法が認められる"
-            ],
-            correctAnswerIndex: 3,
-            explanation: "税務上、棚卸資産の評価方法として先入先出法、後入先出法、平均原価法が認められています。"
-        ),
-        QuizQuestion(
-            question: "法人税の確定申告書の提出期限を延長するために必要な手続きはどれですか？",
-            choices: [
-                "税務署への事前申請",
-                "税理士への依頼",
-                "税務署からの指示",
-                "特別な手続きは不要"
-            ],
-            correctAnswerIndex: 0,
-            explanation: "法人税の確定申告書の提出期限を延長するためには、税務署への事前申請が必要です。"
-        ),
-        QuizQuestion(
             question: "租税特別措置法に基づく中小企業の特別償却の対象となる資産はどれですか？",
             choices: [
                 "土地",
@@ -439,17 +329,6 @@ struct QuizInfoZeimuListView: View {
             ],
             correctAnswerIndex: 3,
             explanation: "租税特別措置法に基づく中小企業の特別償却の対象となるのは機械装置です。"
-        ),
-        QuizQuestion(
-            question: "所得税の確定申告において、医療費控除の適用を受けるために必要な証拠書類はどれですか？",
-            choices: [
-                "医療費の領収書",
-                "医師の診断書",
-                "病院の診療明細書",
-                "全ての証拠書類が必要"
-            ],
-            correctAnswerIndex: 3,
-            explanation: "医療費控除の適用を受けるためには、医療費の領収書、医師の診断書、病院の診療明細書など全ての証拠書類が必要です。"
         ),
         QuizQuestion(
             question: "消費税の課税対象となる取引は次のうちどれですか？",
@@ -472,39 +351,6 @@ struct QuizInfoZeimuListView: View {
             ],
             correctAnswerIndex: 3,
             explanation: "利益剰余金を次の事業年度に繰り越すことを「繰越利益剰余金」と言います。"
-        ),
-        QuizQuestion(
-            question: "税務調査において、税務署が確認する主な帳簿はどれですか？",
-            choices: [
-                "売上帳",
-                "仕訳帳",
-                "総勘定元帳",
-                "現金出納帳"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "税務調査においては、総勘定元帳が主に確認されます。"
-        ),
-        QuizQuestion(
-            question: "法人税の申告において、税額控除を受けるために必要な手続きはどれですか？",
-            choices: [
-                "申告書に記載する",
-                "税務署に事前に申請する",
-                "税理士に依頼する",
-                "納税猶予を申請する"
-            ],
-            correctAnswerIndex: 1,
-            explanation: "税額控除を受けるためには、税務署に事前に申請する必要があります。"
-        ),
-        QuizQuestion(
-            question: "青色申告特別控除を受けるために必要な要件の一つはどれですか？",
-            choices: [
-                "現金主義で記帳する",
-                "単式簿記で記帳する",
-                "複式簿記で記帳する",
-                "日計表を作成する"
-            ],
-            correctAnswerIndex: 2,
-            explanation: "青色申告特別控除を受けるためには、複式簿記で記帳する必要があります。"
         ),
         QuizQuestion(
             question: "法人税の確定申告書の提出期限は、通常事業年度終了後何ヶ月以内ですか？",
@@ -782,7 +628,7 @@ struct QuizInfoZeimuListView: View {
             explanation: "法人税法において、広告宣伝費は損金算入される費用です。"
         ),
         QuizQuestion(
-            question: "決算整理仕訳で、当期純利益を計算するために必要な項目はどれですか？",
+            question: "当期純利益の計算において、総収益から差し引く項目はどれですか？",
             choices: [
                 "売上高",
                 "費用",
@@ -838,7 +684,7 @@ struct QuizInfoZeimuListView: View {
         ),
 
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.practicalTax + ChatGPTBookkeeping2026Questions.practicalTax
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager()

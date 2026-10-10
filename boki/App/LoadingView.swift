@@ -265,9 +265,11 @@ struct ModernSplashScreen: View {
                 
                 // Title
                 VStack(spacing: 8) {
-                    Image("ITクエスト文字")
-                        .resizable()
-                        .scaledToFit()
+                    Text("簿記クエスト")
+                        .font(.system(size: 34, weight: .heavy, design: .rounded))
+                        .foregroundColor(Color(white: 0.33))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .frame(width: 200, height: 50)
                         .opacity(titleOpacity)
                         .offset(y: titleOffset)

@@ -214,15 +214,15 @@ struct QuizAppliedManagementListView: View {
         ),
 
         QuizQuestion(
-            question: "製造間接費の配賦において、次のうち最も適切な配賦基準はどれですか？",
+            question: "機械による加工が中心の製造部門で、製造間接費は機械の運転時間に応じて発生すると見込まれる。最も合理的な配賦基準はどれですか？",
             choices: [
                 "売上高",
                 "直接材料費",
                 "機械稼働時間",
                 "完成品の数量"
             ],
-            correctAnswerIndex: 3,
-            explanation: "製造間接費は通常、機械稼働時間や直接労務時間を基準にして配賦されます。"
+            correctAnswerIndex: 2,
+            explanation: "製造間接費の発生と機械の運転時間に関連があるため、この条件では機械稼働時間を配賦基準とするのが合理的です。配賦基準は製造工程や費用の発生原因に応じて選びます。"
         ),
         QuizQuestion(
             question: "製造間接費の配賦基準として次のうち適切でないものはどれですか？",
@@ -696,7 +696,7 @@ struct QuizAppliedManagementListView: View {
             correctAnswerIndex: 0,
             explanation: "損益分岐点の売上高は、変動費率と固定費を使用して計算されます。"
         )
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CostOverhead + ChatGPTBookkeeping2026Questions.grade2CostOverhead
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared
@@ -704,7 +704,9 @@ struct QuizAppliedManagementListView: View {
 
     init(isPresenting: Binding<Bool>) {
         _isPresenting = isPresenting
-        _shuffledQuizList = State(initialValue: quizBeginnerList.shuffled())
+        _shuffledQuizList = State(
+            initialValue: (quizBeginnerList + grade2CostElementsOverheadQuestions).shuffled()
+        )
     }
     @StateObject var sharedInterstitial = Interstitial()
     var body: some View {

@@ -74,7 +74,7 @@ struct QuizBossView: View {
     @State private var navigateToQuizResult = false
     @ObservedObject var interstitial: Interstitial
 //        @EnvironmentObject var appState: AppState
-    @StateObject var appState = AppState()
+    @ObservedObject var appState = AppState.shared
     @State private var rewardFlag: Int = 0
     
     

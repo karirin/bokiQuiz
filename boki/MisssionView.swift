@@ -51,9 +51,7 @@ struct MissionView: View {
             .ignoresSafeArea()
 
             if isLoading {
-                VStack {
-                    CustomSpinner5()
-                }
+                SlimeFullScreenLoadingView()
             } else {
                 VStack(spacing: 0) {
                     // カテゴリタブ

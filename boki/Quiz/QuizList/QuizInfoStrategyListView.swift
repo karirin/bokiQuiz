@@ -617,7 +617,7 @@ struct QuizInfoStrategyListView: View {
       "従業員の給与を計算するため",
       "経営者の個人資産を記録するため"
     ],
-    correctAnswerIndex: 2,
+    correctAnswerIndex: 0,
     explanation: "総勘定元帳は、勘定科目ごとに取引を集計するために記入されます。これにより、各勘定科目の残高や取引履歴を明確に把握することができます。"
         ),
         QuizQuestion(
@@ -628,7 +628,7 @@ struct QuizInfoStrategyListView: View {
       "現金出納の管理を行うため",
       "全ての取引を一元的に記録するため"
     ],
-    correctAnswerIndex: 1,
+    correctAnswerIndex: 0,
     explanation: "補助元帳は、特定の取引について詳細に記録するために使います。これにより、仕訳帳や総勘定元帳だけでは管理しきれない詳細情報を補完することができます。"
         ),
         QuizQuestion(
@@ -639,41 +639,41 @@ struct QuizInfoStrategyListView: View {
       "固定資産の減価償却",
       "従業員の労働時間"
     ],
-    correctAnswerIndex: 3,
+    correctAnswerIndex: 0,
     explanation: "現金出納帳には、現金の受け取りと支払いに関する内容を記録します。これにより、現金の流れを正確に管理することができます。"
         ),
         QuizQuestion(
     question: "試算表の目的は何ですか？",
     choices: [
-      "帳簿の記録が正しいかどうかを確認するため",
+      "各勘定の借方・貸方を集計し、貸借の一致を確認するため",
       "企業の業績を外部に公表するため",
       "税務申告を行うため",
       "従業員の給与を計算するため"
     ],
-    correctAnswerIndex: 2,
-    explanation: "試算表の目的は、帳簿の記録が正しいかどうかを確認するためです。試算表を作成することで、貸借対照表と損益計算書の整合性を確認できます。"
+    correctAnswerIndex: 0,
+    explanation: "試算表を作成することで、各勘定の集計と貸借の一致を確認できます。ただし、取引全体の記入漏れや同額の勘定科目誤りなどは、貸借が一致していても発見できません。"
         ),
         QuizQuestion(
     question: "伝票とは何ですか？",
     choices: [
-      "取引の発生を証明するための書類",
+      "取引内容を一定の様式に記入し、帳簿記入の基礎とする書類",
       "従業員の勤務状況を記録するための書類",
       "商品の仕入れ先を管理するための書類",
       "税務申告の際に使用する書類"
     ],
     correctAnswerIndex: 0,
-    explanation: "伝票は、取引の発生を証明するための書類です。取引の内容や金額、日付などが記載され、帳簿記入の基礎となります。"
+    explanation: "伝票は、取引の内容、金額、日付などを所定の様式で記入し、帳簿記入の基礎とする書類です。入金伝票、出金伝票、振替伝票などがあります。"
         ),
         QuizQuestion(
-    question: "総勘定元帳の内容を確認するための書類はどれですか？",
+    question: "総勘定元帳の各勘定の残高を一覧にまとめ、借方合計と貸方合計を確認する表はどれですか？",
     choices: [
       "試算表",
       "仕訳帳",
       "現金出納帳",
       "補助元帳"
     ],
-    correctAnswerIndex: 3,
-    explanation: "試算表は、総勘定元帳の内容を確認するための書類です。試算表を用いることで、各勘定科目の残高を確認し、帳簿の整合性をチェックできます。"
+    correctAnswerIndex: 0,
+    explanation: "残高試算表は、総勘定元帳の各勘定の残高を一覧にし、借方合計と貸方合計の一致を確認する表です。ただし、取引の記入漏れなど、一致していても発見できない誤りがあります。"
         ),
         QuizQuestion(
     question: "棚卸帳は何のために使用されますか？",
@@ -705,11 +705,11 @@ struct QuizInfoStrategyListView: View {
       "取引の内容を詳細に記入する必要はない",
       "毎週末にまとめて記入する"
     ],
-    correctAnswerIndex: 1,
+    correctAnswerIndex: 0,
     explanation: "仕訳帳に記入する際の基本ルールは「貸方と借方の金額が一致するように記入する」ことです。これにより、正確な財務記録を保つことができます。"
 )
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade2CommercialBooks + ChatGPTBookkeeping2026Questions.grade2CommercialBooks
         
     @State private var shuffledQuizList: [QuizQuestion]
     private var authManager = AuthManager.shared
