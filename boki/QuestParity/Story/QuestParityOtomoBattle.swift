@@ -210,9 +210,13 @@ struct QuestParityOtomoBattle: Codable, Equatable {
         return result
     }
 
+    // Lessons spend the same charge on a weaker counter without skipping questions.
+    mutating func takeChargedAttack() -> QuestParityOtomoChargedAttack? {
+        defer { chargedAttack = nil }
+        return chargedAttack
+    }
     mutating func useChargedAttack(_ turn: QuestParityOtomoBattleTurn) -> QuestParityOtomoBattleOutcome? {
-        guard let chargedAttack, turn.hp > 0, turn.enemyHP > 0 else { return nil }
-        self.chargedAttack = nil
+        guard turn.hp > 0, turn.enemyHP > 0, let chargedAttack = takeChargedAttack() else { return nil }
         selectEnemy(turn.enemyID)
         var result = QuestParityOtomoBattleOutcome(hp: turn.hp, enemyHP: turn.enemyHP)
         result.strike(chargedAttack.damage, hits: chargedAttack.hitCount)

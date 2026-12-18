@@ -1,0 +1,6 @@
+{
+  "comment": "ネイティブ側（開発者モードの現在地設定・宝箱のレッスン番号）が参照する教材の配置。content/*.js と一致させる。chapters は各エリアで先頭から埋まっているチャプター数（上限: 第1エリア8、ほか5）。opening は courseContent.opening の有無。",
+  "exam": "日商簿記3級",
+  "opening": false,
+  "chapters": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+}

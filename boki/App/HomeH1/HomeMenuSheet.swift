@@ -2,6 +2,10 @@ import SwiftUI
 
 /// メニューから開く画面。遷移はContentViewが担当する。
 enum HomeMenuDestination: String, Identifiable {
+#if DEBUG || BASICS_COURSE
+    // 開発中。リリース版（BASICS_COURSE なし）には出さない。
+    case basics
+#endif
     case mission, gacha, ranking, companionDex, title, bookmarks, glossary
 
     var id: String { rawValue }
@@ -19,6 +23,16 @@ struct HomeMenuSheet: View {
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
+#if DEBUG || BASICS_COURSE
+                wideCard(
+                    title: "基礎から学ぶ",
+                    subtitle: "簿記3級の基礎を順番に学ぶ",
+                    icon: "leaf.fill",
+                    systemImage: true,
+                    badge: 0,
+                    destination: .basics
+                )
+#endif
                 section("あつめる") {
                     HStack(spacing: 10) {
                         iconButton(title: "ランキング", icon: "HomeRankingIcon", destination: .ranking)

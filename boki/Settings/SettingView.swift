@@ -134,6 +134,10 @@ struct SettingView: View {
 
 #if DEBUG
                     debugSubscriptionSection
+
+                    // 基礎から学ぶ（開発中）: 起動、スタミナ無制限、現在地の移動。
+                    DebugBasicsSettings(userID: AuthManager.shared.currentUserId)
+                        .id(AuthManager.shared.currentUserId)
 #endif
                     
                     // おすすめのアプリセクション

@@ -14,6 +14,18 @@ struct ViewPositionKey5: PreferenceKey {
     }
 }
 
+// 「基礎から学ぶ」のバトル中は共通のタブバーを隠す（IT版と同じ）。
+private struct BasicsBattlePresentedKey: EnvironmentKey {
+    static let defaultValue: Binding<Bool> = .constant(false)
+}
+
+extension EnvironmentValues {
+    var basicsBattlePresented: Binding<Bool> {
+        get { self[BasicsBattlePresentedKey.self] }
+        set { self[BasicsBattlePresentedKey.self] = newValue }
+    }
+}
+
 struct TopView: View {
     static let samplePaymentDates: [Date] = [Date()]
     @State private var isPresentingAvatarList: Bool = false
@@ -29,6 +41,14 @@ struct TopView: View {
     @State private var selectedTab: MainTab = .home
     @ObservedObject private var learningTour = InitialLearningTour.shared
     @ObservedObject private var notificationRouter = AppNotificationRouter.shared
+    @State private var homeBasicsBattle = false
+    @State private var settingsBasicsBattle = false
+
+    private var hidesMainTabs: Bool {
+        learningTour.isActive ||
+        (selectedTab == .home && homeBasicsBattle) ||
+        (selectedTab == .settings && settingsBasicsBattle)
+    }
 
     var body: some View {
         ZStack{
@@ -49,6 +69,7 @@ struct TopView: View {
                                 .padding()
                         }
                         .tag(MainTab.home)
+                        .environment(\.basicsBattlePresented, $homeBasicsBattle)
 
                         // 学習モードはオフラインでも問題演習ができる（画面内にオフライン表示あり）。
                         // ホームの「学習モード」ボタンと挙動をそろえ、タブからも開けるようにする。
@@ -106,13 +127,14 @@ struct TopView: View {
                                 Text("分析")
                             }
                             .tag(selectedTab == .settings ? MainTab.settings : MainTab.analysis)
+                            .environment(\.basicsBattlePresented, $settingsBasicsBattle)
                 }
                 // 6項目を常に表示するため、標準バーを隠して共通のバーを使う。
                 .toolbar(.hidden, for: .tabBar)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !learningTour.isActive {
+            if !hidesMainTabs {
                 MainTabBar(selection: $selectedTab)
             }
         }

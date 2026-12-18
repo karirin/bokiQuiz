@@ -1209,6 +1209,7 @@
 		260E441F2AB572DE00FBB487 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				EXCLUDED_SOURCE_FILE_NAMES = BokiBasics.bundle;
 				INFOPLIST_KEY_NSSupportsLiveActivities = "YES";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

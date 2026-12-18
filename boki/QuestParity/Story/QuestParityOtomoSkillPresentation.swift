@@ -7,6 +7,7 @@ struct QuestParityOtomoSkillPresentation {
   static let duration = 0.9
   let event: QuestParityOtomoSkillActivation
   let isEnemy: Bool
+  var showsFollowupDamage = true
 
   var isPreparation: Bool {
     event.prepared && event.followup == 0 && !event.hasPlayerEffect
@@ -37,6 +38,7 @@ struct QuestParityOtomoSkillPresentation {
   }
 
   var feedback: String {
+    if isEnemy, event.followup > 0, !showsFollowupDamage { return "追撃" }
     if isEnemy { return event.followup > 0 ? "追撃 +\(event.followup)" : "準備完了" }
     var values: [String] = []
     if event.survived {

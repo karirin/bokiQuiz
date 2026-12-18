@@ -1004,6 +1004,11 @@ struct ContentView: View {
     @State private var isPresentingPentagonView: Bool = false
     @State private var isPresentingRankingView: Bool = false
     @State private var isPresentingBookmarks: Bool = false
+#if DEBUG || BASICS_COURSE
+    @State private var isPresentingBasics = false
+#else
+    private var isPresentingBasics: Bool { false }
+#endif
     @State private var isPresentingGlossary: Bool = false
     @State private var otomoPremiumTopic: HomeOtomoStudyTopic?
     @State private var isPresentingReviewFromNotification: Bool = false
@@ -1139,6 +1144,12 @@ struct ContentView: View {
             NavigationLink("", destination: PerformanceHomeDestination { IllustratedView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true) }, isActive: $isPresentingIllustratedView)
             NavigationLink("", destination: PerformanceHomeDestination { TittlesView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true) }, isActive: $isPresentingTittleView)
             NavigationLink("", destination: PerformanceHomeDestination { RankingView(audioManager: audioManager).navigationBarBackButtonHidden(true) }, isActive: $isPresentingRankingView)
+#if DEBUG || BASICS_COURSE
+            NavigationLink("", destination: PerformanceHomeDestination {
+                BasicsCourseView(userID: authManager.currentUserId, otomoName: avatarName, otomoAttack: avatarBonusAttack, otomoHP: userHp + avatarBonusHp)
+                    .id(authManager.currentUserId)
+            }, isActive: $isPresentingBasics)
+#endif
             NavigationLink("", destination: PerformanceHomeDestination { BookmarkedQuestionsView() }, isActive: $isPresentingBookmarks)
             NavigationLink("", destination: PerformanceHomeDestination { GlossaryHomeView() }, isActive: $isPresentingGlossary)
             NavigationLink("", destination: PerformanceHomeDestination { QuizIncorrectAnswerListView(isPresenting: $isPresentingReviewFromNotification, learningContext: scheduledReviewContext).id(scheduledReviewContext?.flowID).navigationBarBackButtonHidden(true) }, isActive: $isPresentingReviewFromNotification)
@@ -1888,6 +1899,12 @@ struct ContentView: View {
     /// メニューのシートを閉じた後に呼ばれる。遷移は今のホームのカードと同じ入口を通す。
     private func openHomeMenuDestination(_ destination: HomeMenuDestination) {
         switch destination {
+#if DEBUG || BASICS_COURSE
+        case .basics:
+            generateHapticFeedback()
+            isPresentingBasics = true
+            audioManager.playSound()
+#endif
         case .mission:
             openOnlineFeature("ミッション") { isPresentingMissionView = true }
         case .gacha:
@@ -2055,7 +2072,7 @@ struct ContentView: View {
             && !isPresentingDailyQuickQuiz && !isPresentingQuizList
             && !isPresentingITReview && !isPresentingReviewFromNotification && reminderLearningContext == nil
             && !isPresentingLearningVideos && !isPresentingVideoFeatureNotice
-            && !isPresentingBookmarks && !isPresentingGlossary
+            && !isPresentingBasics && !isPresentingBookmarks && !isPresentingGlossary
             && !isPresentingTraining
             && !isPresentingAvatarList && !isPresentingMissionView
             && !isPresentingGachaView && !isPresentingIllustratedView

@@ -10,6 +10,7 @@ struct QuestParityOtomoSkillDesignEffect: View {
   let design: QuestParityOtomoSkillPresentation
   let progress: Double
   let reduced: Bool
+  var feedbackBackdrop = false
   var p: Double { reduced ? 0.42 : progress }
   var color: Color {
     switch design.style {
@@ -89,8 +90,15 @@ struct QuestParityOtomoSkillDesignEffect: View {
       VStack(spacing: 4) {
         Text(design.feedback).font(.system(size: 23, weight: .heavy, design: .rounded))
           .monospacedDigit()
-          .lineLimit(1).minimumScaleFactor(0.6).frame(width: 244)
+          .lineLimit(1).minimumScaleFactor(0.6)
           .foregroundStyle(.white).shadow(color: color, radius: 9)
+          .background {
+            if feedbackBackdrop {
+              Capsule().fill(Color(red: 0.025, green: 0.045, blue: 0.07).opacity(0.94))
+                .padding(.horizontal, -10).padding(.vertical, -1)
+            }
+          }
+          .frame(width: 244)
         Text(design.event.skill.details.title).font(.system(size: 10, weight: .bold))
           .lineLimit(1).minimumScaleFactor(0.65)
           .foregroundStyle(color).padding(.horizontal, 11).padding(.vertical, 5)

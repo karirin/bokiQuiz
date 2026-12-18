@@ -165,7 +165,10 @@ private final class SharedRewardAdStore: NSObject, FullScreenContentDelegate, Ob
 
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         print("\(placementLabel) 😭: 表示に失敗しました: \(error.localizedDescription)")
+        // 表示に失敗したときも閉じた扱いにして、待っている画面（基礎から学ぶのスタミナ回復など）を終わらせる。
+        let onDismiss = dismissHandler
         finishPresentation()
+        onDismiss?()
         loadIfNeeded()
     }
 
@@ -250,6 +253,20 @@ final class Reward: NSObject, ObservableObject {
                 self?.store.loadIfNeeded()
             }
         )
+    }
+
+    // Only the SDK reward callback grants stamina. A dismissal or a failed
+    // presentation must also resolve the WebKit request, without a reward.
+    func showCourseReward(completion: @escaping (Bool) -> Void) {
+        guard let presenter = topViewController() else { completion(false); return }
+        var granted = false
+        let started = store.present(from: presenter, onReward: {
+            granted = true
+            completion(true)
+        }, onDismiss: {
+            if !granted { completion(false) }
+        })
+        if !started { completion(false) }
     }
 
     func ShowSutaminaReward() {

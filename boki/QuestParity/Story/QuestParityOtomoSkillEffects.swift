@@ -7,6 +7,8 @@ struct QuestParityOtomoSkillOverlay: View {
     let placement: Placement
     var delay: Double = 0
     var isEnabled = true
+    var showsFollowupDamage = true
+    var feedbackBackdrop = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -44,9 +46,11 @@ struct QuestParityOtomoSkillOverlay: View {
                         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
                             let progress = reduceMotion ? 0.42 : min(1, max(0, timeline.date.timeIntervalSince(presentation.startedAt) / duration))
                             QuestParityOtomoSkillDesignEffect(
-                                design: QuestParityOtomoSkillPresentation(event: event, isEnemy: placement == .enemy),
+                                design: QuestParityOtomoSkillPresentation(event: event, isEnemy: placement == .enemy,
+                                                                          showsFollowupDamage: showsFollowupDamage),
                                 progress: progress,
-                                reduced: reduceMotion
+                                reduced: reduceMotion,
+                                feedbackBackdrop: feedbackBackdrop
                             )
                             .scaleEffect(QuestParityOtomoSkillPresentation.scale(
                                 availableWidth: geometry.size.width, isEnemy: placement == .enemy
