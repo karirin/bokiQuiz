@@ -15,6 +15,7 @@ struct QuizBossView: View {
     @State private var selectedAnswerIndex: Int? = nil
     @State private var currentQuizIndex: Int = 0
     @State private var showCompletionMessage: Bool = false
+    @State private var quizRewardID = UUID().uuidString
     @State private var showSubFlag: Bool = false
     @State private var remainingSeconds: Int = 30
     @State private var timer: Timer? = nil
@@ -219,7 +220,6 @@ struct QuizBossView: View {
             if isAnswerCorrect {
                 audioManager.playCorrectSound()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    audioManager.playAttackSound()
                     
                     self.showAttackImage = true
                     //                                        }
@@ -234,7 +234,6 @@ struct QuizBossView: View {
 //                    }
                     if monsterHP <= 0 {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            audioManager.playDownSound()
                             self.showMonsterDownImage = true
                         }
                         // モンスターのHPが0以下になった場合の処理
@@ -292,7 +291,6 @@ struct QuizBossView: View {
                 answerCount += 1
                 audioManager.playUnCorrectSound()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    audioManager.playMonsterAttackSound()
                     playerHP -= monsterAttack
                     self.showAttackImage = true
                 }
@@ -464,9 +462,7 @@ struct QuizBossView: View {
                                             .frame(width:100,height:100)
                                         // 敵キャラを倒した
                                         if showMonsterDownImage && monsterHP <= 0 {
-                                            Image("倒す")
-                                                .resizable()
-                                                .frame(width:100,height:100)
+                                            QuizFeedbackBadge(kind: .cleared)
                                         }
                                     }
                                     
@@ -474,9 +470,7 @@ struct QuizBossView: View {
                                     if let selected = selectedAnswerIndex {
                                         if selected == currentQuiz.correctAnswerIndex {
                                             if showAttackImage {
-                                                Image("attack1")
-                                                    .resizable()
-                                                    .frame(width:80,height:80)
+                                                QuizFeedbackBadge(kind: .correct)
                                             }
                                         }
                                     }
@@ -488,7 +482,9 @@ struct QuizBossView: View {
                                 HStack{
                                     ProgressBar3(value: Double(monsterHP), maxValue: Double(monsterUnderHP), color: Color("hpMonsterColor"))
                                         .frame(height: 20)
-                                    Text("\(monsterHP)/\(monsterUnderHP)")
+                                    Text("クリアまで \(max(0, monsterHP))/\(monsterUnderHP)")
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.7)
                                         .foregroundColor(Color("fontGray"))
                                 }
                                 .padding(.horizontal)
@@ -500,17 +496,16 @@ struct QuizBossView: View {
                                             .frame(width: 30,height:30)
                                         ProgressBar3(value: Double(playerHP), maxValue: Double(self.userMaxHp), color: Color("hpUserColor"))
                                             .frame(height: 20)
-                                        Text("\(playerHP)/\(self.userMaxHp)")
+                                        Text("残りチャンス \(max(0, playerHP))/\(self.userMaxHp)")
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.7)
                                             .foregroundColor(Color("fontGray"))
                                     }
                                     .padding(.horizontal)
                                     // 味方がダメージをくらう
                                     if let selected = selectedAnswerIndex, selected != currentQuiz.correctAnswerIndex {
                                         if showAttackImage{
-                                            //                                    Image("\(quizLevel)MonsterAttack\(monsterType)")
-                                            Image("beginnerMonsterAttack\(monsterType)")
-                                                .resizable()
-                                                .frame(width:30,height:30)
+                                            QuizFeedbackBadge(kind: .incorrect)
                                         }
                                     }
                                 }
@@ -763,7 +758,7 @@ struct QuizBossView: View {
                         Spacer()
                             .frame(height: buttonRect.minY + 250)
                         VStack(alignment: .trailing, spacing: .zero) {
-                            Text("正解すると相手モンスターにダメージ、不正解だと自分がダメージを受けます。\n相手のHPが０になれば次の相手に、自分のHPが０になればゲームオーバーです。")
+                            Text("正解するとクリアまでのゲージが減り、不正解だと残りチャンスが減ります。\nクリアまでのゲージが0になると先へ進み、残りチャンスが0になると終了です。")
                                 .font(.callout)
                                 .padding(5)
                                 .font(.system(size: 24.0))
@@ -840,7 +835,7 @@ struct QuizBossView: View {
                         Spacer()
                             .frame(height: buttonRect.minY - bubbleHeight - 30)
                         VStack(alignment: .trailing, spacing: .zero) {
-                            Text("30秒経つと自分がダメージを受けることになります。")
+                            Text("制限時間が過ぎると残りチャンスが減ります。")
                                 .font(.callout)
                                 .padding(5)
                                 .font(.system(size: 24.0))
@@ -1010,32 +1005,12 @@ struct QuizBossView: View {
                 }
             }
             .onChange(of: showCompletionMessage) { newValue in
-                // 味方のHPが０以下のとき
-                if newValue && playerHP <= 0 {
-                    DispatchQueue.global(qos: .background).async {
-                        authManager.addExperience(points: 5, onSuccess: {
-                            // 成功した時の処理をここに書きます
-                        }, onFailure: { error in
-                            // 失敗した時の処理をここに書きます。`error`は失敗の原因を示す情報が含まれている可能性があります。
-                        })
-                        authManager.addMoney(amount: 5)
-                        
-                        DispatchQueue.main.async {
-                        }
-                    }
-                } else {
-                    DispatchQueue.global(qos: .background).async {
-                        authManager.addExperience(points: playerExperience * authManager.rewardFlag, onSuccess: {
-                            //                            print("addExperience \(authManager.rewardFlag)")
-                        }, onFailure: { error in
-                            // 失敗した時の処理をここに書きます。`error`は失敗の原因を示す情報が含まれている可能性があります。
-                        })
-                        authManager.addMoney(amount: playerMoney * authManager.rewardFlag)
-                        DispatchQueue.main.async {
-                            // ここでUIの更新を行います。
-                        }
-                    }
-                }
+                guard newValue else { return }
+                authManager.awardQuizRewards(
+                    experience: playerHP <= 0 ? 5 : playerExperience * authManager.rewardFlag,
+                    coins: playerHP <= 0 ? 5 : playerMoney * authManager.rewardFlag,
+                    rewardID: quizRewardID
+                )
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                     showModal = false
                     navigateToQuizResultView = true

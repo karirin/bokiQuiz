@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct StoryUserModalView: View {
-    @ObservedObject var authManager = AuthManager()
+    @ObservedObject var authManager = AuthManager.shared
     @ObservedObject var viewModel: PositionViewModel
 //    @Binding var monster: Int
     @Binding var isPresented: Bool
@@ -26,128 +26,35 @@ struct StoryUserModalView: View {
     @ObservedObject var audioManager: AudioManager
     var user: User
 
+    private var activeAvatar: [String: Any]? {
+        user.avatars.first { ($0["usedFlag"] as? Int) == 1 }
+    }
+
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.6)
-                .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    isPresented = false
-//                    viewModel.incrementPosition()
-                    audioManager.playCancelSound()
-                }
-                ZStack{
-                    VStack {
-                    HStack{
-                        Spacer()
-                            .frame(width:270)
-                        Button(action: {
-                            isPresented = false
-//                            viewModel.incrementPosition()
-                            audioManager.playCancelSound()
-                        }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .resizable()
-                                .frame(width: 60, height: 60)
-                                .foregroundColor(.gray)
-                                .background(.white)
-                                .cornerRadius(50)
-                        }
-                    }
-                    .padding(.bottom, -50)
-                        ForEach(user.avatars.indices, id: \.self) { index in
-                            let avatarData = user.avatars[index]
-                            if let name = avatarData["name"] as? String,
-                               let avatarAttack = avatarData["attack"] as? Int,
-                               let avatarHealth = avatarData["health"] as? Int,
-                               let usedFlag = avatarData["usedFlag"] as? Int,
-                               usedFlag == 1 {
-                                VStack {
-                                    HStack() {
-                                        Text("\(user.userName)")
-                                            .font(.system(size: 28))
-                                            .padding(10)
-                                            .foregroundColor(.white)
-                                            .fontWeight(.bold)
-                                            .background(Color.black.opacity(0.5))
-                                            .cornerRadius(10)
-                                    }
-                                    .zIndex(1)
-                                    HStack(spacing: 10) {
-                                        Image(name)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(height: 200)
-                                        .offset(y: isMovingUp ? -5 : 5)
-                                        .onAppear {
-                                            withAnimation(Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                                                isMovingUp.toggle()
-                                            }
-                                        }
-                                    }
-                                    
-                                HStack{
-                                    HStack{
-                                        Image("攻撃マーク")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(height:30)
-                                        Text("\(user.userAttack + avatarAttack)")
-                                            .font(.system(size: 30))
-                                            .foregroundStyle(.white)
-                                            .fontWeight(.bold)
-                                            .multilineTextAlignment(.center)
-                                    }
-                                    Spacer()
-                                        .frame(width:30)
-                                    HStack{
-                                        Image("HPマーク")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(height:30)
-                                        Text("\(user.userHp + avatarHealth)")
-                                            .font(.system(size: 30))
-                                            .foregroundStyle(.white)
-                                            .fontWeight(.bold)
-                                            .multilineTextAlignment(.center)
-                                    }
-                                }
-                                }
-                                .padding(.top, -60)
-                            }
-                        }
-                        Text("問題：\(quizTitle)")
-                            .font(.system(size: isSmallDevice() ? 26 : 28))
-                            .foregroundStyle(.white)
-                            .fontWeight(.bold)
-                            .multilineTextAlignment(.center)
-                        Button(action: {
-                            isPresented = false
-                            showQuizList = true
-                            audioManager.playKetteiSound()
-                        }) {
-                            Image("対戦するボタン")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height:80)
-                                .foregroundColor(.gray)
-                        }
-                        Text("勝てばステミナ消費無しで１コマ進めます\n※負けたらスタミナ消費＋コマも進みません")
-                            .font(.system(size: 18))
-                            .padding(5)
-                            .foregroundColor(.white)
-                            .fontWeight(.bold)
-                            .background(Color.black.opacity(0.5))
-                            .cornerRadius(10)
-                            .padding(.horizontal, -30)
-                }
+        DungeonEncounterPanel(imageName: activeAvatar?["name"] as? String ?? "defaultIcon",
+                              title: user.userName, accent: Color(hex: "5579dd"),
+                              actionTitle: "対戦する", actionSymbol: "person.2.fill", onAction: {
+            guard isPresented else { return }
+            isPresented = false
+            DispatchQueue.main.async { showQuizList = true }
+            audioManager.playKetteiSound()
+        }, onClose: {
+            guard isPresented else { return }
+            isPresented = false
+            audioManager.playCancelSound()
+        }) {
+            HStack(spacing: 12) {
+                DungeonStatBadge(title: "HP", symbol: "heart.fill",
+                    value: user.userHp + (activeAvatar?["health"] as? Int ?? 0), color: .green)
+                DungeonStatBadge(title: "攻撃", symbol: "bolt.fill",
+                    value: user.userAttack + (activeAvatar?["attack"] as? Int ?? 0), color: .orange)
             }
-            
-            .foregroundColor(Color("fontGray"))
-        .shadow(radius: 10)
-        .padding(25)
+            Text("勝てばスタミナを消費せずに1コマ進めます。負けた場合はスタミナを消費し、コマは進みません。")
+                .font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                .padding(12).background(Color.blue.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
         }
     }
-    
+
     func isSmallDevice() -> Bool {
         return UIScreen.main.bounds.width < 390
     }

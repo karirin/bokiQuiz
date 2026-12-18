@@ -1,0 +1,49 @@
+{
+  "projectID": "bokiquiz",
+  "databaseURL": "https://bokiquiz-default-rtdb.firebaseio.com",
+  "ownerRoots": [
+    "users",
+    "answers",
+    "storys",
+    "IncorrectAppliedAnswers",
+    "IncorrectESAnswers",
+    "IncorrectITAnswers",
+    "IncorrectITStrategyAnswers",
+    "IncorrectInfoAnswers",
+    "titles",
+    "missions",
+    "notificationPreferences",
+    "pushTokens",
+    "friends",
+    "friendRequests",
+    "sentFriendRequests",
+    "friendCheerHistory",
+    "friendCheers",
+    "helperHistory",
+    "helperThanks",
+    "helperUsage",
+    "userBattles",
+    "battleUsage",
+    "leagueActivity",
+    "leagueProfiles",
+    "leagueQueues",
+    "leagueResults",
+    "userGuild",
+    "IncorrectAnswers",
+    "MasteredAnswers",
+    "ReviewActivity",
+    "friendGreetings",
+    "localBackupsV1",
+    "localCloudBackups",
+    "studyArchivesV2",
+    "rates",
+    "referralInvites"
+  ],
+  "privateCollections": [
+    "rankedLeagueQuizPlayers",
+    "localSectionBackups"
+  ],
+  "privateUserQueryCollections": [
+    "questNativeReferralWalletReceipts"
+  ]
+}

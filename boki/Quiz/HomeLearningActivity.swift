@@ -85,6 +85,11 @@ enum HomeLearningActivity: Equatable, Identifiable {
         }
     }
 
+    static func nextDayReminderActivity(dailyReview: DailyReviewProgress?, quickQuiz: DailyQuickQuizProgress?) -> Self? {
+        available(dailyReview: dailyReview, quickQuiz: quickQuiz,
+                  scheduledReviewCount: 0, isSubscribed: false).first
+    }
+
     static func available(
         dailyReview: DailyReviewProgress?,
         quickQuiz: DailyQuickQuizProgress? = nil,

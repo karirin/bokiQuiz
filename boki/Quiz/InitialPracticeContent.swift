@@ -4,6 +4,7 @@ import Foundation
 enum InitialPracticeContent {
     static let practiceVersion = "bookkeeping_basics_v1"
     static let stepTitles = ["簿記の5要素", "借方と貸方", "仕訳の実践"]
+    static let reviewTopics = ["資産と負債", "借方と貸方", "借入金の仕訳"]
     static let learningTopics = [
         "財産は「資産」、返す義務は「負債」",
         "資産が増えたら借方（左）に書く",

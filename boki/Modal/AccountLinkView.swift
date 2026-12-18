@@ -226,7 +226,7 @@ struct AccountLinkView: View {
 
                 Text(isLinked
                      ? "機種変更や再インストールをしても、同じ Apple ID でサインインすればレベル・おとも・コインなどを引き継げます。"
-                     : "今のままだと、機種変更やアプリの削除でレベル・おとも・コイン・フレンドなどのデータが消えてしまいます。Apple ID と連携すると、別の端末でも同じデータで遊べます。")
+                     : "今のままだと、機種変更やアプリの削除でレベル・おとも・コインなどのデータが消えてしまいます。Apple ID と連携すると、別の端末でも同じデータで遊べます。")
                     .font(.system(size: 14))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

@@ -32,8 +32,6 @@ struct SettingView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var isSoundOn: Bool = true
     @ObservedObject var authManager = AuthManager.shared
-    @ObservedObject var friendManager = FriendManager.shared
-    @ObservedObject var battleManager = BattleManager.shared
     @State private var showingDeleteAlert = false
     @State private var deleteAccountErrorMessage: String?
     @Environment(\.colorScheme) private var colorScheme
@@ -58,6 +56,13 @@ struct SettingView: View {
                         VStack(spacing: 0) {
                             soundToggleRow
                             Divider().padding(.leading, 56)
+                            NavigationLink(destination: LimeStreakSettingsView()) {
+                                settingRow(icon: "flame.fill", iconColor: .orange, title: "連続ログインの表示")
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .accessibilityIdentifier("streak.settings.entry")
+                            Divider().padding(.leading, 56)
+                            
 
                             NavigationLink(destination: NotificationSettingsView().appNavigationBackButton()) {
                                 settingRow(icon: "bell.badge.fill", iconColor: .orange, title: "通知設定")
@@ -78,46 +83,18 @@ struct SettingView: View {
                             .buttonStyle(PlainButtonStyle())
                             Divider().padding(.leading, 56)
 
+                            NavigationLink(destination: LocalCloudBackupView().appNavigationBackButton()) {
+                                settingRow(icon: "icloud.fill", iconColor: .blue, title: "クラウド保存・復元")
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .accessibilityIdentifier("backup.settings.entry")
+                            Divider().padding(.leading, 56)
+
                             NavigationLink(destination: InventoryView().appNavigationBackButton()) {
                                 settingRow(icon: "shippingbox.fill", iconColor: .teal, title: "持ち物")
                             }
                             .buttonStyle(PlainButtonStyle())
                             Divider().padding(.leading, 56)
-
-                            NavigationLink(destination: FriendListView().appNavigationBackButton()) {
-                                settingRow(
-                                    icon: "person.2.fill",
-                                    iconColor: .pink,
-                                    title: "フレンド",
-                                    badge: friendManager.incomingRequests.count
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .onAppear {
-                                friendManager.observeIncomingRequests()
-                            }
-                            Divider().padding(.leading, 56)
-
-                            NavigationLink(destination: GuildEntryView().appNavigationBackButton()) {
-                                settingRow(icon: "person.3.fill", iconColor: .green, title: "ギルド")
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            Divider().padding(.leading, 56)
-
-                            NavigationLink(destination: WeeklyLeagueView().appNavigationBackButton()) {
-                                settingRow(
-                                    icon: "flag.checkered",
-                                    iconColor: .blue,
-                                    title: "週間リーグ",
-                                    badge: battleManager.incomingBattles.count
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .onAppear {
-                                battleManager.fetchMyBattles()
-                            }
-                            Divider().padding(.leading, 56)
-
 
                             NavigationLink(destination: TermsOfServiceView()) {
                                 settingRow(icon: "doc.text", iconColor: .blue, title: "利用規約")
@@ -131,7 +108,7 @@ struct SettingView: View {
                             .buttonStyle(PlainButtonStyle())
                             Divider().padding(.leading, 56)
                             
-                            NavigationLink(destination: WebView(urlString: "https://docs.google.com/forms/d/e/1FAIpQLSfHxhubkEjUw_gexZtQGU8ujZROUgBkBcIhB3R6b8KZpKtOEQ/viewform?embedded=true").appNavigationBackButton()) {
+                            NavigationLink(destination: WebView(urlString: "https://docs.google.com/forms/d/e/1FAIpQLSeXbZE4CdpoCsS4AXNMxBpvJ6FGvs9Xtxj0HgJBfpNXl9wYSA/viewform?embedded=true").appNavigationBackButton()) {
                                 settingRow(icon: "envelope", iconColor: .green, title: "お問い合せ")
                             }
                             .buttonStyle(PlainButtonStyle())
@@ -155,6 +132,9 @@ struct SettingView: View {
                     }
                     .shadow(color: Color.black.opacity(0.1), radius: 5)
 
+#if DEBUG
+                    debugSubscriptionSection
+#endif
                     
                     // おすすめのアプリセクション
                     VStack(spacing: 0) {
@@ -187,14 +167,7 @@ struct SettingView: View {
             .background(backgroundColor.ignoresSafeArea())
             .navigationBarTitle("", displayMode: .inline)
         }
-        .gesture(
-            DragGesture()
-                .onEnded { value in
-                    if value.translation.width > 80 {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
-        )
+        .interactiveSwipeBackEnabled(onBack: { presentationMode.wrappedValue.dismiss() })
         .onAppear {
             AuthManager.shared.fetchCurrentUserAdminFlag()
             isSoundOn = !audioManager.isMuted
@@ -203,6 +176,33 @@ struct SettingView: View {
     }
     
     // MARK: - Components
+
+#if DEBUG
+    private var debugSubscriptionSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("開発者モード", systemImage: "hammer.fill")
+                .font(.system(size: 16, weight: .semibold))
+
+            Picker("プレミアムプラン", selection: $appState.debugSubscriptionPlan) {
+                ForEach(DebugSubscriptionPlan.allCases) { plan in
+                    Text(plan.title).tag(plan)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("settings.debug.subscriptionPlan")
+
+            Text("現在のプラン：\(appState.hasResolvedSubscriptionState ? (appState.isSubscribed ? "プレミアム" : "無料") : "確認中")")
+                .font(.subheadline)
+            Text("無料・プレミアムの機能を購入せずに確認できます。選択は次回起動時も維持されます。「実際の購入状態」で購入情報に戻ります。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .padding(.top, 24)
+    }
+#endif
     
     private var backButton: some View {
         Button(action: {
@@ -307,7 +307,7 @@ struct SettingView: View {
             Button("キャンセル", role: .cancel) {}
         }
         .alert(
-            "削除できませんでした",
+            "アカウントの削除",
             isPresented: Binding(
                 get: { deleteAccountErrorMessage != nil },
                 set: { if !$0 { deleteAccountErrorMessage = nil } }
@@ -321,22 +321,9 @@ struct SettingView: View {
     
     /// Apple ID 連携済みの場合は、App Store の要件に従って Apple のトークンを失効させてから削除する。
     private func deleteAccount() {
-        let isAppleLinked = AppleAccountService.isLinked
-        AppleAccountService.revokeIfLinked { revokeError in
-            if let revokeError {
-                deleteAccountErrorMessage = "Apple ID の確認に失敗したため、削除を中止しました。\n\(revokeError.localizedDescription)"
-                return
-            }
-            authManager.deleteUserAccount { success, error in
-                guard success else {
-                    deleteAccountErrorMessage = "アカウントの削除に失敗しました。\n\(error?.localizedDescription ?? "")"
-                    return
-                }
-                guard isAppleLinked else { return }
-                // 連携を解除するため Firebase のアカウントも削除し、新しい匿名アカウントで始め直す。
-                Auth.auth().currentUser?.delete { _ in
-                    authManager.anonymousSignIn {}
-                }
+        authManager.deleteUserAccount { success, error in
+            if !success {
+                deleteAccountErrorMessage = error?.localizedDescription ?? "削除の結果を確認できませんでした。もう一度お試しください。"
             }
         }
     }

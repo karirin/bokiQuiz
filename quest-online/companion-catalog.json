@@ -1,0 +1,362 @@
+[
+  {
+    "name": "電太くん",
+    "attack": 10,
+    "health": 20
+  },
+  {
+    "name": "サッカーボ",
+    "attack": 15,
+    "health": 15
+  },
+  {
+    "name": "イエロ",
+    "attack": 20,
+    "health": 10
+  },
+  {
+    "name": "喜劇ヒーロー カル",
+    "attack": 20,
+    "health": 100
+  },
+  {
+    "name": "ピノン",
+    "attack": 25,
+    "health": 150
+  },
+  {
+    "name": "ゲーム実況者 死神",
+    "attack": 30,
+    "health": 200
+  },
+  {
+    "name": "バル",
+    "attack": 35,
+    "health": 220
+  },
+  {
+    "name": "ライムル",
+    "attack": 40,
+    "health": 240
+  },
+  {
+    "name": "デンコウ",
+    "attack": 45,
+    "health": 260
+  },
+  {
+    "name": "青の魔術師 ロッド",
+    "attack": 47,
+    "health": 280
+  },
+  {
+    "name": "ドラゴンライダー グル",
+    "attack": 48,
+    "health": 285
+  },
+  {
+    "name": "神速の勇者 アシル",
+    "attack": 50,
+    "health": 300
+  },
+  {
+    "name": "忍太",
+    "attack": 20,
+    "health": 210
+  },
+  {
+    "name": "ぴょこん",
+    "attack": 20,
+    "health": 215
+  },
+  {
+    "name": "かみ蔵",
+    "attack": 20,
+    "health": 220
+  },
+  {
+    "name": "キャット夫人",
+    "attack": 25,
+    "health": 225
+  },
+  {
+    "name": "ミッチー",
+    "attack": 30,
+    "health": 240
+  },
+  {
+    "name": "ライム兄",
+    "attack": 40,
+    "health": 250
+  },
+  {
+    "name": "幸福のパンダ",
+    "attack": 47,
+    "health": 260
+  },
+  {
+    "name": "英雄デル",
+    "attack": 50,
+    "health": 300
+  },
+  {
+    "name": "覚醒 ライム",
+    "attack": 56,
+    "health": 300
+  },
+  {
+    "name": "七福神 玉",
+    "attack": 72,
+    "health": 350
+  },
+  {
+    "name": "七福神 福天丸",
+    "attack": 75,
+    "health": 380
+  },
+  {
+    "name": "七福神 金満徳",
+    "attack": 100,
+    "health": 500
+  },
+  {
+    "name": "メカマウス",
+    "attack": 20,
+    "health": 210
+  },
+  {
+    "name": "メカドック",
+    "attack": 20,
+    "health": 215
+  },
+  {
+    "name": "メカベアー",
+    "attack": 20,
+    "health": 220
+  },
+  {
+    "name": "ロボン",
+    "attack": 25,
+    "health": 225
+  },
+  {
+    "name": "ロボノコ",
+    "attack": 30,
+    "health": 240
+  },
+  {
+    "name": "ロボカー",
+    "attack": 40,
+    "health": 250
+  },
+  {
+    "name": "バースト",
+    "attack": 47,
+    "health": 260
+  },
+  {
+    "name": "古代ロボ マーク",
+    "attack": 30,
+    "health": 600
+  },
+  {
+    "name": "メカライオネル",
+    "attack": 70,
+    "health": 200
+  },
+  {
+    "name": "ロボ長 バーグ",
+    "attack": 60,
+    "health": 400
+  },
+  {
+    "name": "悪意ロボ ルーク",
+    "attack": 70,
+    "health": 450
+  },
+  {
+    "name": "究極完全体バーグ",
+    "attack": 200,
+    "health": 400
+  },
+  {
+    "name": "蒼龍の子 ソウ",
+    "attack": 40,
+    "health": 300
+  },
+  {
+    "name": "白虎の子 ライ",
+    "attack": 45,
+    "health": 310
+  },
+  {
+    "name": "朱雀の雛 スザク丸",
+    "attack": 50,
+    "health": 320
+  },
+  {
+    "name": "玄武の童 ゲンブ",
+    "attack": 55,
+    "health": 330
+  },
+  {
+    "name": "麒麟",
+    "attack": 80,
+    "health": 400
+  },
+  {
+    "name": "鳳凰",
+    "attack": 85,
+    "health": 380
+  },
+  {
+    "name": "応龍",
+    "attack": 90,
+    "health": 420
+  },
+  {
+    "name": "朱雀",
+    "attack": 130,
+    "health": 350
+  },
+  {
+    "name": "玄武",
+    "attack": 110,
+    "health": 480
+  },
+  {
+    "name": "青龍",
+    "attack": 320,
+    "health": 420
+  },
+  {
+    "name": "白虎",
+    "attack": 380,
+    "health": 400
+  },
+  {
+    "name": "黄龍",
+    "attack": 500,
+    "health": 800
+  },
+  {
+    "name": "荷運びネズミ ポッケ",
+    "attack": 35,
+    "health": 260
+  },
+  {
+    "name": "銅貨の精 コパ",
+    "attack": 38,
+    "health": 270
+  },
+  {
+    "name": "見習い商人 リン",
+    "attack": 42,
+    "health": 290
+  },
+  {
+    "name": "値札ネコ ミケ",
+    "attack": 48,
+    "health": 250
+  },
+  {
+    "name": "そろばん職人 タマ",
+    "attack": 50,
+    "health": 300
+  },
+  {
+    "name": "旅する行商人 バルド",
+    "attack": 55,
+    "health": 320
+  },
+  {
+    "name": "鑑定士 ルーペ",
+    "attack": 75,
+    "health": 360
+  },
+  {
+    "name": "キャラバン隊長 ラクダン",
+    "attack": 82,
+    "health": 400
+  },
+  {
+    "name": "契約の魔術師 シグナ",
+    "attack": 90,
+    "health": 350
+  },
+  {
+    "name": "黄金の取引師 アウル",
+    "attack": 125,
+    "health": 460
+  },
+  {
+    "name": "百市の大商人 マルカ",
+    "attack": 150,
+    "health": 500
+  },
+  {
+    "name": "ギルドの創始者 グラン",
+    "attack": 190,
+    "health": 620
+  },
+  {
+    "name": "鍵ねずみ キー坊",
+    "attack": 50,
+    "health": 380
+  },
+  {
+    "name": "銀鍵の精 シルカ",
+    "attack": 55,
+    "health": 400
+  },
+  {
+    "name": "宝箱ミミック ミム",
+    "attack": 60,
+    "health": 420
+  },
+  {
+    "name": "金庫番 ゴルム",
+    "attack": 70,
+    "health": 470
+  },
+  {
+    "name": "錠前ガメ ロックン",
+    "attack": 75,
+    "health": 460
+  },
+  {
+    "name": "宝石の精 ルビー",
+    "attack": 80,
+    "health": 400
+  },
+  {
+    "name": "蒼玉の守護者 サフィ",
+    "attack": 110,
+    "health": 560
+  },
+  {
+    "name": "金貨を喰らう竜 コインドラ",
+    "attack": 120,
+    "health": 600
+  },
+  {
+    "name": "封印師 セイラ",
+    "attack": 135,
+    "health": 550
+  },
+  {
+    "name": "千年金庫の騎士 アイゼン",
+    "attack": 185,
+    "health": 780
+  },
+  {
+    "name": "七色宝冠の女王 オパール",
+    "attack": 225,
+    "health": 850
+  },
+  {
+    "name": "秘宝竜 アウレリア",
+    "attack": 300,
+    "health": 1000
+  }
+]

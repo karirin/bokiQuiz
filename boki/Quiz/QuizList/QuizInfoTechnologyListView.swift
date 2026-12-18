@@ -368,14 +368,14 @@ struct QuizInfoTechnologyListView: View {
             explanation: "支払手形は負債の部に含まれます。他の選択肢はすべて資産の部に含まれます。"
         ),
         QuizQuestion(
-            question: "損益計算書において、営業外費用に該当する項目はどれですか？",
+            question: "商品販売業を営む会社の損益計算書で、営業外費用に該当する項目はどれですか？",
             choices: [
                 "売上高",
                 "仕入高",
                 "支払利息",
                 "減価償却費"
             ],
-            correctAnswerIndex: 3,
+            correctAnswerIndex: 2,
             explanation: "支払利息は営業外費用に該当し、本業以外の費用として計上されます。"
         ),
         QuizQuestion(

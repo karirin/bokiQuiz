@@ -31,6 +31,7 @@ struct GuerrillaBattleView: View {
 
     // エフェクト
     @State private var showAttackImage: Bool = false
+    @State private var attackImpact: QuizAttackImpact?
     @State private var showMonsterDownImage: Bool = false
     @State private var showIncorrectBackground: Bool = false
 
@@ -101,19 +102,15 @@ struct GuerrillaBattleView: View {
                                 if let selected = selectedAnswerIndex {
                                     if selected == quiz.correctAnswerIndex {
                                         if showAttackImage {
-                                            Image("attack1")
-                                                .resizable()
-                                                .scaledToFit()
-                                                .frame(height: isSmallDevice() ? 80 : 130)
+                                            if let attackImpact {
+                                                QuizAnswerFeedbackView(eventID: attackImpact.id.uuidString, isCorrect: true, isEnabled: !showHomeModal)
+                                            }
                                         }
                                     }
                                 }
 
                                 if showMonsterDownImage {
-                                    Image("倒す")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(height: 80)
+                                    QuizFeedbackBadge(kind: .cleared)
                                 }
 
                                 if comboCount >= 2 {
@@ -136,7 +133,9 @@ struct GuerrillaBattleView: View {
                                     HStack {
                                         ProgressBar3(value: Double(max(0, guerrillaManager.bossHP)), maxValue: Double(guerrillaManager.bossMaxHP), color: Color("hpMonsterColor"))
                                             .frame(height: 20)
-                                        Text("\(max(0, guerrillaManager.bossHP))/\(guerrillaManager.bossMaxHP)")
+                                        Text("クリアまで \(max(0, guerrillaManager.bossHP))/\(guerrillaManager.bossMaxHP)")
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.7)
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 3)
                                             .foregroundColor(Color(.white))
@@ -151,7 +150,7 @@ struct GuerrillaBattleView: View {
                                             ProgressView()
                                                 .frame(width: 30, height: 30)
                                         } else if let avatarName = authManager.usedAvatars.first?.name {
-                                            Image(avatarName)
+                                            Image(otomo: avatarName)
                                                 .resizable()
                                                 .frame(width: 30, height: 30)
                                         } else {
@@ -166,7 +165,9 @@ struct GuerrillaBattleView: View {
                                         }
                                         ProgressBar3(value: Double(max(0, playerHP)), maxValue: Double(playerMaxHP), color: Color("hpUserColor"))
                                             .frame(height: 20)
-                                        Text("\(max(0, playerHP))/\(playerMaxHP)")
+                                        Text("残りチャンス \(max(0, playerHP))/\(playerMaxHP)")
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.7)
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 3)
                                             .foregroundColor(Color(.white))
@@ -179,11 +180,8 @@ struct GuerrillaBattleView: View {
                                 // 不正解時のモンスター攻撃エフェクト
                                 if let selected = selectedAnswerIndex, selected != quiz.correctAnswerIndex {
                                     if showAttackImage {
-                                        Image("beginnerMonsterAttack1")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(height: 90)
-                                            .padding(.bottom, -30)
+                                        QuizAnswerFeedbackView(eventID: String(currentQuizIndex), isCorrect: false, isEnabled: !showHomeModal)
+                                            .offset(y: 15)
                                     }
                                 }
                             }
@@ -242,6 +240,8 @@ struct GuerrillaBattleView: View {
                 )
             }
         }
+        .quizFinisherPresentation(impact: attackImpact,
+                                  isEnabled: !showHomeModal && !navigateToResult)
         .navigationBarHidden(true)
         .onAppear {
             setupBattle()
@@ -280,7 +280,7 @@ struct GuerrillaBattleView: View {
                                             .foregroundColor(.white.opacity(0.5))
                                     )
                             } else {
-                                Image(displayAvatarName)
+                                Image(otomo: displayAvatarName)
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 22, height: 22)
@@ -295,7 +295,7 @@ struct GuerrillaBattleView: View {
                                 .foregroundColor(.white)
                                 .lineLimit(1)
 
-                            Text("\(player.totalDamage) ダメージ")
+                            Text("\(player.totalDamage) ポイント")
                                 .font(.system(size: 11, weight: .heavy, design: .monospaced))
                                 .foregroundColor(isMe ? .yellow : .white.opacity(0.8))
                         }
@@ -360,9 +360,12 @@ struct GuerrillaBattleView: View {
             let damage = comboAdjustedDamage()
 
             comboCount += 1
+            let feedbackDelay = QuizFinisherChoreography.windUp(strength: QuizComboPresentation.strength(for: comboCount))
 
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                audioManager.playAttackSound()
+                attackImpact = QuizAttackImpact(damage: damage, isBoosted: damage > userAttack,
+                                                sequence: currentQuizIndex + 1, comboCount: comboCount)
+                attackImpact?.playHaptic()
                 showAttackImage = true
                 registerSuccessfulCombo()
                 guerrillaManager.attackBoss(damage: damage) { _ in }
@@ -376,7 +379,7 @@ struct GuerrillaBattleView: View {
                 isCorrect: true
             ))
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + feedbackDelay) {
                 guerrillaManager.incrementTotalCount()
                 if playerHP <= 0 {
                     navigateToResult = true
@@ -390,7 +393,6 @@ struct GuerrillaBattleView: View {
             comboCount = 0
 
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                audioManager.playMonsterAttackSound()
                 playerHP -= guerrillaManager.bossAttack
                 showAttackImage = true
                 showIncorrectBackground = true
@@ -424,6 +426,7 @@ struct GuerrillaBattleView: View {
             selectedAnswerIndex = nil
             hasAnswered = false
             showAttackImage = false
+            attackImpact = nil
             showIncorrectBackground = false
         } else {
             navigateToResult = true

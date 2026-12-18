@@ -477,15 +477,15 @@ struct QuizAppliedStrategyListView: View {
         explanation: "仕訳帳は、すべての取引を日付順に記録する帳簿です。各勘定科目ごとに取引を集計するのは総勘定元帳の役割です。"
             ),
             QuizQuestion(
-        question: "補助元帳に該当する帳簿はどれですか？",
+        question: "次のうち、補助記入帳に分類される帳簿はどれですか？",
         choices: [
           "現金出納帳",
           "売掛金元帳",
           "買掛金元帳",
-          "すべて正しい"
+          "総勘定元帳"
         ],
-        correctAnswerIndex: 3,
-        explanation: "補助元帳には、現金出納帳、売掛金元帳、買掛金元帳など、主要簿の内容を補完するための詳細な記録が含まれます。"
+        correctAnswerIndex: 0,
+        explanation: "現金出納帳は現金の収支を時系列に記録する補助記入帳です。売掛金元帳と買掛金元帳は補助元帳、総勘定元帳は主要簿に分類されます。"
             ),
             QuizQuestion(
         question: "帳簿組織において、仕訳帳から総勘定元帳への転記を行う目的は何ですか？",

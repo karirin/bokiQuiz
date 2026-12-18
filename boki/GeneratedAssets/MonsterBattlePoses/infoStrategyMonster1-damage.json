@@ -1,0 +1,7 @@
+{
+  "name": "infoStrategyMonster1",
+  "state": "damage",
+  "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+  "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-d5583bec-0cf4-4e9e-9c4a-fd23f570f486.png",
+  "tool": "built-in image_gen"
+}

@@ -1,15 +1,5 @@
 import SwiftUI
 
-private enum FirstLearningStyle {
-    static let ink = Color(hex: "23364D")
-    static let blue = Color(hex: "477BE8")
-    static let green = Color(hex: "287C64")
-    static let background = LinearGradient(
-        colors: [Color(hex: "EEF4FF"), Color(hex: "FAF8F2")],
-        startPoint: .top, endPoint: .bottom
-    )
-}
-
 struct InitialPracticeQuestionView: View {
     let question: QuizQuestion
     let questionIndex: Int
@@ -32,7 +22,7 @@ struct InitialPracticeQuestionView: View {
             hasAnswered: hasAnswered,
             answersDisabled: answersDisabled,
             preservesDisabledAnswerAppearance: preservesDisabledAnswerAppearance,
-            showsTimer: false,
+            showsTimer: false, showsStudyTools: false,
             remainingSeconds: $remainingSeconds,
             leadingButtonSymbol: "house.fill",
             leadingButtonLabel: "いったんホームへ",
@@ -61,22 +51,22 @@ struct InitialPracticeExplanationCard: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             if isLearningTour {
-                                RecoveryCompanion(message: "解説で、答えの理由を確かめるとよい。読み終えたら『案内を終える』を選ぶのじゃ。")
+                                RecoveryCompanion(message: "解説で、答えの理由を確かめるとよい。読み終えたら『案内を終える』を選ぶのじゃ。", isOnboarding: true)
                             }
                             Label(isCorrect ? "正解" : "解説で確認", systemImage: isCorrect ? "checkmark.circle.fill" : "lightbulb.fill")
-                                .font(.title2.bold()).foregroundStyle(FirstLearningStyle.green)
+                                .font(.title2.bold()).foregroundStyle(SlimeLoadingTheme.button)
                             Text(question.choices[question.correctAnswerIndex])
-                                .font(.headline).foregroundStyle(FirstLearningStyle.ink)
+                                .font(.headline).foregroundStyle(SlimeLoadingTheme.ink)
                                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                                .background(FirstLearningStyle.green.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+                                .background(SlimeLoadingTheme.button.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
                             Text(question.explanation)
-                                .font(.system(size: 16)).foregroundStyle(FirstLearningStyle.ink)
+                                .font(.system(size: 16)).foregroundStyle(SlimeLoadingTheme.ink)
                                 .lineSpacing(5).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(24)
                     }
                     Button(isLearningTour ? "案内を終える" : (isLastQuestion ? "今日の学びを確認する" : "次の問題へ"), action: onContinue)
-                        .buttonStyle(FirstLearningButtonStyle())
+                        .buttonStyle(QuestParityLimeOnboardingButtonStyle())
                         .padding(.horizontal, 24).padding(.bottom, 24)
                         .accessibilityIdentifier("onboarding.continueExplanation")
                 }
@@ -93,171 +83,165 @@ struct InitialPracticeCompletionView: View {
     let correctCount: Int
     let questionCount: Int
     let plan: InitialLearningPlan
-    let onContinue: () -> Void
-    var continueTitle = "ホームの使い方を見る"
-
-    var body: some View {
-        ZStack {
-            FirstLearningStyle.background.ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: 14) {
-                    Text("DAY 1  ·  今日の学習は完了")
-                        .font(.caption.bold()).tracking(1)
-                        .foregroundStyle(FirstLearningStyle.green)
-                        .padding(.horizontal, 16).padding(.vertical, 9)
-                        .background(FirstLearningStyle.green.opacity(0.08), in: Capsule())
-
-                    ZStack(alignment: .bottomTrailing) {
-                        Circle().fill(.white.opacity(0.75)).frame(width: 88, height: 88)
-                        Image("ネッキー").resizable().scaledToFit().frame(width: 82, height: 88)
-                        Image(systemName: "checkmark.seal.fill").font(.system(size: 26))
-                            .foregroundStyle(FirstLearningStyle.green).background(.white, in: Circle())
-                    }
-                    .accessibilityHidden(true)
-
-                    VStack(spacing: 8) {
-                        Text("はじめの一歩、できました")
-                            .font(.system(size: 27, weight: .bold)).foregroundStyle(FirstLearningStyle.ink)
-                        Text("\(questionCount)問を最後まで学びました。")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .multilineTextAlignment(.center)
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            Label("今日、触れたこと", systemImage: "book.closed.fill")
-                            Spacer()
-                            Text("正解 \(correctCount) / \(questionCount)").foregroundStyle(.secondary)
-                        }.font(.subheadline.bold())
-                        ForEach(InitialPracticeContent.learningTopics, id: \.self) { topic in
-                            Label(topic, systemImage: "checkmark.circle.fill")
-                                .font(.subheadline).foregroundStyle(FirstLearningStyle.green)
-                        }
-                    }
-                    .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 22))
-
-                    FirstLearningNextDayCard(plan: plan)
-
-                }
-                .padding(20).frame(maxWidth: 560).frame(maxWidth: .infinity)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 8) {
-                    Button(continueTitle, action: onContinue)
-                        .buttonStyle(FirstLearningButtonStyle())
-                        .accessibilityIdentifier("onboarding.finishPractice")
-                    Text("今日はここまででも大丈夫。少しずつ続けよう。")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 24).padding(.vertical, 12)
-                .frame(maxWidth: 560).frame(maxWidth: .infinity)
-                .background(Color(hex: "FAF8F2"))
-            }
-        }
-    }
-}
-
-struct FirstLearningNextDayCard: View {
-    let plan: InitialLearningPlan
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("DAY 2  ·  明日のおすすめ", systemImage: "sun.max.fill")
-                .font(.caption.bold()).foregroundStyle(FirstLearningStyle.blue)
-            Text(plan.nextLearningTitle).font(.headline).foregroundStyle(FirstLearningStyle.ink)
-            Text(plan.nextLearningMessage).font(.subheadline).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(FirstLearningStyle.blue.opacity(0.07), in: RoundedRectangle(cornerRadius: 22))
-    }
-}
-
-struct FirstLearningReminderCard: View {
-    let plan: InitialLearningPlan
     @Binding var hour: Int
-    let isRequesting: Bool
-    let canEnableNotifications: Bool
+    var isRequesting = false
+    var canEnableNotifications = true
     var errorMessage: String? = nil
     let onEnable: () -> Void
     let onSkip: () -> Void
 
+    @State private var conversationStep = 0
+    private var conversationScene: QuestParityLimeOnboardingScene {
+        if conversationStep == 0 { return correctCount == questionCount ? .perfect : .mistakes }
+        if conversationStep == 1 { return plan.incorrectCount > 0 ? .tomorrowReview : .tomorrowNew }
+        return .notification
+    }
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Color.black.opacity(0.45).ignoresSafeArea()
-                VStack(spacing: 0) {
-                    ScrollView {
-                        VStack(spacing: 18) {
-                            Image(systemName: "sun.max.fill").font(.system(size: 32))
-                                .foregroundStyle(Color(hex: "E4AA45"))
-                                .frame(width: 70, height: 70)
-                                .background(Color(hex: "FFF4D9"), in: Circle())
-                            VStack(spacing: 8) {
-                                Text("明日も、少しだけ。")
-                                    .font(.system(size: 25, weight: .bold)).foregroundStyle(FirstLearningStyle.ink)
-                                Text("学習しやすい時間に、\n明日のきっかけをお届けします。\nその後は火曜・金曜に、週2回のお誘いを。")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }.multilineTextAlignment(.center)
-                            FirstLearningNextDayCard(plan: plan)
-                            VStack(alignment: .leading, spacing: 10) {
-                                Label("お知らせする時間", systemImage: "clock")
-                                    .font(.subheadline.bold()).foregroundStyle(FirstLearningStyle.ink)
-                                Picker("お知らせする時間", selection: $hour) {
-                                    ForEach(6...23, id: \.self) { value in
-                                        Text(String(format: "%02d:00", value)).tag(value)
-                                    }
-                                }
-                                .pickerStyle(.wheel).frame(height: 105).clipped()
-                                .accessibilityIdentifier("onboarding.reminderHour")
-                                .disabled(isRequesting || !canEnableNotifications)
-                            }
-                            if let errorMessage {
-                                Text(errorMessage).font(.footnote).foregroundStyle(.red)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            } else if !canEnableNotifications {
-                                Text("通知はオフになっています。あとからiPhoneの設定で許可できます。")
-                                    .font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }.padding(24)
-                    }
-                    VStack(spacing: 4) {
-                        if canEnableNotifications {
-                            Button(isRequesting ? "設定しています…" : "明日の\(String(format: "%02d:00", hour))にお知らせ", action: onEnable)
-                                .buttonStyle(FirstLearningButtonStyle())
-                                .disabled(isRequesting)
-                                .accessibilityIdentifier("onboarding.allowReminder")
-                        }
-                        Button(canEnableNotifications ? "通知なしで続ける" : "ホームへ進む", action: onSkip)
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, minHeight: 44).disabled(isRequesting)
-                            .accessibilityIdentifier("onboarding.skipReminder")
-                        Text("通知はあとから変更できます")
-                            .font(.caption2).foregroundStyle(.secondary)
-                    }
-                    .padding(.horizontal, 24).padding(.bottom, 20)
-                }
-                .frame(maxWidth: 500, maxHeight: min(760, geometry.size.height - 24))
-                .background(.white, in: RoundedRectangle(cornerRadius: 28))
-                .padding(.horizontal, 18)
+        QuestParityLimeOnboardingView(scene: conversationScene,
+            onAdvance: conversationStep < 2 ? advanceConversation : nil) {
+            if conversationStep == 0 {
+                Text("\(correctCount) / \(questionCount) 問正解").font(.subheadline.bold()).foregroundStyle(SlimeLoadingTheme.button)
+            } else if conversationStep == 1 {
+                VStack(spacing: 8) {
+                    Text(plan.nextLearningTitle).font(.headline)
+                    Text(plan.nextLearningMessage).font(.footnote).foregroundStyle(SlimeLoadingTheme.subInk)
+                }.padding(16).frame(maxWidth: .infinity)
+                    .background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 18))
+            }
+        } actions: {
+            if conversationStep == 2 { reminderControls }
+            else {
+                Button("次へ", action: advanceConversation).buttonStyle(QuestParityLimeOnboardingButtonStyle())
+                    .accessibilityIdentifier("onboarding.next")
+                Button("案内をスキップ", action: onSkip).font(.subheadline.weight(.semibold))
+                    .foregroundStyle(SlimeLoadingTheme.subInk)
+                    .frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("onboarding.skipResultGuide")
             }
         }
-        .accessibilityAddTraits(.isModal)
+    }
+    private func advanceConversation() {
+        guard !isRequesting, conversationStep < 2 else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred(); conversationStep += 1
+    }
+
+
+    private var celebration: some View {
+        VStack(spacing: 10) {
+            Label("DAY 1 · 今日の学習は完了", systemImage: "checkmark.circle.fill")
+                .font(.caption.bold())
+                .foregroundStyle(SlimeLoadingTheme.button)
+            Image("ReviewSageDentakun")
+                .resizable().scaledToFit().frame(width: 88, height: 88)
+                .accessibilityHidden(true)
+            Text("\(questionCount)問、やりきりました。")
+                .font(.title2.bold()).foregroundStyle(SlimeLoadingTheme.ink)
+            Text("はじめの一歩、おつかれさまでした。")
+                .font(.subheadline).foregroundStyle(SlimeLoadingTheme.subInk)
+            HStack(spacing: 6) {
+                ForEach(0..<questionCount, id: \.self) { index in
+                    let isCorrect = index < correctCount
+                    Image(systemName: isCorrect ? "checkmark" : "arrow.counterclockwise")
+                        .font(.caption.bold())
+                        .foregroundStyle(isCorrect ? SlimeLoadingTheme.button : Color(hex: "8E601D"))
+                        .frame(width: 24, height: 24)
+                        .background((isCorrect ? SlimeLoadingTheme.button : Color.orange).opacity(0.12), in: Circle())
+                        .accessibilityHidden(true)
+                }
+                Text("\(correctCount) / \(questionCount) 問正解")
+                    .font(.caption).foregroundStyle(SlimeLoadingTheme.subInk)
+            }
+        }
+        .multilineTextAlignment(.center)
+    }
+
+    private var nextDayCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("DAY 2 · 明日のあなたへ", systemImage: "sun.max")
+                .font(.caption.bold()).foregroundStyle(SlimeLoadingTheme.button)
+            Text(plan.nextLearningTitle).font(.headline).foregroundStyle(SlimeLoadingTheme.ink)
+            if plan.incorrectCount > 0 {
+                Text("復習 \(plan.incorrectCount)問")
+                    .font(.caption.bold()).foregroundStyle(SlimeLoadingTheme.button)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(SlimeLoadingTheme.button.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+                if let topics = plan.incorrectTopics, !topics.isEmpty {
+                    Text(topics.joined(separator: "・"))
+                        .font(.subheadline).foregroundStyle(SlimeLoadingTheme.ink)
+                }
+            }
+            Text(plan.nextLearningMessage)
+                .font(.subheadline).foregroundStyle(SlimeLoadingTheme.subInk)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(.white, in: RoundedRectangle(cornerRadius: 22))
+    }
+
+    private var reminderControls: some View {
+        VStack(spacing: 8) {
+            if canEnableNotifications {
+                HStack {
+                    Label("お知らせする時間", systemImage: "clock")
+                        .font(.subheadline).foregroundStyle(SlimeLoadingTheme.ink)
+                    Spacer()
+                    Picker("お知らせする時間", selection: $hour) {
+                        ForEach(6...23, id: \.self) { value in
+                            Text(String(format: "%02d:00", value)).tag(value)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("onboarding.reminderHour")
+                }
+                Button(action: onEnable) {
+                    Label(isRequesting ? "設定しています…" : "明日の\(String(format: "%02d:00", hour))にお知らせ",
+                          systemImage: "bell")
+                }
+                .buttonStyle(QuestParityLimeOnboardingButtonStyle())
+                .accessibilityIdentifier("onboarding.allowReminder")
+            }
+            if let errorMessage {
+                Text(errorMessage).font(.footnote).foregroundStyle(.red)
+            } else if !canEnableNotifications {
+                Text("通知はオフです。iPhoneの設定で許可できます。")
+                    .font(.footnote).foregroundStyle(SlimeLoadingTheme.subInk)
+            }
+            Button(canEnableNotifications ? "通知なしで終える" : "ホームへ", action: onSkip)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(SlimeLoadingTheme.subInk)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityIdentifier("onboarding.finishPractice")
+            if canEnableNotifications {
+                Text("明日1回のお知らせです。")
+                    .font(.caption).foregroundStyle(SlimeLoadingTheme.subInk)
+            }
+        }
+        .disabled(isRequesting)
     }
 }
 
+struct InitialReminderConfirmationView: View {
+    let plan: InitialLearningPlan
+    let hour: Int
+    let onHome: () -> Void
+
+    var body: some View {
+        QuestParityLimeOnboardingView(scene: .reminderSaved, hour: hour, onAdvance: onHome) {
+            Text(plan.nextLearningTitle).font(.headline)
+        } actions: {
+            Button("次へ", action: onHome).buttonStyle(QuestParityLimeOnboardingButtonStyle())
+                .accessibilityIdentifier("onboarding.finishReminder")
+        }
+    }
+
+}
+
 struct FirstLearningButtonStyle: ButtonStyle {
+    var fill: Color? = nil
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 54)
             .padding(.horizontal, 12)
-            .background(LinearGradient(colors: [FirstLearningStyle.blue, Color(hex: "6B69CE")], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 17))
+            .background(LinearGradient(colors: fill.map { [$0, $0] } ?? [Color(hex: "477BE8"), Color(hex: "6B69CE")], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 17))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
-}
-
-#Preview("初回の結果") {
-    InitialPracticeCompletionView(correctCount: 2, questionCount: 3,
-                                  plan: InitialLearningPlan(completedAt: Date(), incorrectCount: 1), onContinue: {})
 }

@@ -69,7 +69,7 @@ struct SubModalView: View {
                                 .fixedSize(horizontal: false, vertical: true)
 
                             HStack(spacing: 6) {
-                                PremiumTrustChip(icon: "checkmark.shield.fill", text: "いつでも解約OK")
+                                PremiumTrustChip(icon: "checkmark.shield.fill", text: "いつでも解約可能")
                                 PremiumTrustChip(icon: "applelogo", text: "App Store決済")
                             }
                             .padding(.top, 2)
@@ -336,7 +336,7 @@ struct SubModalView: View {
                     displayID: paywallDisplayID
                 )
                 didPurchase = true
-                alertTitle = "プレミアムプラン登録ありがとうございます！"
+                alertTitle = "プレミアムプランに登録しました"
                 alertMessage = "プレミアム機能が利用できるようになりました"
                 showAlert = true
             } catch SubscribeError.userCancelled {

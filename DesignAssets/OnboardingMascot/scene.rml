@@ -1,0 +1,130 @@
+<Rive version="1" kind="fragment">
+  <ImageAsset file="mascot.png" name="Main companion" id="0:1"/>
+  <Artboard width="500" height="500" name="Mascot" id="0:2" defaultStateMachineId="0:90" styleId="0:4">
+    <LayoutComponentStyle name="Mascot canvas" id="0:4"/>
+    <Shape x="250" y="434" opacity="0" name="Ground shadow (included in original artwork)" id="0:3">
+      <Ellipse width="190" height="18"/>
+      <Fill><SolidColor colorValue="18203858"/></Fill>
+    </Shape>
+    <Node x="250" y="430" name="Expression and gesture" id="0:10">
+      <Node name="Breathing" id="0:11">
+        <Image assetId="0:1" x="0" y="-200" name="App main companion" id="0:12"/>
+      </Node>
+    </Node>
+    <LinearAnimation fps="60" duration="180" loopValue="loop" name="Idle" exportNameValue="export" id="0:20">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="14"><KeyFrameDouble frame="0" value="430"/></KeyedProperty>
+        <KeyedProperty propertyKey="15"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+        <KeyedProperty propertyKey="16"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+        <KeyedProperty propertyKey="17"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+        <KeyedProperty propertyKey="18"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:11">
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="90" value="1.025" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="180" value="1"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="90" value="0.985" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="180" value="1"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="48" name="Nod" exportNameValue="export" id="0:21">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="18" value="0.92" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="34" value="1.025" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="48" value="1"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="66" name="Happy" exportNameValue="export" id="0:22">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="14">
+          <KeyFrameDouble frame="0" value="430" interpolationType="cubic"><CubicEaseInterpolator x1="0.1" y1="0.7" x2="0.3" y2="1"/></KeyFrameDouble>
+          <KeyFrameDouble frame="24" value="380" interpolationType="cubic"><CubicEaseInterpolator x1="0.6" y1="0" x2="0.9" y2="0.3"/></KeyFrameDouble>
+          <KeyFrameDouble frame="46" value="430"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble frame="0" value="0.94" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="16" value="1.045" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="46" value="0.94" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="66" value="1"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="66" name="Bow" exportNameValue="export" id="0:23">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="28" value="0.85" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="66" value="1"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble frame="0" value="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="28" value="0.06" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="66" value="0"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="72" name="Tilt" exportNameValue="export" id="0:24">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble frame="0" value="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="28" value="-0.09"/>
+          <KeyFrameDouble frame="44" value="-0.09" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="72" value="0"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="60" name="Lean" exportNameValue="export" id="0:25">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="24" value="1.055" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="60" value="1"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble frame="0" value="1" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="24" value="1.04" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="60" value="1"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="60" name="Reveal" exportNameValue="export" id="0:26">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="14">
+          <KeyFrameDouble frame="0" value="465" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0.8" x2="0.3" y2="1"/></KeyFrameDouble>
+          <KeyFrameDouble frame="42" value="430"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="0" interpolationType="linear"/>
+          <KeyFrameDouble frame="24" value="1"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation fps="60" duration="84" name="Wave" exportNameValue="export" id="0:27">
+      <KeyedObject objectId="0:10">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble frame="0" value="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="20" value="0.065" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="48" value="-0.065" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="70" value="0.025" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+          <KeyFrameDouble frame="84" value="0"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <StateMachine name="Companion idle" id="0:90">
+      <StateMachineLayer name="Idle" id="0:91">
+        <AnyState x="0" y="-140"/>
+        <ExitState x="440" y="-140"/>
+        <EntryState x="0" y="0"><StateTransition stateToId="0:92"/></EntryState>
+        <AnimationState x="220" y="0" animationId="0:20" id="0:92"/>
+      </StateMachineLayer>
+    </StateMachine>
+  </Artboard>
+</Rive>

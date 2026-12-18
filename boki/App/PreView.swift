@@ -5,84 +5,98 @@ import FirebaseAnalytics
 
 enum PremiumPaywallSource: Equatable {
     case analysis
+    case focusedTraining
+    case allCourses
     case review(incorrectCount: Int)
     case course(topicID: String, title: String, remainingCount: Int)
+    case questionBookmarks
+    case glossaryBookmarks
+    case glossary
     case ad
     case result
     case settings
     case quiz
+    case learningVideo
     case general
 
     var analyticsValue: String {
         switch self {
         case .analysis: return "analysis"
-        case .review: return "review"
-        case .course: return "weakness_course"
+        case .review, .focusedTraining: return "review"
+        case .course, .allCourses: return "weakness_course"
+        case .questionBookmarks: return "question_bookmarks"
+        case .glossaryBookmarks: return "glossary_bookmarks"
+        case .glossary: return "glossary"
         case .ad: return "ad"
         case .result: return "result"
         case .settings: return "settings"
         case .quiz: return "quiz"
+        case .learningVideo: return "learning_video"
         case .general: return "general"
         }
     }
 
     var headline: String {
         switch self {
+        case .focusedTraining: return "間違えた問題をまとめて復習"
+        case .allCourses: return "全\(WeaknessCourseCatalog.topics.count)テーマから選んで練習する"
         case .analysis:
-            return "苦手分野をグラフで発見"
+            return "分野別の正解率を確認する"
+        case .questionBookmarks:
+            return "問題を好きなだけ保存する"
+        case .glossaryBookmarks:
+            return "用語を好きなだけ保存する"
+        case .glossary:
+            return "すべての簿記用語の解説を読む"
         case .course(_, let title, _):
-            return "「\(title)」を、別の問題でも解ける力に"
+            return "\(title)を練習する"
         case .review(let incorrectCount):
             return incorrectCount > 0
                 ? "間違えた\(incorrectCount)問をまとめて復習"
                 : "間違えた問題をまとめて復習"
-        case .ad:
-            return "広告に中断されず学習を続ける"
-        case .result:
-            return "今日の学習結果を記録・分析"
-        case .settings:
-            return "広告なしで学習に集中"
-        case .quiz:
-            return "学習を止めずにプレミアム機能を利用"
-        case .general:
-            return "学習効率をもっとアップ"
+        case .ad, .settings:
+            return "広告なしで簿記を学ぶ"
+        case .result, .quiz:
+            return "間違えた問題をすぐに解き直す"
+        case .learningVideo, .general:
+            return "簿記の解説動画を最後まで見る"
         }
     }
 
-    /// 見出しの上に出す小さなラベル。流入元ごとに「今まさに欲しい価値」を言い切る。
     var eyebrow: String {
         switch self {
-        case .analysis:
-            return "詳しい学習分析がすぐ使えます"
-        case .review:
-            return "復習機能がすぐ使えます"
-        case .course:
-            return "あなたのための苦手克服コース"
-        case .ad, .result:
-            return "この広告、今日からゼロに"
-        case .settings, .quiz, .general:
-            return "プレミアムプラン"
+        case .focusedTraining: return "苦手克服"
+        case .allCourses: return "苦手克服"
+        case .analysis: return "学習分析"
+        case .questionBookmarks, .glossaryBookmarks: return "ブックマーク"
+        case .glossary: return "用語集"
+        case .review, .course: return "苦手克服"
+        case .learningVideo: return "動画で見る"
+        case .ad, .result, .settings, .quiz, .general: return "プレミアムプラン"
         }
     }
 
     var detail: String {
         switch self {
+        case .focusedTraining: return "1日の問題数に制限がなく、苦手な分野を選んで集中的に復習できます。"
+        case .allCourses: return "全\(WeaknessCourseCatalog.topics.count)テーマで、解説を読んでから類題を3問解き、後日おさらいできます。"
         case .analysis:
-            return "分野別の得意・苦手や期間ごとの成長を確認し、おすすめの演習に取り組めます"
+            return "正解率の変化や学習記録を確認し、おすすめの分野から練習できます。"
+        case .questionBookmarks, .glossaryBookmarks:
+            let limit = LearningLibraryAccessPolicy.freeBookmarkLimit
+            return "無料では問題を\(limit)問、用語を\(limit)語まで保存できます。プレミアムではどちらも無制限です。"
+        case .glossary:
+            return "無料で読める\(LearningLibraryAccessPolicy.freeGlossaryTermIDs.count)語に加え、ほかの用語の解説や関連問題も利用できます。"
         case .review:
-            return "苦手な問題だけを解き直して、知識を効率よく定着できます"
-        case .course(_, let title, let remainingCount):
-            return remainingCount > 1
-                ? "「\(title)」など、あなたの苦手\(remainingCount)テーマを練習。説明・類題・後日のおさらいまで、対応する全10テーマを利用できます。"
-                : "「\(title)」の説明・類題・後日のおさらいを用意。簿記の全10テーマを練習できます。"
+            return "1日の問題数に制限がなく、苦手な分野を選んで集中的に復習できます。"
+        case .course:
+            return "簿記の全\(WeaknessCourseCatalog.topics.count)テーマで、解説を読んで類題を解き、後日おさらいできます。"
         case .ad, .settings:
-            return "ホーム画面やクイズ後の広告を非表示にして、集中を途切れさせません"
-        case .result:
-            return "学習の積み重ねをグラフで確認し、間違えた問題をすぐ復習できます"
-        case .quiz:
-            return "広告非表示・学習分析・復習機能をすべて利用できます"
-        case .general:
-            return "広告非表示・学習分析・復習機能で、資格学習を効率化できます"
+            return "ホームやクイズ後の広告が非表示になります。すべての解説動画を最後まで見られ、復習の問題数にも制限がありません。"
+        case .result, .quiz:
+            return "クイズの結果画面から、不正解だった問題だけをもう一度解けます。学習分析では分野ごとの正解率も確認できます。"
+        case .learningVideo, .general:
+            return "すべてのテーマで本編とショート動画を最後まで視聴できます。"
         }
     }
 }
@@ -328,6 +342,260 @@ enum PremiumPalette {
     )
 }
 
+// MARK: - Premium CTA Effects
+
+/// 購入ボタンの演出タイミング。光の帯・波紋・王冠の動きを同じ周期で揃える。
+private enum PremiumCTAMotion {
+    static let cycle: Double = 3.2
+    static let sweepDuration: Double = 1.1
+    static let haloDuration: Double = 1.4
+
+    /// 周期内の経過時間（0..<cycle）
+    static func phase(_ t: TimeInterval) -> Double {
+        t.truncatingRemainder(dividingBy: cycle)
+    }
+
+    /// 光の帯の進行度（0...1）。帯が走っていない時間は nil
+    static func sweepProgress(_ t: TimeInterval) -> Double? {
+        let p = phase(t)
+        guard p < sweepDuration else { return nil }
+        let x = p / sweepDuration
+        return x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2
+    }
+
+    /// 瞬きの強さ（0...1）。各星が自分の周期の前半だけ光る
+    static func twinkle(_ t: TimeInterval, speed: Double, delay: Double) -> Double {
+        let local = (t * speed + delay).truncatingRemainder(dividingBy: 1)
+        guard local < 0.4 else { return 0 }
+        return sin(local / 0.4 * .pi)
+    }
+}
+
+/// 4方向に尖ったキラッと光る星
+struct SparkleStar: Shape {
+    func path(in rect: CGRect) -> Path {
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let r = min(rect.width, rect.height) / 2
+        let k = r * 0.16
+        var path = Path()
+        path.move(to: CGPoint(x: c.x, y: c.y - r))
+        path.addQuadCurve(to: CGPoint(x: c.x + r, y: c.y), control: CGPoint(x: c.x + k, y: c.y - k))
+        path.addQuadCurve(to: CGPoint(x: c.x, y: c.y + r), control: CGPoint(x: c.x + k, y: c.y + k))
+        path.addQuadCurve(to: CGPoint(x: c.x - r, y: c.y), control: CGPoint(x: c.x - k, y: c.y + k))
+        path.addQuadCurve(to: CGPoint(x: c.x, y: c.y - r), control: CGPoint(x: c.x - k, y: c.y - k))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct PremiumSparkleSpot {
+    /// ボタンに対する相対位置
+    let x: CGFloat
+    let y: CGFloat
+    let size: CGFloat
+    let speed: Double
+    let delay: Double
+}
+
+/// ボタン内側：斜めに走る光の帯と瞬く星
+private struct PremiumCTAShimmer: View {
+    var cornerRadius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let spots: [PremiumSparkleSpot] = [
+        .init(x: 0.05, y: 0.30, size: 11, speed: 0.55, delay: 0.00),
+        .init(x: 0.95, y: 0.26, size: 10, speed: 0.48, delay: 0.35),
+        .init(x: 0.91, y: 0.80, size: 7, speed: 0.62, delay: 0.70),
+        .init(x: 0.10, y: 0.82, size: 7, speed: 0.50, delay: 0.55),
+        .init(x: 0.28, y: 0.14, size: 6, speed: 0.70, delay: 0.20),
+        .init(x: 0.76, y: 0.13, size: 8, speed: 0.58, delay: 0.85)
+    ]
+
+    var body: some View {
+        if !reduceMotion {
+            TimelineView(.animation) { context in
+                let t = context.date.timeIntervalSinceReferenceDate
+                GeometryReader { proxy in
+                    let w = proxy.size.width
+                    let h = proxy.size.height
+
+                    ZStack {
+                        if let p = PremiumCTAMotion.sweepProgress(t) {
+                            sweepBand(width: w, height: h)
+                                .position(x: -w * 0.35 + w * 1.7 * p, y: h / 2)
+                        }
+
+                        ForEach(spots.indices, id: \.self) { i in
+                            let spot = spots[i]
+                            let v = PremiumCTAMotion.twinkle(t, speed: spot.speed, delay: spot.delay)
+                            SparkleStar()
+                                .fill(Color.white)
+                                .frame(width: spot.size, height: spot.size)
+                                .scaleEffect(0.2 + 0.8 * v)
+                                .rotationEffect(.degrees(v * 90))
+                                .opacity(v)
+                                .position(x: w * spot.x, y: h * spot.y)
+                        }
+                    }
+                    .blendMode(.plusLighter)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func sweepBand(width w: CGFloat, height h: CGFloat) -> some View {
+        ZStack {
+            // 柔らかい広めの光
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [.clear, Color.white.opacity(0.55), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(width: w * 0.3)
+
+            // 鋭いハイライト2本
+            Rectangle()
+                .fill(Color.white.opacity(0.95))
+                .frame(width: 7)
+                .blur(radius: 1.5)
+                .offset(x: w * 0.05)
+
+            Rectangle()
+                .fill(Color.white.opacity(0.7))
+                .frame(width: 3)
+                .blur(radius: 0.5)
+                .offset(x: -w * 0.04)
+        }
+        .frame(height: h * 3)
+        .rotationEffect(.degrees(22))
+    }
+}
+
+/// 縁取りをぐるっと走る光
+private struct PremiumCTABorderGlint: View {
+    var cornerRadius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if !reduceMotion {
+            TimelineView(.animation) { context in
+                let t = context.date.timeIntervalSinceReferenceDate
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
+                        AngularGradient(
+                            stops: [
+                                .init(color: .white.opacity(0), location: 0.00),
+                                .init(color: .white, location: 0.07),
+                                .init(color: .white.opacity(0), location: 0.14),
+                                .init(color: .white.opacity(0), location: 0.50),
+                                .init(color: .white.opacity(0.85), location: 0.57),
+                                .init(color: .white.opacity(0), location: 0.64),
+                                .init(color: .white.opacity(0), location: 1.00)
+                            ],
+                            center: .center,
+                            angle: .degrees((t * 110).truncatingRemainder(dividingBy: 360))
+                        ),
+                        lineWidth: 2
+                    )
+                    .blendMode(.plusLighter)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// 光の帯と同時に外側へ広がる波紋
+private struct PremiumCTAHalo: View {
+    var cornerRadius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if !reduceMotion {
+            TimelineView(.animation) { context in
+                let p = PremiumCTAMotion.phase(context.date.timeIntervalSinceReferenceDate)
+                let r = min(p / PremiumCTAMotion.haloDuration, 1)
+                let spread = 14 * (1 - pow(1 - r, 3))
+
+                RoundedRectangle(cornerRadius: cornerRadius + spread, style: .continuous)
+                    .stroke(PremiumPalette.gold, lineWidth: 2.5 * (1 - r) + 0.5)
+                    .padding(-spread)
+                    .opacity(0.75 * (1 - r))
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// ボタンのふちからはみ出してキラッと光る星
+private struct PremiumCTAOuterSparkles: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let spots: [PremiumSparkleSpot] = [
+        .init(x: 0.015, y: 0.08, size: 16, speed: 0.45, delay: 0.10),
+        .init(x: 0.985, y: 0.12, size: 18, speed: 0.40, delay: 0.60),
+        .init(x: 0.96, y: 0.98, size: 13, speed: 0.52, delay: 0.30),
+        .init(x: 0.04, y: 0.95, size: 12, speed: 0.47, delay: 0.80),
+        .init(x: 0.62, y: 0.00, size: 11, speed: 0.58, delay: 0.45)
+    ]
+
+    var body: some View {
+        if !reduceMotion {
+            TimelineView(.animation) { context in
+                let t = context.date.timeIntervalSinceReferenceDate
+                GeometryReader { proxy in
+                    ForEach(spots.indices, id: \.self) { i in
+                        let spot = spots[i]
+                        let v = PremiumCTAMotion.twinkle(t, speed: spot.speed, delay: spot.delay)
+                        SparkleStar()
+                            .fill(Color.white)
+                            .frame(width: spot.size, height: spot.size)
+                            .shadow(color: PremiumPalette.gold, radius: 4)
+                            .shadow(color: Color(hex: "FFB020").opacity(0.8), radius: 8)
+                            .scaleEffect(0.2 + 0.8 * v)
+                            .rotationEffect(.degrees(-v * 120))
+                            .opacity(v)
+                            .position(x: proxy.size.width * spot.x, y: proxy.size.height * spot.y)
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// 光の帯が走り出すタイミングで跳ねる王冠
+private struct PremiumCTACrown: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: nil, paused: reduceMotion)) { context in
+            let p = PremiumCTAMotion.phase(context.date.timeIntervalSinceReferenceDate)
+            let bounce = reduceMotion || p >= 0.5 ? 0 : sin(p / 0.5 * .pi)
+
+            Image(systemName: "crown.fill")
+                .font(.system(size: 19))
+                .scaleEffect(1 + 0.2 * bounce)
+                .rotationEffect(.degrees(-14 * bounce))
+                .offset(y: -3 * bounce)
+        }
+    }
+}
+
+/// 押したときに少し沈む
+private struct PremiumCTAPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .brightness(configuration.isPressed ? -0.05 : 0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
 struct PremiumBackdrop: View {
     var animate: Bool
 
@@ -548,100 +816,188 @@ func premiumPeriodSuffix(for product: Product) -> String {
 }
 
 // MARK: - Free vs Premium Comparison
+enum PremiumFeature {
+    case ad, review, video, retry, focusedTraining, course
+    case analysis, questionBookmarks, glossaryBookmarks, glossary
+
+    var isPrimary: Bool {
+        self == .ad || self == .review || self == .video
+    }
+}
+
+extension PremiumPaywallSource {
+    var promotedFeature: PremiumFeature? {
+        switch self {
+        case .ad: return .ad
+        case .review: return .review
+        case .learningVideo: return .video
+        case .focusedTraining: return .focusedTraining
+        case .allCourses, .course: return .course
+        case .analysis: return .analysis
+        case .result: return .retry
+        case .questionBookmarks: return .questionBookmarks
+        case .glossaryBookmarks: return .glossaryBookmarks
+        case .glossary: return .glossary
+        case .settings, .quiz, .general: return nil
+        }
+    }
+}
+
 struct PremiumComparisonRow: Identifiable {
-    let id = UUID()
+    let id: PremiumFeature
     let icon: String
     let title: String
     let free: String
     let premium: String
-    let premiumIsCheck: Bool
+    var note: String? = nil
+
+    func visibleNote(promoting feature: PremiumFeature?) -> String? {
+        id.isPrimary || id == feature ? note : nil
+    }
+
+    static func ordered(_ rows: [Self], promoting feature: PremiumFeature?) -> [Self] {
+        guard let feature, let index = rows.firstIndex(where: { $0.id == feature }), index > 0 else {
+            return rows
+        }
+        var result = rows
+        let first = result.remove(at: index)
+        result.insert(first, at: 0)
+        return result
+    }
 }
 
-let premiumComparisonRows: [PremiumComparisonRow] = [
-    PremiumComparisonRow(icon: "checkmark.seal.fill", title: "苦手克服のテーマ練習", free: "1テーマ", premium: "全10テーマ", premiumIsCheck: false),
-    PremiumComparisonRow(icon: "scope", title: "苦手分野の集中特訓", free: "－", premium: "", premiumIsCheck: true),
-    PremiumComparisonRow(icon: "rectangle.badge.xmark", title: "広告", free: "表示あり", premium: "非表示", premiumIsCheck: false),
-    PremiumComparisonRow(icon: "chart.bar.fill", title: "学習分析", free: "基本のみ", premium: "すべて", premiumIsCheck: false),
-    PremiumComparisonRow(icon: "arrow.counterclockwise.circle.fill", title: "間違えた問題の復習", free: "1日5問", premium: "全問題", premiumIsCheck: false),
-    PremiumComparisonRow(icon: "person.2.fill", title: "フレンド登録", free: "10人まで", premium: "30人まで", premiumIsCheck: false)
-]
+private func premiumComparisonRows(videoTopicCount: Int?) -> [PremiumComparisonRow] {
+    [
+        PremiumComparisonRow(id: .ad, icon: "checkmark.shield", title: "ホームやクイズ後の広告",
+                             free: "表示あり", premium: "非表示",
+                             note: "ホーム画面やクイズの後に広告が表示されません。"),
+        PremiumComparisonRow(id: .review, icon: "arrow.counterclockwise.circle.fill", title: "間違えた問題の復習",
+                             free: "1日\(ReviewAccessPolicy.dailyFreeLimit)問", premium: "無制限",
+                             note: "1日の上限を気にせず、何問でも復習できます。"),
+        PremiumComparisonRow(id: .video, icon: "play.circle", title: "解説動画",
+                             free: "一部のみ", premium: videoTopicCount.map { "全\($0)テーマ" } ?? "すべて",
+                             note: "本編もショート動画も最後まで見られます。"),
+        PremiumComparisonRow(id: .retry, icon: "arrow.uturn.backward.circle.fill", title: "結果画面での解き直し",
+                             free: "利用不可", premium: "利用可",
+                             note: "クイズの直後に、間違えた問題だけを解き直せます。"),
+        PremiumComparisonRow(id: .focusedTraining, icon: "scope", title: "苦手分野の集中特訓",
+                             free: "利用不可", premium: "利用可",
+                             note: "苦手な分野を選んで、その分野の問題だけを復習できます。"),
+        PremiumComparisonRow(id: .course, icon: "checkmark.seal.fill", title: "苦手克服のテーマ練習",
+                             free: "1テーマ", premium: "全\(WeaknessCourseCatalog.topics.count)テーマ",
+                             note: "解説を読んで類題を3問解き、後日おさらいできます。"),
+        PremiumComparisonRow(id: .analysis, icon: "chart.bar.fill", title: "学習分析",
+                             free: "基本のみ", premium: "すべて",
+                             note: "分野ごとの正解率の変化や学習記録を確認できます。"),
+        PremiumComparisonRow(id: .questionBookmarks, icon: "bookmark.fill", title: "問題のブックマーク",
+                             free: "\(LearningLibraryAccessPolicy.freeBookmarkLimit)問まで", premium: "無制限",
+                             note: "後でもう一度解きたい問題を何問でも保存できます。"),
+        PremiumComparisonRow(id: .glossaryBookmarks, icon: "bookmark", title: "用語のブックマーク",
+                             free: "\(LearningLibraryAccessPolicy.freeBookmarkLimit)語まで", premium: "無制限",
+                             note: "覚えたい用語を何語でも保存して、一覧で見返せます。"),
+        PremiumComparisonRow(id: .glossary, icon: "character.book.closed", title: "用語の解説と関連問題",
+                             free: "\(LearningLibraryAccessPolicy.freeGlossaryTermIDs.count)語", premium: "全用語",
+                             note: "すべての用語の解説を読んで、関連問題を解けます。"),
+    ]
+}
 
 struct PremiumComparisonTable: View {
-    private let freeColumnWidth: CGFloat = 68
-    private let premiumColumnWidth: CGFloat = 92
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var source: PremiumPaywallSource = .general
+    @State private var videoTopicCount: Int?
+
+    private var stacksPlans: Bool { dynamicTypeSize > .large }
+    private let freeColumnWidth: CGFloat = 60
+    private let premiumColumnWidth: CGFloat = 88
 
     var body: some View {
+        let promoted = source.promotedFeature
+        let rows = PremiumComparisonRow.ordered(premiumComparisonRows(videoTopicCount: videoTopicCount), promoting: promoted)
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Spacer(minLength: 4)
-
-                Text("無料")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(.white.opacity(0.5))
-                    .frame(width: freeColumnWidth)
-
-                HStack(spacing: 3) {
-                    Image(systemName: "crown.fill")
-                        .font(.system(size: 10))
-                    Text("プレミアム")
-                        .font(.system(size: 11, weight: .black))
+            if !stacksPlans {
+                HStack(spacing: 4) {
+                    Text("機能").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("無料").frame(width: freeColumnWidth)
+                    Label("プレミアム", systemImage: "crown.fill")
+                        .foregroundStyle(PremiumPalette.goldTextGradient)
+                        .frame(width: premiumColumnWidth)
                 }
-                .foregroundStyle(PremiumPalette.goldTextGradient)
-                .frame(width: premiumColumnWidth)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-
-            ForEach(Array(premiumComparisonRows.enumerated()), id: \.element.id) { index, row in
-                HStack(spacing: 8) {
-                    HStack(spacing: 8) {
-                        Image(systemName: row.icon)
-                            .font(.system(size: 13))
-                            .foregroundColor(.white.opacity(0.7))
-                            .frame(width: 20)
-
-                        Text(row.title)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(.white.opacity(0.9))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-
-                    Spacer(minLength: 4)
-
-                    Text(row.free)
-                        .font(.system(size: 12))
-                        .foregroundColor(.white.opacity(0.42))
-                        .frame(width: freeColumnWidth)
-
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .black))
-
-                        if !row.premiumIsCheck {
-                            Text(row.premium)
-                                .font(.system(size: 12, weight: .bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                    }
-                    .foregroundColor(PremiumPalette.gold)
-                    .frame(width: premiumColumnWidth)
-                }
+                .foregroundColor(.white.opacity(0.8))
+                .font(.caption.bold())
                 .padding(.horizontal, 12)
-                .padding(.vertical, 11)
-                .background(index % 2 == 0 ? Color.white.opacity(0.05) : Color.clear)
+                .padding(.vertical, 10)
+                .accessibilityHidden(true)
+            }
+            ForEach(rows) { row in
+                if !stacksPlans || row.id != rows.first?.id {
+                    Divider().overlay(Color.white.opacity(0.09))
+                }
+                comparisonRow(row, promoted: promoted)
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(PremiumPalette.cardFill)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(PremiumPalette.cardStroke, lineWidth: 1)
-        )
+        .background(PremiumPalette.cardFill)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(PremiumPalette.cardStroke, lineWidth: 1)
+        }
+        .task {
+            videoTopicCount = await LearningVideoLibrary.savedTopicCount()
+        }
+    }
+
+    private func comparisonRow(_ row: PremiumComparisonRow, promoted: PremiumFeature?) -> some View {
+        let note = row.visibleNote(promoting: promoted)
+        let highlighted = row.id.isPrimary || row.id == promoted
+        let feature = HStack(spacing: 6) {
+            Image(systemName: row.icon)
+                .foregroundColor(highlighted ? PremiumPalette.gold : .white.opacity(0.7))
+                .frame(width: 16)
+            Text(row.title)
+                .foregroundColor(.white)
+        }
+        .font(highlighted ? .subheadline.bold() : .footnote.weight(.semibold))
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        return VStack(alignment: .leading, spacing: 5) {
+            if stacksPlans {
+                feature
+                Text("無料　\(row.free)").foregroundColor(.white.opacity(0.8))
+                Text("プレミアム　\(row.premium)").bold().foregroundColor(PremiumPalette.gold)
+            } else {
+                HStack(spacing: 4) {
+                    feature
+                    Text(row.free)
+                        .foregroundColor(.white.opacity(0.8))
+                        .frame(width: freeColumnWidth)
+                    Text(row.premium)
+                        .font(highlighted ? .footnote.bold() : .caption.bold())
+                        .foregroundColor(PremiumPalette.gold)
+                        .frame(width: premiumColumnWidth)
+                }
+            }
+            if let note {
+                Text(note)
+                    .foregroundColor(.white.opacity(0.86))
+                    .padding(.leading, stacksPlans ? 0 : 22)
+            }
+        }
+        .font(.caption)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .background {
+            if highlighted {
+                LinearGradient(colors: [PremiumPalette.gold.opacity(0.11), PremiumPalette.gold.opacity(0.05)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+        }
+        .overlay(alignment: .leading) {
+            if row.id == promoted { Rectangle().fill(PremiumPalette.gold).frame(width: 3) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(row.title))
+        .accessibilityValue(Text("無料は\(row.free)、プレミアムは\(row.premium)。\(note ?? "")"))
     }
 }
 
@@ -670,15 +1026,11 @@ struct PlanSelectionCard: View {
         }
 
         switch unit {
-        case .month:
-            return ("人気", [Color(hex: "5B7CFA"), Color(hex: "8E5BFA")], "heart.fill")
         case .year:
             if let percent = premiumDiscountPercent(for: product, comparedTo: monthlyProduct) {
                 return ("\(percent)%お得", [Color(hex: "FF8A3D"), Color(hex: "FF4D6D")], "star.fill")
             }
-            return ("最もお得", [Color(hex: "FF8A3D"), Color(hex: "FF4D6D")], "star.fill")
-        case .week:
-            return ("お試し", [Color(hex: "16BFA5"), Color(hex: "2FD08A")], "leaf.fill")
+            return nil
         default:
             return nil
         }
@@ -697,14 +1049,14 @@ struct PlanSelectionCard: View {
             if let monthlyEquivalent = premiumMonthlyEquivalent(for: product) {
                 return "月あたり約\(premiumCurrencyText(monthlyEquivalent, like: product))"
             }
-            return "1年分をまとめてお得に"
+            return "1年ごとに自動更新"
         case .month:
             if let daily = premiumDailyEquivalentText(for: product) {
-                return "1日あたり約\(daily)で続けられます"
+                return "1日あたり約\(daily)"
             }
-            return "学習習慣を続けたい方におすすめ"
+            return "1か月ごとに自動更新"
         case .week:
-            return "まずは1週間おためし"
+            return "1週間ごとに自動更新"
         default:
             return "プレミアム機能をすべて利用できます"
         }
@@ -862,6 +1214,8 @@ struct ProductLoadStatusView: View {
 
 // MARK: - Main PreView
 struct PreView: View {
+    private let glossaryTermName: String?
+    private let reviewContext: QuestParityPaywallContext?
     let source: PremiumPaywallSource
     private let onPurchaseSuccess: (() -> Void)?
     @State private var selectedProduct: Product? = nil
@@ -874,21 +1228,25 @@ struct PreView: View {
     @State private var alertMessage = ""
     @State private var animateGlow = false
     @State private var isPurchasing = false
+    @StateObject private var restoreController = QuestParityRestoreController()
     @State private var didLogPaywallView = false
     @State private var didLogPaywallReady = false
     @State private var didLogPaywallDismiss = false
     @State private var purchaseSucceeded = false
     @State private var paywallDisplayID = UUID().uuidString
     @State private var activeLegalSheet: PremiumLegalSheet?
-    @State private var shineOffset: CGFloat = -180
 
     init(
         audioManager: AudioManager,
         source: PremiumPaywallSource = .general,
+        glossaryTermName: String? = nil,
+        reviewContext: QuestParityPaywallContext? = nil,
         onPurchaseSuccess: (() -> Void)? = nil
     ) {
         self.audioManager = audioManager
         self.source = source
+        self.glossaryTermName = glossaryTermName
+        self.reviewContext = reviewContext
         self.onPurchaseSuccess = onPurchaseSuccess
     }
     
@@ -903,8 +1261,8 @@ struct PreView: View {
                     VStack(spacing: 18) {
                         heroSection
                         headlineSection
-                        trustChips
                         comparisonSection
+                        trustChips
                         planSection
                         faqSection
                         legalFooter
@@ -919,6 +1277,11 @@ struct PreView: View {
             purchaseBar
         }
         .toolbar(.hidden, for: .navigationBar)
+        .interactiveSwipeBackEnabled(onBack: {
+            logPaywallDismissIfNeeded(reason: "back_button")
+            presentationMode.wrappedValue.dismiss()
+            audioManager.playCancelSound()
+        })
         .sheet(item: $activeLegalSheet) { sheet in
             legalSheetView(sheet)
         }
@@ -935,6 +1298,13 @@ struct PreView: View {
                 }
             )
         }
+        .onChange(of: restoreController.feedback?.id) { _ in
+            guard let feedback = restoreController.feedback else { return }
+            alertTitle = feedback.title
+            alertMessage = feedback.message
+            purchaseSucceeded = false
+            showAlert = true
+        }
         .onAppear {
             if !didLogPaywallView {
                 PremiumAnalytics.logPaywallView(source: source, displayID: paywallDisplayID)
@@ -944,9 +1314,6 @@ struct PreView: View {
             // Glow animation
             withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
                 animateGlow = true
-            }
-            withAnimation(.linear(duration: 2.6).repeatForever(autoreverses: false)) {
-                shineOffset = 220
             }
 
             // Load products
@@ -983,12 +1350,12 @@ struct PreView: View {
             Spacer()
 
             Button(action: restorePurchases) {
-                Text("購入を復元")
+                Text(restoreController.isRestoring ? "復元中…" : "購入を復元")
                     .font(.system(size: 12, weight: .bold))
                     .foregroundColor(.white.opacity(0.7))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-            }
+            }.disabled(isPurchasing || restoreController.isRestoring)
             .buttonStyle(PlainButtonStyle())
         }
         .padding(.horizontal, 14)
@@ -1022,12 +1389,25 @@ struct PreView: View {
             .shadow(color: Color(hex: "FFC83D").opacity(0.25), radius: 16, x: 0, y: 6)
     }
 
+    private var activeReviewContext: QuestParityPaywallContext? {
+        guard reviewContext?.userID == AuthManager.shared.currentUserId else { return nil }
+        return reviewContext
+    }
+    private var contextHeadline: String {
+        if let name = glossaryTermName, !name.isEmpty { return "\(name)の解説を読む" }
+        return activeReviewContext?.headline ?? source.headline
+    }
+    private var contextDetail: String {
+        if let name = glossaryTermName, !name.isEmpty { return "「\(name)」を含むすべての用語の解説や関連問題を利用できます。" }
+        return activeReviewContext?.detail ?? source.detail
+    }
+
     private var headlineSection: some View {
         VStack(spacing: 8) {
             HStack(spacing: 5) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: 10))
-                Text(source.eyebrow)
+                Text(activeReviewContext?.eyebrow ?? source.eyebrow)
                     .font(.system(size: 11, weight: .black))
             }
             .foregroundColor(PremiumPalette.ink)
@@ -1035,13 +1415,13 @@ struct PreView: View {
             .padding(.vertical, 5)
             .background(Capsule().fill(PremiumPalette.goldGradient))
 
-            Text(source.headline)
+            Text(contextHeadline)
                 .font(.system(size: 22, weight: .black))
                 .foregroundColor(.white)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(source.detail)
+            Text(contextDetail)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.white.opacity(0.76))
                 .multilineTextAlignment(.center)
@@ -1052,7 +1432,7 @@ struct PreView: View {
 
     private var trustChips: some View {
         HStack(spacing: 8) {
-            PremiumTrustChip(icon: "checkmark.shield.fill", text: "いつでも解約OK")
+            PremiumTrustChip(icon: "checkmark.shield.fill", text: "いつでも解約可能")
             PremiumTrustChip(icon: "applelogo", text: "App Store決済")
             PremiumTrustChip(icon: "bolt.fill", text: "登録後すぐ反映")
         }
@@ -1060,8 +1440,8 @@ struct PreView: View {
 
     private var comparisonSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PremiumSectionHeader(icon: "crown.fill", title: "無料プランとのちがい")
-            PremiumComparisonTable()
+            PremiumSectionHeader(icon: "crown.fill", title: "無料プランとの違い")
+            PremiumComparisonTable(source: source)
         }
     }
 
@@ -1189,24 +1569,12 @@ struct PreView: View {
     }
 
     private func restorePurchases() {
+        guard !isPurchasing, !restoreController.isRestoring else { return }
         generateHapticFeedback()
         Task {
-            PremiumAnalytics.logRestoreStart(source: source, displayID: paywallDisplayID)
-            do {
-                try await AppStore.sync()
-                await appState.refreshSubscriptionState()
-                PremiumAnalytics.logRestoreSuccess(
-                    source: source,
-                    displayID: paywallDisplayID,
-                    restoredSubscription: appState.isSubscribed
-                )
-            } catch {
-                PremiumAnalytics.logRestoreError(
-                    source: source,
-                    displayID: paywallDisplayID,
-                    error: error
-                )
-                print("購入処理中にエラーが発生しました: \(error)")
+            await restoreController.restore {
+                _ = await appState.refreshSubscriptionState()
+                return appState.isSubscribed
             }
         }
     }
@@ -1227,8 +1595,7 @@ struct PreView: View {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: PremiumPalette.ink))
                     } else {
-                        Image(systemName: "crown.fill")
-                            .font(.system(size: 17))
+                        PremiumCTACrown()
                     }
 
                     VStack(spacing: 2) {
@@ -1244,38 +1611,40 @@ struct PreView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(PremiumPalette.goldGradient)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [.clear, Color.white.opacity(0.5), .clear],
-                                startPoint: .leading,
-                                endPoint: .trailing
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(PremiumPalette.goldGradient)
+
+                        // 上半分のツヤ
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.45), Color.white.opacity(0)],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
                             )
-                        )
-                        .frame(width: 46)
-                        .blur(radius: 6)
-                        .rotationEffect(.degrees(18))
-                        .offset(x: shineOffset)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .allowsHitTesting(false)
+
+                        // 文字の下を通るように背景側に置く
+                        PremiumCTAShimmer(cornerRadius: 16)
+                    }
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(Color.white.opacity(0.45), lineWidth: 1)
                 )
+                .overlay(PremiumCTABorderGlint(cornerRadius: 16))
+                .background(PremiumCTAHalo(cornerRadius: 16))
+                .overlay(PremiumCTAOuterSparkles())
                 .shadow(
-                    color: Color(hex: "FFB020").opacity(animateGlow ? 0.55 : 0.28),
-                    radius: animateGlow ? 16 : 8,
+                    color: Color(hex: "FFB020").opacity(animateGlow ? 0.6 : 0.3),
+                    radius: animateGlow ? 18 : 9,
                     x: 0,
                     y: 5
                 )
             }
-            .buttonStyle(PlainButtonStyle())
-            .disabled(selectedProduct == nil || isPurchasing)
+            .buttonStyle(PremiumCTAPressStyle())
+            .disabled(selectedProduct == nil || isPurchasing || restoreController.isRestoring)
             .opacity(selectedProduct == nil ? 0.55 : 1)
             .accessibilityLabel(purchaseButtonTitle)
         }
@@ -1343,7 +1712,7 @@ struct PreView: View {
     }
 
     private func purchaseSelectedProduct() {
-        guard let product = selectedProduct, !isPurchasing else { return }
+        guard let product = selectedProduct, !isPurchasing, !restoreController.isRestoring else { return }
         generateHapticFeedback()
         isPurchasing = true
         PremiumAnalytics.logPlanSelect(
@@ -1366,7 +1735,7 @@ struct PreView: View {
                     displayID: paywallDisplayID
                 )
                 purchaseSucceeded = true
-                alertTitle = "プレミアムプラン登録ありがとうございます！"
+                alertTitle = "プレミアムプランに登録しました"
                 alertMessage = "プレミアム機能が利用できるようになりました"
                 showAlert = true
             } catch SubscribeError.userCancelled {
@@ -1467,5 +1836,15 @@ func sortProductsByPeriod(_ products: [Product]) -> [Product] {
 struct PreView_Previews: PreviewProvider {
     static var previews: some View {
         PreView(audioManager: AudioManager())
+            .environmentObject(AppState.shared)
+        Group {
+            PremiumComparisonTable()
+                .frame(width: 288)
+            PremiumComparisonTable(source: .learningVideo)
+                .environment(\.dynamicTypeSize, .accessibility1)
+                .frame(width: 343)
+        }
+        .background(PremiumPalette.backdropTop)
+        .previewLayout(.sizeThatFits)
     }
 }

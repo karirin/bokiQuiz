@@ -168,12 +168,12 @@ extension RecoverySectionHeader where Trailing == EmptyView {
     init(title: String) { self.init(title: title) { EmptyView() } }
 }
 
-/// The same high-contrast companion appears on the home and result screens.
+/// 復習ホーム・結果・学習案内で共通の、仙人姿の電太くん。
 struct RecoveryMonsterAvatar: View {
     let size: CGFloat
 
     var body: some View {
-        Image("ReviewWhiteBeardMonster")
+        Image("ReviewSageDentakun")
             .resizable().scaledToFit()
             .frame(width: size, height: size)
             .padding(4)
@@ -222,6 +222,7 @@ private struct RecoverySpeechBubble: Shape {
 /// At accessibility sizes the bubble is placed by the parent below the cards.
 struct RecoveryCompanion: View {
     let message: String
+    var isOnboarding = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayedMessage = ""
 
@@ -237,8 +238,8 @@ struct RecoveryCompanion: View {
             .foregroundStyle(RecoveryStyle.text)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, 24).padding(.trailing, 14).padding(.vertical, 10)
-            .background(RecoverySpeechBubble().fill(.white))
-            .overlay(RecoverySpeechBubble().stroke(RecoveryStyle.cardBorder, lineWidth: 1))
+            .background(RecoverySpeechBubble().fill(isOnboarding ? LoginBonusModernView.paper : .white))
+            .overlay(RecoverySpeechBubble().stroke(isOnboarding ? SlimeLoadingTheme.border : RecoveryStyle.cardBorder, lineWidth: 1))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("おとも：\(message)")
             Spacer(minLength: 0)

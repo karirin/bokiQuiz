@@ -13,7 +13,7 @@ struct WeaknessRecoveryGuideSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     block(icon: "arrow.counterclockwise", tint: .review, title: "まちがえた問題の解き直し",
                           lead: "クイズでまちがえた問題を、日を空けてもう一度解きます。",
-                          example: "「DNSの役割」の問題をまちがえた → 翌日、同じ問題がここに届く",
+                          example: "「現金が増えたときの仕訳」の問題をまちがえた → 翌日、同じ問題がここに届く",
                           steps: [.init(title: "翌日に解き直す"),
                                   .init(title: "正解から3日後にもう一度"),
                                   .init(title: "正解から7日後にもう一度", detail: "ホームでは「あと1回で克服」と表示"),
@@ -22,14 +22,14 @@ struct WeaknessRecoveryGuideSheet: View {
                           premium: "問題数の制限なし")
                     block(icon: "book", tint: .theme, title: "テーマを学ぶ",
                           lead: "簿記の10テーマから選び、説明を読んで理解してから練習します。",
-                          example: "RAMとROM、DNSの役割、暗号の使い分け、損益分岐点 など",
+                          example: "仕訳のルール、貸倒引当金、売上原価の算定、損益分岐点 など",
                           steps: [.init(title: "説明を読む"),
                                   .init(title: "3問を練習"),
                                   .init(title: "翌日：おさらい 2問", detail: "別の問題で、覚えているか確かめます"),
                                   .init(title: "全問正解から3日後：もう一度おさらい"),
                                   .init(title: "マスター！", detail: "克服図鑑の「マスターしたテーマ」に記録", isGoal: true)],
-                          free: "最初に始めた1テーマを、おさらい・再練習まで。解き直しの\(ReviewAccessPolicy.dailyFreeLimit)問とは別です",
-                          premium: "全10テーマ")
+                          free: "最初に選んだ1テーマの説明・練習・おさらい・再練習まで。選択後の変更はできません",
+                          premium: "ほかのテーマの説明・練習・おさらいを含む全10テーマ")
                     RecoveryCard {
                         blockTitle(icon: "scope", tint: .premium, title: "分野を選んで集中特訓")
                         Text("正解率の低い分野を選ぶと、今日解き直せる問題のうち、その分野の問題だけをまとめて出題します。")

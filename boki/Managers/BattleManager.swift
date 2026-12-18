@@ -743,6 +743,11 @@ final class BattleManager: ObservableObject {
 
     // MARK: - Helpers
 
+    /// The legacy inbox supplies IDs from the owner's index and checks participants before displaying them.
+    func existingLegacyBattle(id: String, value: [String: Any]?) -> BattleSummary? {
+        parseBattle(id: id, value: value)
+    }
+
     private func parseBattle(id: String, value: [String: Any]?) -> BattleSummary? {
         guard let value,
               let category = value["category"] as? String,

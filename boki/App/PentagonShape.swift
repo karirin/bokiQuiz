@@ -73,7 +73,11 @@ enum QuizLevel: CaseIterable {
     case sekkei
     case kaihatu
     case unyouhoshu
-    
+    case grade1Commercial
+    case grade1Accounting
+    case grade1Industrial
+    case grade1Cost
+
     var description: String {
         switch self {
         case .beginner:
@@ -164,6 +168,10 @@ enum QuizLevel: CaseIterable {
             return "infoZeimu"
         case .appliedZeimu:
             return "appliedZeimu"
+        case .grade1Commercial: return "grade1Commercial"
+        case .grade1Accounting: return "grade1Accounting"
+        case .grade1Industrial: return "grade1Industrial"
+        case .grade1Cost: return "grade1Cost"
         case .zeimu:
             return "zeimu"
         }

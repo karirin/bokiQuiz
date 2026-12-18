@@ -1,166 +1,100 @@
-# itQuiz ⇔ bokiQuiz 差分（機能・画面・UI/UX）
+# itQuiz ⇔ bokiQuiz 差分と移植状況
 
-> **移植状況（2026-10-08 時点）**
-> - A のうち A-6（ストーリーモード）以外は移植済み。B（ダンジョン・ガチャ・おとも・コイン購入）は指示どおり旧版のまま。
-> - 基準にした itQuiz は 2026-10-08 07:14 時点の作業ツリー。それ以降の itQuiz の変更は未反映。
-> - IT 固有の中身は簿記用に差し替え済み：苦手克服10テーマ、初回3問、操作の案内ツアー、分析の分類（基礎／標準／応用 × 仕訳／帳簿・伝票／決算・財務諸表／原価計算）、アップデート情報、ローディングの豆知識、対戦カテゴリ。
-> - 操作の案内ツアーは boki の画面構成に合わせ、「日商簿記3級 › 仕訳 基礎」を案内する。
-> - E-1：苦手克服カードは itQuiz と同じく DEBUG ビルドのみ表示。E-2：分析タブは新しいダッシュボードに置き換わり、IT 試験名のタブは使われなくなった。
-> - 未対応：E-3・E-4（Firebase Functions とルール）。未使用の旧ファイル（`Pentagon*Shape`、`ManagerListTabView`）と、ボスクイズ・旧ダンジョンの問題データには IT の内容が残っている。
+2026-10-29 の作業ツリーを基準に更新。旧メモの「初回3問・苦手克服・分析・Apple ID連携が未移植」という記載は解消済み。
 
-- 比較対象: `~/Desktop/itQuiz/it`（作業ツリー＝最新）と `~/Desktop/bokiQuiz/boki`（`parity-port` ブランチの作業ツリー）
-- 調査日: 2026-10-07
-- 問題データ（QuizQuestion 配列）、商品ID・広告ユニットID・アプリ名などの置き換えは対象外
-- bokiQuiz は 2026-08-27 に itQuiz をベースに作り直した版。itQuiz 側はその後**未コミットのまま**大きく進んでいて、下の A のほとんどはその期間に追加された機能
+> この再監査で挙げた差分は追加実装しました。[実装内容と最新の検証記録](/Users/apple/Desktop/bokiQuiz/boki/Docs/itQuizImplementation20261029.md)を参照してください。
 
----
+## 今回そろえた内容
 
-## A. itQuiz にあって bokiQuiz にない機能（未移植）
+- おともステージを中心とするホーム。今日の学習は吹き出しで1件ずつ案内し、サブ機能はメニューシートへ集約。
+- 苦手克服を追加した6タブ。ホームとおとも一覧は同じ季節・イベント・朝昼夕夜の背景を利用。
+- おともの待機モーション。電太くんには元絵を保ったまばたき用の座標を設定。
+- 問題のブックマーク、一覧、解き直し、アカウントごとの未送信変更の同期。無料は10問まで。
+- 簿記の用語集64語。検索、分類、関連問題、用語のブックマーク。50語を無料公開し、無料保存枠は10語。
+- 簿記の苦手克服10テーマに、仕訳・金額・計算過程を操作して確かめる段階式解説を追加。
+- 分析の主要指標を上部に集約し、プレミアムの詳細は「概要・分野・記録」に分離。
+- おとも一覧のステージ表示とレア度・攻撃・HP順の並べ替え。図鑑は簿記側の3ガチャのカタログを参照。
+- ホームのバナー広告を学習一覧の下部へ移動。共通の戻るジェスチャーを更新。6番目の設定タブに標準の「その他」戻り先が混ざらないよう、最後の標準タブ枠を分析／設定で切り替える構成に修正。
+- 名前保存の確認待ち・タイムアウト処理。コインショップのカード表示は簿記の商品ID・付与数・青い色調を使用。
+- スタミナ回復画面に回復薬、自然回復までの秒数、3問の簿記復習による回復を追加。
+- 復習・学習記録の未送信データを保存して再送。セッションIDと送信版で二重加算や古い応答による上書きを防止。
+- 現在の簿記問題バンクに接続した復習内容の改訂と、不正な回答インデックスの除外。
+- クイズ画面の再表示で初期化を繰り返さず、退出後に遅い通信応答からタイマーが再開しないように制御。
 
-### A-1. 初回体験（オンボーディング）
-| | itQuiz | bokiQuiz |
-|---|---|---|
-| チュートリアル | `TutorialModalView(onStartPractice:onSkip:)`：「おともと一緒に学習をはじめよう」の1画面と3つの案内行。ボタンは「はじめての3問」と「あとで試す・ホームを見る」 | 旧版の5ステップのスライド（ようこそ／学習モード／ダンジョン／ガチャ／準備完了）、「n / 5」表示とスキップ |
-| 初回3問 | `InitialPractice*`：時間制限なしの3問 → 解説カード → 完了画面（`InitialPracticeCompletionView`） | なし |
-| 復習リマインダーの許可 | `ReviewReminderOptInView`：3問を解いた後に通知の許可を案内し、翌日のリマインダーを予約（`scheduleInitialLearningReminder`） | なし（チュートリアルを閉じた直後に通知の許可を求める） |
-| ホームの初回カード | スキップしたユーザーには `InitialPracticeHomeCard`（「はじめての3問」）を表示 | なし |
-| 名前登録 | 初回は求めない（「名前の登録はあとからできます」） | 初回に `ChangeNameView`（isFlag）を表示 → `TutorialSpotlight` で「学習モード」→「日商簿記3級」をタップさせる |
-| ATT（トラッキング許可） | 初回学習が終わるまで出さない（`isInitialLearningActive`） | このガードなし |
-| 状態管理 | `InitialLearningFlow`（welcome → practice → reminder → home） | `startFlag`／`isFlag`／`tutorialNum`（Firebase に保存） |
+## 簿記向けに残したもの
 
-### A-2. ホームの「今日の学習」
-- `DailyReviewPillButton` と `DailyLearningCard`：「今日の3問」（`DailyQuickQuizStore`）と保存した誤答の復習（`DailyReviewStore`）を、進捗付きでホームに表示する
-- 通知（`.dailyLearning` とレビュー通知）をタップすると、途中の3問を再開する。bokiQuiz は通知をタップしても学習モードを開くだけ
-- 表示回数などの計測（`GrowthAnalytics.logDailyLearningCardView`）
+- 学習コース、既存の問題データ、問題の制限時間のルール。
+- ストーリーモードは追加せず、ホームにも入口を置かない。
+- ダンジョンは150階の構成と既存のエリア・ボス・アートを維持。ブーストは追加しない。
+- ガチャはレギュラー・商人ギルド・金庫の秘宝の3種と濃紺×青を維持。期間限定ガチャ・5連抽選は追加しない。
+- 既存の経験値・コイン報酬の永続化処理、StoreKitの商品IDと付与数。
+- 問題文の三分法・消費税なし・税効果なしの前提バッジ。文章と仕訳行の区切り、金額・否定語の強調、長文のスクロール／全文シートを組み合わせる。
 
-### A-3. 苦手克服（復習）のリニューアル
-| | itQuiz | bokiQuiz |
-|---|---|---|
-| 入口 | 学習モード画面の先頭に「苦手克服」カード。ほかにリザルトの「間違えた問題を今すぐ復習」カード、ホームの今日の学習 | **入口が見当たらない**（`QuizIncorrectAnswerListView` を開くのは未使用の `ManagerListTabView` だけ） |
-| ホーム | `WeaknessReviewHomeContent`：状況に応じたおすすめ（`ReviewHomeResolver`）、ステップ表示、今後の予定、おとものコメント | 旧版の「苦手克服ホーム」：段階カード（1日後／3日後／克服直前）、苦手分野、克服図鑑 |
-| テーマ別コース | `WeaknessCourse*`／`WeaknessTopicListView`／`ThemeIntroductionView`／`ThemeSessionResultView`。無料は1テーマ、プレミアムは全10テーマ | なし |
-| 集中特訓 | `FocusedTrainingView`（苦手分野を集中して演習） | 「◯◯を集中特訓する」ボタンだけ |
-| 復習の演習画面 | `ReviewExerciseContent`：時間帯で変わる庭の背景（`ReviewGardenBackground`）、白ひげモンスター、「わからない・解説を見る」ボタン、最終ステージのバッジ、`ReviewSessionResultScreen` | 通常のクイズ画面と同じ |
-| 誤答の保存 | `LocalIncorrectAnswerStore`：端末に保存してオフラインでも使え、クラウドとマージ。`LocalReviewScheduleStore` | Firebase のみ |
-| 無料枠 | `ReviewAccessPolicy`：無料は1日5問まで | 復習はプレミアム限定 |
-| その他 | 回復ガイドのシート（`WeaknessRecoveryGuideSheet`）、ストアと連動した克服図鑑 | — |
+## 再監査9項目への対応（2026-10-29）
 
-### A-4. 学習モード画面（ManagerListView）
-- itQuiz：`LearningModeGlassCard` で各コースに**回答数と正答率**を表示（`refreshAccuracy`）、先頭に苦手克服カード、オフラインでも開ける
-- bokiQuiz：4コースのカード（3級／2級／目的別トレーニング／発展・実務学習）だけで、正答率と苦手克服カードはない。タブでもホームのボタンでも、オフライン時は `OfflineUnavailableView` を表示する
+監査時点のitQuizを控えた上で、承認された9項目と保存準備機能を実装。全体ビルド・最終差分のビルドと回帰テストが成功し、iPhone SEで主要な画面と操作を確認した。
 
-### A-5. 分析タブ
-| | itQuiz | bokiQuiz |
-|---|---|---|
-| 画面 | `LearningAnalysisView`：直近の正答率、週の学習、おすすめ、復習、活動の各カードと、分析画面から始める練習。無料は「基本のみ」 | 旧版の2タブ（回答数（月間）の棒グラフ／レーダーチャート）。プレミアム以外はロック画面を重ねる |
-| 正答率 | `AccuracyDashboard`：全体の正答率、得意・苦手のバランス、分野別の記録、次の学習のヒント | `PentagonManagerView` の3タブ。**タブ名が「ITパスポート／基本情報技術者試験／応用情報技術者試験」のまま**（IT 用の文言が残っている） |
+| 項目 | 実装内容 | 主なコード |
+| --- | --- | --- |
+| ホームの背景演出 | 全季節・全時間帯の粒子、湖面、星、漂う光を接続。非表示・省電力・視差効果抑制時は停止。 | [HomeH1Background.swift](/Users/apple/Desktop/bokiQuiz/boki/App/HomeH1/HomeH1Background.swift:55) |
+| 通常クイズの戦闘演出 | 6種類の攻撃、コンボの強さに応じた演出、必殺カットイン、被ダメージ、背景の環境演出を接続。既存のダメージ倍率を維持。 | [QuizView.swift](/Users/apple/Desktop/bokiQuiz/boki/Quiz/QuizView.swift:717) |
+| 簿記の解説プレイヤー | 10テーマの内容を維持し、自動再生・一時停止・ステップ選択・再開・最初に戻る操作を追加。バックグラウンドと視差効果抑制に対応。 | [BookkeepingAnimatedLessonView.swift](/Users/apple/Desktop/bokiQuiz/boki/Quiz/BookkeepingAnimatedLessonView.swift:63) |
+| ダンジョンのダイアログ | 遭遇・宝箱・対戦相手を共通のカード、ステータス、出題カテゴリ、登場アニメーションで表示。150階・既存の表・報酬処理を維持。 | [DungeonEncounterPanel.swift](/Users/apple/Desktop/bokiQuiz/boki/Modal/DungeonEncounterPanel.swift:4) |
+| 戻る操作 | 称号・ランキング・結果・課金等を共通の戻る処理へ統一。簿記コースのカスタムバーにも適用し、チュートリアル中の操作を制御。 | [BookkeepingLearningView.swift](/Users/apple/Desktop/bokiQuiz/boki/ManagerList/BookkeepingLearningView.swift:249) |
+| コイン残高の復帰 | ガチャ一覧と3種のガチャに、再読み込みと再接続・画面復帰時の再取得を追加。読み込み失敗と残高不足を分離。 | [GachaView.swift](/Users/apple/Desktop/bokiQuiz/boki/Gacha/GachaView.swift:1576) |
+| 結果広告の先読み | 広告SDKを13.11.0へ更新し、クイズ中からSDKの共通在庫を先読み。通常・ダンジョン結果で共有し、広告を閉じた後の二重付与を防止。簿記の広告ID・永続報酬処理を維持。 | [RewardView.swift](/Users/apple/Desktop/bokiQuiz/boki/Subscription/RewardView.swift:322) |
+| レビュー依頼 | 利用日・学習日・得点等の条件を共通化。画面遷移や背景移行で待機をキャンセルし、依頼直前に再判定。 | [AppReviewPolicy.swift](/Users/apple/Desktop/bokiQuiz/boki/Quiz/AppReviewPolicy.swift:9) |
+| SEのログインボーナス | 大きな装飾をoverlayへ移し、装飾が画面幅を押し広げない構成へ変更。 | [LoginBonusModernView.swift](/Users/apple/Desktop/bokiQuiz/boki/App/LoginBonusModernView.swift:206) |
 
-### A-6. ストーリーモード（新規）
-- `StoryAdventureView`／`AdventureMapView`／`ChapterTwo*`：森のマップを進む冒険（会話・イベントシート・ピンチ操作）。ホームの横長タイル「ストーリーモード」から開く
-- 関連アセットは `Story*`・`Adventure*`・`StorySprite*` で約40種
-- bokiQuiz には丸ごとない
+### 保存準備機能
 
-### A-7. ホーム画面のレイアウト
-| | itQuiz | bokiQuiz |
-|---|---|---|
-| 「挑戦する」 | `HomeModeTile`（横長のイラストタイル `*LandscapeV2`）：**学習モード｜ダンジョン**、その下に横長のストーリーモード | `CompactHomeFeatureCard`：**ダンジョン（スタミナ x/100 を表示）｜学習モード**（並び順が逆） |
-| 背景 | 背景画像だけ | 背景画像の上に白のグラデーションを2枚重ねる |
-| ヘッダー | お知らせベル（`AppUpdateBellButton`、未読バッジあり）。コイン表示は1行・数字は等幅 | ベルなし |
-| DEBUG | — | ボタン画像を切り替えるメニュー（迷宮／学習） |
+クラウド保存・競合検出・復元予約・起動前の復元ジャーナルを、簿記の復習記録と用語ブックマークに限定して追加。冒険の章データや、コイン・レベル・報酬・未送信キューはバックアップ対象に含めない。
 
-### A-8. アップデート情報
-- itQuiz：`AppUpdate`／`AppUpdateSheet`。最新のお知らせを1回だけ自動で表示し、ヘッダーのベルと設定の「アップデート情報」（履歴）からも見られる
-- bokiQuiz：`RootView` にある `SocialFeaturesUpdateView`（週間リーグ・フレンド・ギルドの告知）を、キャンペーンごとに1回表示する。itQuiz ではすでに削除された仕組み
+`LocalCloudBackupEnabled` は `false` を維持し、クラウドの読み書きと復元予約の操作は無効。本番のデータベースやルールは変更していない。将来有効化する際には、本人限定のルールと別端末での復元を確認する。
 
-### A-9. データの引き継ぎ（Apple ID）
-- itQuiz：設定の「データの引き継ぎ（Apple ID）」（`AccountLinkView`、Sign in with Apple）。entitlements に `com.apple.developer.applesignin` がある
-- アカウント削除：itQuiz は Apple 連携を取り消してから削除し、失敗したらアラートを出す。bokiQuiz は `deleteUserAccount` を呼ぶだけで、エラー表示はない
-- bokiQuiz にはどれもない
+用語ブックマークのUID別保存はローカルで有効。旧保存は削除せず、用語集から確認して現在のアカウントへ取り込める。取り込み直後の一覧更新も修正した。設定には「クラウド保存・復元」を追加し、無効状態を明示する。
 
-### A-10. ポップアップの重なり制御
-- itQuiz：`canPresentHomePrompt` で、別の画面やモーダルを表示している間は出さない。`LaunchPromptGate` で1回の起動につき販促は1つまで。他アプリの案内は**3日に1回**まで（`OtherAppsPromotionPreference.isDue`）。ログインボーナスが出る日は他アプリの案内を出さない。ポップアップが出せなかったときは起動回数カウンタを進めない
-- bokiQuiz：旧ロジック。ログインボーナスがある日は10秒後に他アプリの案内も表示するなど、重なりを制御していない
+### 今回の回帰テスト
 
-### A-11. 広告まわり
-- `InterstitialOpportunityCoordinator`：インタースティシャルを学習1セットごとに回数で制御する（itQuiz）
-- `AdFreeUpsellToast`：広告のあとに「プレミアムなら、学習中の広告なし」を表示する
-- `AdPresenterResolver`：表示元の ViewController を自動で解決する
-- リワード広告：`SharedRewardAdStore` と表示場所ごとの `RewardAdPlacement`
-- 設定の「広告を非表示にする」：itQuiz は加入者には表示しない。bokiQuiz は常に表示する
-- ホームの `Interstitial`／`Reward`：itQuiz は `@StateObject`、bokiQuiz は `@ObservedObject`（再描画のたびに作り直される）
+- `python3 Scripts/test_parity_completion.py`：再生・一時停止・ステップ指定・再開・視差効果抑制、レビュー依頼の時期と重複防止、バックアップ36チェック、UID分離・旧保存の明示移行、戦闘演出の一度だけの再生とカメラ・コンボ倍率。
+- `python3 -m unittest discover -s Tests -p 'test_game_progression.py'`：既存の報酬・進行処理38チェック。
+- 問題バンク4,487問、用語集・関連問題・前提条件、苦手克服10テーマの既存テストも成功。
 
-### A-12. 課金画面（PreView／SubscriptionView／SubModalView）
-- itQuiz で追加されたもの：`PremiumPalette`／`PremiumBackdrop`／FAQ／`PremiumTrustChip`、利用規約・プライバシー・解約方法のシート（`PremiumLegalSheet`）、**週額プラン**、月あたりの換算価格、無料トライアルの表示（`IntroOfferInfo`）、商品を読み込めなかったときの表示（`StoreProductLoadState`）、加入状況の計測（`SubscriptionLifecycleAnalytics`）、ペイウォールの表示・閉じたときの計測
-- 表示元（source）：itQuiz には `.course`／`.analysis`／`.review(incorrectCount:)` があり、表示元に合わせて文言を変える
-- 比較表：
-  - itQuiz：苦手克服テーマ（無料1テーマ／全10テーマ）、集中特訓、学習分析（基本のみ／すべて）、復習（1日5問／全部）
-  - bokiQuiz：学習グラフ分析（－／✓）、復習（－／✓）
+### 今回のビルド・SE確認
 
-### A-13. 結果画面
-- `QuizResultView`（itQuiz）：「間違えた問題を今すぐ復習」カード、初回3問の完了画面、無料復習の完了カード（「残りn問を解放」）、復習セッションの結果画面
-- `StoryQuizResultView`（ダンジョンの結果、itQuiz）：リワード広告で追加コイン、アイテム報酬（`InventoryReward`）、お祝い演出の後のレビュー依頼、結果と統計のタブ
+- iOSシミュレータ向けDebug全体ビルドと、最終UI修正後の差分ビルドが成功。依存パッケージは広告SDKのみ13.11.0へ更新。
+- iOS 18.3のiPhone SEで解説のステップ選択、自動再生、一時停止後の停止維持、最終ステップからの再開を確認。再生ボタンが折り返さないよう幅も修正。
+- コイン再読み込みの共通アラートは、検証用コールバックで表示・再試行・閉じる処理を確認。実際の通信障害からの復帰は未検証。
+- 遭遇カードの表示と閉じる操作、宝箱カードの表示、ログインボーナスの横幅、12コンボの必殺演出と演出無効時の停止を確認。報酬受け取りは実行していない。
+- 実際のRootViewから6タブと学習コースを確認。設定の「クラウド保存・復元」から準備中の画面への遷移も確認。戻るボタンでの遷移は確認済み。端からのスワイプは入力ツールがタップとして動作したため未検証。
+- 今回の追加UIはSEで検証。実広告の配信、実アカウントの別端末復元、実購入は未検証。クラウド保存のフラグは無効のままで、本番バックエンドは変更していない。
 
-### A-14. クイズ画面（QuizView／AnswerSelectionView／モーダル）
-- `QuizBattleLayoutMetrics`：画面の高さに合わせて、問題文・モンスター・選択肢のサイズを配分する
-- `QuizMonsterImpactView`／`QuizAttackEffectView`：攻撃エフェクトとダメージ数値（−n）を表示する（`MonsterCombo.swift`）
-- 選択肢：誤答をパルスで強調し、「視差効果を減らす」に対応、多重タップを防止
-- 問題が0件のときに「戻る」ボタンを出す、`ReviewQuestionProgressView`
-- `ModalExplanationView`：続行ボタンの文言を変えられる、解説を隠すコールバック
-- `ModalView`：終了ボタンの文言と動作、ヘルプの動作を変えられる
-- bokiQuiz では、無限モードのとき「開発者モード ∞」バッジが出る（itQuiz では出ない）
+画面キャプチャは [ParityCompletion-20261029](/Users/apple/Desktop/bokiQuiz/build/ParityCompletion-20261029/) に保存。`lesson-controls-paused-se.png`、`coin-retry-alert-se.png`、`coin-retry-result-se.png`、`encounter-se.png`、`treasure-se.png`、`login-bonus-width-se.png`、`settings-backup-route-se.png` を参照。
 
-### A-15. ダンジョン（※bokiQuiz は意図的に旧版。B を参照）
-- itQuiz：**全300階・6章**（`DungeonChapterInfo`：森→洞窟→深層→防衛要塞→機巧遺跡→総合試練）。151〜300階は拡張分（`DungeonExpansion`、専用のモンスター・宝箱・ボスのアート 約180種）
-- ブースト（`DungeonBoostType`：ATK+／シールド／COIN+）、HUD の刷新（`StoryHud*`）、ミッションの進捗表示、区間トラック、タイルの状態バッジ
-- スタミナ不足モーダル：itQuiz は回復薬／広告で+30／**3問復習して+5**、次の回復までの時間を表示。bokiQuiz は旧版（「1分に1スタミナ回復」と広告ボタン）
+ストーリー追加、300階・追加エリア・ボス・ブースト、ガチャの種類追加・期間限定・5連・金を強くした配色は、承認範囲の除外として維持。
 
-### A-16. ガチャ・おとも・コイン購入（※bokiQuiz は意図的に旧版。B を参照）
-- ガチャ一覧：itQuiz は6種（レギュラー／幸福／メカ／神／守護／**深海**）をピックアップのヒーローカードで表示し、`GachaTheme` を使う。ホームのボタンからは一覧を開く
-- ガチャ演出：itQuiz はオーブが割れる演出とスキップボタン
-- おとも図鑑：itQuiz は収集率、レアリティのフィルタ、カード UI、詳細のオーバーレイ
-- おとも一覧：itQuiz は詳細が新レイアウトで、切り替え前に確認アラートを出す
-- コイン購入：itQuiz は `CoinPurchasePackageCard`（StoreKit の価格を表示、「人気」バッジ）。bokiQuiz は画像のボタン
+## 前回の検証記録
 
-### A-17. その他の細かい差分
-- 通知：itQuiz は起動時、**許可済みのときだけ**登録する（`registerForRemoteNotificationsIfAuthorized`）。bokiQuiz は起動のたびに `requestAuthorizationAndRegister` を呼ぶ
-- 計測：`GrowthAnalytics`（初回起動・通知の開封・オンボーディングの操作・学習カード）がある。許可を求めたきっかけ（source）も記録する
-- `AuthManager`：匿名サインインのリトライ（`attemptAnonymousSignIn`）、`fetchAdventurePlayerStats`
-- ホームの初期化：itQuiz はユーザーの初期化が確定してからプロフィールやログインボーナスを読み込む（`loadInitializedHome`）。ユーザーの切り替えにも対応
-- ゲリラバトル：一時停止モーダル（「クイズに戻る」と「ホームに戻る」）
-- `ChangeNameView`：前後の空白を除いてから保存する
-- `RankModalView`：itQuiz にはサウンドのオンオフボタンがある
-- DEBUG 用の起動引数プレビュー（`-WeaknessCoursePreview` など）
+以下のモデル・データのテストと、iOSシミュレータ向けDebug全体ビルドは成功。空き容量確保後に再実行し、学習ガイドのコールバック互換性と復習画面の共通レイアウト参照を修正した。別の検証用Bundle IDでオフライン起動し、以下の画面表示も確認した。
 
----
+- `python3 Scripts/validate_bookkeeping_question_bank.py`：21コース・4,487問。コースとUIの件数、問題ID、選択肢、既存の修正問題との一致を検証。
+- `python3 Scripts/test_weakness_recovery.py`：無料テーマ、保存・復元、降格、日を空けた復習、克服、1日5問の共通枠。
+- `python3 Scripts/test_learning_library.py`：簿記用語、50語の無料範囲、検索、関連問題、問題改訂、前提条件の保持。
+- `Tests/InitialLearningFlowTests.swift`：初回学習の遷移、名前登録の連打・タイムアウト・遅い応答。
+- `Tests/QuestionBookmarkSyncTests.swift`：ブックマークの競合・削除・未送信変更。
+- `Tests/LearningSyncTests.swift`：通信失敗、部分成功、アカウント切替、再送時の二重加算防止（54チェック）。
+- `Tests/HomeBackgroundAppearanceTests.swift`：季節・イベント・時間帯・日付境界（14,577チェック）。
+- `-BokiParityPreview -ParityScreen home|glossary|bookmarks|analysis|lesson|question`：アカウントの内容を書き換えない画面確認用。
 
-## B. bokiQuiz で意図的に旧版へ戻しているもの（コミット履歴で確認）
-| コミット | 内容 |
-|---|---|
-| `4b1a2755` | ダンジョン一式を旧 bokiQuiz に戻した（StoryView／PositionViewModel／StoryQuiz*／Story*Modal／スタミナモーダル） |
-| `73a235bb` | ガチャ・おとも図鑑・おとも一覧・コイン購入を旧版に戻した。神ガチャと守護ガチャは「ご利用いただけません」のスタブ |
-| `375e3c99` | ダンジョンのアート21種を旧ベクター版に戻した。電太くんを追加 |
+### シミュレータで確認した表示
 
-→ A-15 と A-16 は「itQuiz に合わせるか」を改めて判断する必要があります。
+- iOS 26.5の大画面とiOS 18.3のiPhone SEで、ホームのおとも・学習ボタン・6タブに欠けがないことを確認。
+- SEではプレビューに加え、実際のRootViewから起動したオフラインのホームでも6タブを確認。学習タブから簿記3級の学習一覧へ移動できることも確認。修正後の全体ビルドも成功し、「設定→学習→設定」で標準の「その他」が表示されず直接切り替わることを確認。
+- SEの長文問題で「三分法」「消費税なし」の前提バッジ、金額・割合の強調、仕訳の表示枠、スクロール／全文表示の案内を確認。タップで全文シートを開き、同じバッジと末尾の補足が読めること、閉じてカードに戻れることも確認。
+- 大画面とSEで、貸倒引当金の段階式解説の初期ステップ・計算・前後ボタンの配置を確認。SEでは「次へ」で1→2→3と進み、「もう一度」で1に戻る操作も確認。
+- 大画面で分析の主要指標・簿記の分野名・「概要／分野／記録」のタブを確認。
+- 用語集の簿記64語・無料50語と分類一覧、問題のブックマーク画面の無料10問枠と空状態を確認。
 
-## C. bokiQuiz にだけあるもの（簿記固有で、残すもの）
-- `BookkeepingLearningView`：級別コース（3級／2級／目的別／発展）→ セクション → レッスン（問題数を表示）。最初のレッスンをスポットライトで案内する
-- 問題ファイル：`Grade2*Questions.swift`、`Grade3ClosingComprehensiveQuestions.swift`、それぞれの ListView（未コミット）
-- 税務：`Quiz*ZeimuListView` ×4、`QuizLevel` に `.itZeimu`／`.infoZeimu`／`.appliedZeimu`／`.zeimu` を追加
-- ボスクイズ：`QuizBossView`、`BossManagerListView`、`QuizGoburin`／`Kaijyu`／`ShinjyuListView`
-- `RewardModalView`、`ScaleButtonStyle`（旧ガチャ用）
-- `RateManager`：分野名を簿記用に変えたもの
-- `Docs/`：問題作成用のプロンプト
+画面キャプチャは `../build/ParityVerification-20261029/` に保存。前提バッジは `question-se.png`、全文シートは `question-full-se.png`、実際のホームは `root-se.png`、修正後の設定は `settings-tab-fixed-se.png` を参照。
 
-## D. itQuiz では削除・置き換え済みで、bokiQuiz に残っているもの
-- `SocialFeaturesUpdateView`（→ itQuiz では AppUpdate に置き換え）
-- 設定の DEBUG 項目「デモデータを投入」（`DemoDataSeeder`）と「起動ロゴのパターン」（`SplashLogoStyleDeveloperView`）
-- 週間リーグのデモメンバー（`mergingDemoMembers`）
-- ホームのボタン画像の DEBUG 切り替え（`HomeDungeonButtonArtwork`／`HomeTrainingButtonArtwork`）
-- `TutorialSpotlight(onAdvance:)`：タップで次へ進める（itQuiz にはない）
-- `HelpModalView(optOutAction:)`
-
-## E. 確認が必要な点
-1. **苦手克服の入口**：bokiQuiz では画面への導線が見当たらない（A-3）
-2. **分析タブの文言**：`PentagonManagerView` のタブ名が IT 試験名のまま（A-5）
-3. **Firebase Functions**：itQuiz のリポジトリには `functions/` があり、プッシュ通知・週間リーグの集計・復習リマインダー・App Store 通知を担っている。bokiQuiz のリポジトリにはない。boki の Firebase プロジェクトに同じ Functions がデプロイされているか要確認（ないと週間リーグの締めや通知が動かない）
-4. **Firebase ルール**：`firebase-rules-*.json` も itQuiz にしかない
+大画面側の入力ツールは `windowNotFoundAtPosition` / `AXError.cannotComplete` を返した。SEではボタン操作を確認できたが、日本語検索の入力、カード内のスクロール、分析タブの切替はツールで完了を確認できていない。これらは表示確認・モデルテストとは区別して未検証とする。Firebase実アカウント間の同期と実購入も検証していない。

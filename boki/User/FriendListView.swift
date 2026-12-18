@@ -29,6 +29,7 @@ struct FriendListView: View {
 
     private let theme: SocialTheme = .friend
 
+    @ObservedObject private var referralAvailability = NativeReferralAvailability.shared
     @ObservedObject var friendManager = FriendManager.shared
     @ObservedObject var authManager = AuthManager.shared
     @EnvironmentObject private var appState: AppState
@@ -102,6 +103,7 @@ struct FriendListView: View {
         .navigationBarHidden(true)
         .interactiveSwipeBackEnabled()
         .onAppear(perform: load)
+        .task(id: authManager.currentUserId) { await referralAvailability.refresh(owner: authManager.currentUserId) }
         .onDisappear { friendManager.stopObservingRequests() }
         .onChange(of: appState.isSubscribed) { _ in
             friendManager.syncCurrentUserFriendLimit(friendLimit)
@@ -155,6 +157,7 @@ struct FriendListView: View {
     }
 
     private func reloadFriends() async {
+        await referralAvailability.refresh(owner: authManager.currentUserId)
         await withCheckedContinuation { continuation in
             friendManager.fetchFriends {
                 hasLoadedFriendsOnce = true
@@ -531,7 +534,7 @@ struct FriendListView: View {
 
     private var addSection: some View {
         VStack(spacing: SocialMetrics.stackSpacing) {
-            referralInviteCard
+            if referralAvailability.isAvailable { referralInviteCard }
             myCodeCard
             sendRequestCard
         }
@@ -558,7 +561,7 @@ struct FriendListView: View {
                 }
             }
 
-            Text("友達がアプリをダウンロードし、あなたのコードで最初のフレンドになると、2人にそれぞれ5,000コインをプレゼントします。")
+            Text("友達がAppleでサインインを連携し、あなたのコードで最初のフレンドになると、2人にそれぞれ5,000コインが贈られます。")
                 .font(.system(size: 12.5))
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -588,7 +591,7 @@ struct FriendListView: View {
                 .accessibilityLabel("LINEなどで友達を招待する。双方が5,000コインを獲得できます")
             }
 
-            Label("紹介特典は、招待されたユーザー1人につき1回だけ受け取れます。", systemImage: "checkmark.shield.fill")
+            Label("紹介特典は、招待された人のApple IDにつき1回だけ受け取れます。", systemImage: "checkmark.shield.fill")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundColor(theme.textAccent)
         }
@@ -597,7 +600,7 @@ struct FriendListView: View {
 
     private var myCodeCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SocialSectionTitle(theme: theme, icon: "qrcode", title: "あなたの招待・フレンドコード")
+            SocialSectionTitle(theme: theme, icon: "qrcode", title: referralAvailability.isAvailable ? "あなたの招待・フレンドコード" : "あなたのフレンドコード")
 
             HStack(spacing: 10) {
                 Text(friendManager.friendCode.isEmpty ? "発行中…" : formattedCode(friendManager.friendCode))
@@ -648,7 +651,9 @@ struct FriendListView: View {
                 }
             }
 
-            Text("コードを渡すと相手から申請が届きます。相手の最初のフレンドとして成立すると、双方に5,000コインが贈られます。")
+            Text(referralAvailability.isAvailable
+                ? "Appleでサインインを連携した相手の最初のフレンドになると、双方に5,000コインが贈られます。紹介特典は相手のApple IDにつき1回です。"
+                : "コードを渡すと相手からフレンド申請が届きます。")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -662,7 +667,7 @@ struct FriendListView: View {
         問題を解いておともを育てたり、ダンジョンやギルドボスに挑戦できるよ！
 
         招待コード：\(friendManager.friendCode)
-        このコードで最初のフレンドになると、2人とも5,000コイン獲得！
+        \(referralAvailability.isAvailable ? "Appleでサインインを連携し、このコードで最初のフレンドになると2人にそれぞれ5,000コイン。紹介特典は招待された人のApple IDにつき1回です。" : "このコードでフレンド申請を送れます。")
 
         アプリをダウンロード👇
         \(FriendReferralPolicy.appStoreURL)

@@ -47,6 +47,92 @@ private extension Font {
     }
 }
 
+// MARK: - Navigation and premium plan
+
+struct ResultNavigationBar: View {
+    let title: String
+    let correctCount: Int
+    let totalCount: Int
+    let onBack: () -> Void
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .foregroundColor(ResultPalette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 52)
+                .accessibilityAddTraits(.isHeader)
+
+            HStack {
+                Button {
+                    generateHapticFeedback()
+                    onBack()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(ResultPalette.primaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("戻る")
+
+                Spacer()
+
+                ShareLink(item: "簿記クエストで\(correctCount)/\(totalCount)問正解！") {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(ResultPalette.primaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("結果をシェア")
+            }
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 2)
+    }
+}
+
+struct ResultPremiumPlanCard: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            generateHapticFeedback()
+            action()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(Color(hex: "B7791F"))
+                    .frame(width: 36, height: 36)
+                    .background(ResultPalette.coinBackground, in: RoundedRectangle(cornerRadius: 10))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("プレミアムプラン")
+                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .foregroundColor(ResultPalette.primaryText)
+                    Text("広告なし・不正解の解き直しが使い放題")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(.secondary)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(.secondary)
+            }
+            .padding(14)
+            .frame(minHeight: 44)
+            .background(ResultPalette.card, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("プレミアムプランを見る")
+    }
+}
+
 // MARK: - Score card
 
 struct ResultScoreCard: View {
@@ -57,6 +143,9 @@ struct ResultScoreCard: View {
     let experience: Int
     let coins: Int
 
+    var scoreHeadline: String? = nil
+    var showsRewards = true
+
     @State private var animatedProgress: Double = 0
 
     private var ratio: Double {
@@ -66,6 +155,7 @@ struct ResultScoreCard: View {
     private var percent: Int { Int((ratio * 100).rounded()) }
 
     private var headline: String {
+        if let scoreHeadline { return scoreHeadline }
         switch percent {
         case 80...: return "合格ラインクリア！"
         case 60..<80: return "合格ラインまであと少し"
@@ -86,11 +176,13 @@ struct ResultScoreCard: View {
                         .font(.resultRounded(12, .semibold))
                         .foregroundColor(.secondary)
                 }
-                HStack(spacing: 6) {
-                    chip("EXP +\(experience)", background: ResultPalette.expBackground, foreground: ResultPalette.expText)
-                    chip("コイン +\(coins)", background: ResultPalette.coinBackground, foreground: ResultPalette.coinText)
+                if showsRewards {
+                    HStack(spacing: 6) {
+                        chip("EXP +\(experience)", background: ResultPalette.expBackground, foreground: ResultPalette.expText)
+                        chip("コイン +\(coins)", background: ResultPalette.coinBackground, foreground: ResultPalette.coinText)
+                    }
+                    .padding(.top, 2)
                 }
-                .padding(.top, 2)
             }
             Spacer(minLength: 0)
         }
@@ -341,6 +433,7 @@ struct ResultActionBar: View {
     let primary: ResultBarButton
     /// 「ホームに戻る」リンク。nil のときは表示しない
     let onHome: (() -> Void)?
+    var homeTitle = "ホームに戻る"
 
     var body: some View {
         VStack(spacing: 6) {
@@ -365,7 +458,7 @@ struct ResultActionBar: View {
                     generateHapticFeedback()
                     onHome()
                 } label: {
-                    Text("ホームに戻る")
+                    Text(homeTitle)
                         .font(.resultRounded(14, .bold))
                         .foregroundColor(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -646,6 +739,8 @@ struct ResultReportContent<Supplements: View>: View {
     let duration: TimeInterval
     let experience: Int
     let coins: Int
+    let scoreHeadline: String?
+    let showsRewards: Bool
     @ViewBuilder let supplements: () -> Supplements
 
     @State private var filter: ResultFilter
@@ -656,12 +751,16 @@ struct ResultReportContent<Supplements: View>: View {
         duration: TimeInterval,
         experience: Int,
         coins: Int,
+        scoreHeadline: String? = nil,
+        showsRewards: Bool = true,
         @ViewBuilder supplements: @escaping () -> Supplements
     ) {
         self.results = results
         self.duration = duration
         self.experience = experience
         self.coins = coins
+        self.scoreHeadline = scoreHeadline
+        self.showsRewards = showsRewards
         self.supplements = supplements
         let firstIncorrect = results.firstIndex { !$0.isCorrect }
         _filter = State(initialValue: firstIncorrect == nil ? .all : .incorrect)
@@ -678,7 +777,9 @@ struct ResultReportContent<Supplements: View>: View {
                 totalCount: results.count,
                 duration: duration,
                 experience: experience,
-                coins: coins
+                coins: coins,
+                scoreHeadline: scoreHeadline,
+                showsRewards: showsRewards
             )
 
             // TODO: QuizResult に分野（テクノロジ系のネットワーク等）を持たせたら「苦手：◯◯」カードを出す

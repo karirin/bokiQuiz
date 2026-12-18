@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Published only after the matching account cleanup handler passes production checks.
+    match /questAccountCleanupRelease/current {
+      allow get: if request.auth != null
+        && !exists(/databases/$(database)/documents/questDeletedAccounts/$(request.auth.uid));
+      allow list, write: if false;
+    }
+
+// Merge inside match /databases/{database}/documents in each dedicated project.
+match /localSectionBackups/{uid}/sections/{section} {
+  function owned() { return request.auth != null && request.auth.uid == uid
+    && !exists(/databases/$(database)/documents/questDeletedAccounts/$(uid)); }
+  function supported() { return section in ['chapter1', 'chapter2', 'chapter3', 'chapter4', 'chapter5', 'reviews', 'glossary', 'firstWeek']; }
+  // Keep this unfinished feature private while the app rollout flag is false.
+  function qaEnabled() {
+    let release = /databases/$(database)/documents/localBackupQa/current;
+    return exists(release) && get(release).data.active == true
+      && get(release).data.previewUserIDs is list
+      && get(release).data.previewUserIDs.size() > 0
+      && request.auth.uid in get(release).data.previewUserIDs;
+  }
+  function validEnvelope() {
+    let data = request.resource.data;
+    return data.keys().hasAll(['schema','userID','section','revision','encoding','payload','checksum','savedAt'])
+      && data.keys().hasOnly(['schema','userID','section','revision','encoding','payload','checksum','savedAt'])
+      && data.schema is int && data.schema == 1
+      && data.userID == uid && data.section == section
+      && data.revision is string && data.revision.size() > 0 && data.revision.size() <= 100
+      && data.encoding == 'deflate'
+      && data.payload is string && data.payload.size() > 0 && data.payload.size() <= 1000000
+      && data.checksum is string && data.checksum.matches('^[0-9a-f]{64}$')
+      && data.savedAt is number && data.savedAt > 0;
+  }
+  allow get, list: if owned() && qaEnabled() && supported();
+  allow create, update: if owned() && qaEnabled() && supported() && validEnvelope();
+  allow delete: if owned() && qaEnabled() && supported();
+}
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

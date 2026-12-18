@@ -1,0 +1,10 @@
+{
+  "active": false,
+  "protocolVersion": 1,
+  "notificationsActive": false,
+  "referralActive": false,
+  "reviewRemindersActive": false,
+  "strictRulesVersion": 0,
+  "receiptProtectionVersion": 0,
+  "cutoverAt": 0
+}

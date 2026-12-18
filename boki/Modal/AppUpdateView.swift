@@ -15,7 +15,9 @@ struct AppUpdateBellButton: View {
     @AppStorage(AppUpdateReadState.storageKey) private var readIDs = Data()
 
     private var isUnread: Bool {
-        !AppUpdateReadState.contains(AppUpdate.latest.id, in: readIDs)
+        AppUpdate.homeUpdates(at: LimitedGachaEvent.now).contains {
+            !AppUpdateReadState.contains($0.id, in: readIDs)
+        }
     }
 
     var body: some View {
@@ -84,7 +86,7 @@ struct AppUpdateDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("バージョン \(update.version)")
+                    Text(update.categoryLabel)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                     Text(update.title)
@@ -164,13 +166,13 @@ struct AppUpdateHistoryView: View {
 
     var body: some View {
         List {
-            ForEach(AppUpdate.history) { update in
+            ForEach(AppUpdate.history(at: LimitedGachaEvent.now)) { update in
                 NavigationLink {
                     AppUpdateDetailView(update: update).appNavigationBackButton()
                 } label: {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("バージョン \(update.version)")
+                            Text(update.categoryLabel)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             if !AppUpdateReadState.contains(update.id, in: readIDs) {

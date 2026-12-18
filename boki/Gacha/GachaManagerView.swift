@@ -19,6 +19,9 @@ struct GachaManagerView: View {
     @State private var isPresentingQuizNetwork: Bool = false
     @State private var isPresentingQuizSecurity: Bool = false
     @State private var isPresentingQuizDatabase: Bool = false
+    @StateObject private var eventClock = LimitedGachaClock()
+    @State private var selectedEvent: LimitedGachaEvent?
+    @State private var eventArtwork: [LimitedGachaEvent: Int] = [:]
     @State private var isPresentingMerchantGuild = false
     @State private var isPresentingVaultTreasure = false
     @State private var isSoundOn: Bool = true
@@ -34,6 +37,8 @@ struct GachaManagerView: View {
     @State private var selectedGacha: Int? = nil
     @State private var shimmerOffset: CGFloat = -200
     @State private var userMoney: Int? = nil
+    @State private var coinReadRequestID = UUID()
+    @State private var coinReadError: String?
 
     init(isPresenting: Binding<Bool>) {
         _isPresenting = isPresenting
@@ -63,17 +68,32 @@ struct GachaManagerView: View {
                 // ガチャリスト
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 12) {
-                        let pickup = gachaItems[pickupIndex]
-                        GachaPickupHeroCard(
-                            title: pickup.image,
-                            description: pickup.rarity,
-                            cost: pickup.cost,
-                            imageName: mascotImageNames[pickupIndex],
-                            isSelected: selectedGacha == pickupIndex
-                        ) {
-                            openGacha(pickupIndex)
+                        if activeEvents.isEmpty {
+                            let pickup = gachaItems[pickupIndex]
+                            GachaPickupHeroCard(
+                                title: pickup.image,
+                                description: pickup.rarity,
+                                cost: pickup.cost,
+                                imageName: mascotImageNames[pickupIndex],
+                                isSelected: selectedGacha == pickupIndex
+                            ) {
+                                openGacha(pickupIndex)
+                            }
+                            .modifier(GachaAppearModifier(isVisible: appearAnimation, order: 0))
+                        } else {
+                            ForEach(activeEvents) { event in
+                                LimitedGachaCard(event: event, now: eventClock.now,
+                                                 artworkIndex: eventArtwork[event] ?? 0) {
+                                    guard event.isActive(at: LimitedGachaEvent.now) else {
+                                        eventClock.refresh()
+                                        return
+                                    }
+                                    generateHapticFeedback()
+                                    audioManager.playSound()
+                                    selectedEvent = event
+                                }
+                            }
                         }
-                        .modifier(GachaAppearModifier(isVisible: appearAnimation, order: 0))
 
                         sectionHeading
                             .padding(.top, 14)
@@ -108,7 +128,13 @@ struct GachaManagerView: View {
             NavigationLink("", destination: ThemedGachaView(mode: .merchantGuild), isActive: $isPresentingMerchantGuild)
             NavigationLink("", destination: ThemedGachaView(mode: .vaultTreasure), isActive: $isPresentingVaultTreasure)
         }
+        .modifier(LimitedGachaRefreshModifier(clock: eventClock))
+        .onChange(of: activeEvents) { _ in chooseEventArtwork() }
+        .fullScreenCover(item: $selectedEvent, onDismiss: refreshCoinBalance) { event in
+            ThemedGachaView(mode: .limited(event))
+        }
         .onAppear {
+            chooseEventArtwork()
             setupOnAppear()
             withAnimation {
                 appearAnimation = true
@@ -132,21 +158,24 @@ struct GachaManagerView: View {
                 refreshCoinBalance()
             }
         }
-        .gesture(
-            DragGesture()
-                .onEnded { value in
-                    if value.translation.width > 80 {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
-        )
+        .interactiveSwipeBackEnabled(onBack: { presentationMode.wrappedValue.dismiss() })
+        .modifier(CoinBalanceStatusModifier(error: $coinReadError, reload: refreshCoinBalance))
         .navigationBarBackButtonHidden(true)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private var activeEvents: [LimitedGachaEvent] { LimitedGachaEvent.active(at: eventClock.now) }
+
+    private func chooseEventArtwork() {
+        for event in activeEvents {
+            eventArtwork[event] = LimitedGachaArtworkRotation.next(for: event)
+        }
+    }
+
     private var regularIndices: [Int] {
-        gachaItems.indices.filter { $0 != pickupIndex }
+        let showPickup = !activeEvents.isEmpty
+        return gachaItems.indices.filter { showPickup || $0 != pickupIndex }
     }
 
     private func openGacha(_ index: Int) {
@@ -265,9 +294,15 @@ struct GachaManagerView: View {
     }
 
     private func refreshCoinBalance() {
-        authManager.getUserMoney { money in
+        let requestID = UUID()
+        coinReadRequestID = requestID
+        authManager.loadUserMoney { result in
+            guard requestID == coinReadRequestID else { return }
             DispatchQueue.main.async {
-                userMoney = money
+                switch result {
+                case .success(let money): userMoney = money; coinReadError = nil
+                case .failure(let error): userMoney = nil; coinReadError = error.localizedDescription
+                }
             }
         }
     }

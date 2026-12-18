@@ -1,0 +1,8 @@
+{
+  "name": "infoBasicMonster1",
+  "state": "attack",
+  "prompt": "Use case: precise-object-edit. Edit target: this exact attacking white paper-wing bird sprite with blue scarf. Change ONLY these two issues: (1) remove the gold coin from its beak, keeping the attacking determined expression and open beak; (2) fit the ENTIRE bird and every paper wing feather comfortably INSIDE the square canvas with at least 10 percent transparent margin on ALL four sides. Reduce the entire bird uniformly to occupy at most 80 percent of canvas width and height. In particular the right wing must not touch or cross the right edge. Preserve the exact existing attack pose, original illustration style, colors, white bird, two paper wings, blue scarf, anatomy, feathers and linework. One character, actual transparent alpha, no coin, no added equipment, no floor, no scene, no effects, no text.",
+  "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-41da2adb-68e3-4cc3-ae1e-73d71bcec05d.png",
+  "tool": "built-in image_gen",
+  "revisionReason": "Wing margin and removal of extra coin"
+}

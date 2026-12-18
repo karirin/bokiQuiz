@@ -1,0 +1,1353 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-10-18",
+  "generatedCount": 56,
+  "installedCount": 82,
+  "chestTiers": {
+    "1": "wood",
+    "2": "wood",
+    "3": "wood",
+    "4": "wood",
+    "5": "wood",
+    "6": "wood",
+    "7": "wood",
+    "8": "bronze",
+    "9": "bronze",
+    "10": "bronze",
+    "11": "bronze",
+    "12": "bronze",
+    "13": "silver",
+    "14": "bronze",
+    "15": "bronze",
+    "16": "silver",
+    "17": "silver",
+    "18": "silver",
+    "19": "silver",
+    "20": "silver",
+    "21": "silver",
+    "22": "silver",
+    "23": "crystal",
+    "24": "crystal",
+    "25": "crystal",
+    "26": "crystal",
+    "27": "crystal",
+    "28": "crystal",
+    "29": "crystal",
+    "30": "royal",
+    "300": "royal"
+  },
+  "assets": [
+    {
+      "assetName": "モンスター1",
+      "sourceKey": "monster-1",
+      "path": "Assets.xcassets/ダンジョン系/モンスター1.imageset/11.png",
+      "sha256": "0d5ceb0761414b5a66b3e3ae449cd2f9a15bc2d8feb00f7eb67f20b244ed9a73",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        22,
+        26,
+        623,
+        618
+      ]
+    },
+    {
+      "assetName": "モンスター2",
+      "sourceKey": "monster-2",
+      "path": "Assets.xcassets/ダンジョン系/モンスター2.imageset/3.png",
+      "sha256": "5d434df2cc109631614ffa24e3294abd49656509e63bbd70e98f04e477fe2c03",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        12,
+        5,
+        627,
+        635
+      ]
+    },
+    {
+      "assetName": "モンスター3",
+      "sourceKey": "monster-3",
+      "path": "Assets.xcassets/ダンジョン系/モンスター3.imageset/ZeimuMonster1.png",
+      "sha256": "31efa09b2cd3a51076173bc5f1ca5b7227e0801539162886d0685755417df551",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        43,
+        9,
+        583,
+        631
+      ]
+    },
+    {
+      "assetName": "モンスター4",
+      "sourceKey": "monster-4",
+      "path": "Assets.xcassets/ダンジョン系/モンスター4.imageset/12.png",
+      "sha256": "29b54b4a329784c725dde7e90d26bfbbfc225c32ff4f6cedaf06443076ac7b4f",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        9,
+        627,
+        631
+      ]
+    },
+    {
+      "assetName": "モンスター5",
+      "sourceKey": "monster-5",
+      "path": "Assets.xcassets/ダンジョン系/モンスター5.imageset/14.png",
+      "sha256": "84c057ffd405b47483c3216a3b4c9ee25fae3afdc8c84d686de15ee3831c1b2e",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        40,
+        6,
+        616,
+        634
+      ]
+    },
+    {
+      "assetName": "モンスター6",
+      "sourceKey": "monster-6",
+      "path": "Assets.xcassets/ダンジョン系/モンスター6.imageset/124.png",
+      "sha256": "787be0ebb450e257ddf1a1a39dc42aa93c200ab0f5d3b9e4f33fb3b2344a60ab",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        5,
+        6,
+        634,
+        632
+      ]
+    },
+    {
+      "assetName": "モンスター7",
+      "sourceKey": "monster-7",
+      "path": "Assets.xcassets/ダンジョン系/モンスター7.imageset/302.png",
+      "sha256": "f684c19d91bb7aa461a5d09c424b44f34623f3c948e03f3b90a593479721f84b",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        36,
+        20,
+        609,
+        618
+      ]
+    },
+    {
+      "assetName": "モンスター8",
+      "sourceKey": "monster-8",
+      "path": "Assets.xcassets/ダンジョン系/モンスター8.imageset/4.png",
+      "sha256": "746efe83344b980344c10a1559f0f5642089e187ba9e25e8f317ec93115d21fa",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        31,
+        16,
+        620,
+        623
+      ]
+    },
+    {
+      "assetName": "モンスター9",
+      "sourceKey": "monster-9",
+      "path": "Assets.xcassets/ダンジョン系/モンスター9.imageset/123.png",
+      "sha256": "33d017048f3d481e3afbe4fad8a1238df19fe66f4e84aef902018f868824299e",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        33,
+        6,
+        606,
+        627
+      ]
+    },
+    {
+      "assetName": "モンスター10",
+      "sourceKey": "monster-10",
+      "path": "Assets.xcassets/ダンジョン系/モンスター10.imageset/125.png",
+      "sha256": "879f86e0178d7738783482f8c450c9e784f69ffba8aade82c71cb3b189dc8599",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        19,
+        15,
+        624,
+        613
+      ]
+    },
+    {
+      "assetName": "モンスター11",
+      "sourceKey": "monster-11",
+      "path": "Assets.xcassets/ダンジョン系/モンスター11.imageset/itZeimuMonster1.png",
+      "sha256": "aec84e12c8f8b07804617ae9052055f75586b39a47f7b5c2d0e77bdad07b6602",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        58,
+        32,
+        594,
+        611
+      ]
+    },
+    {
+      "assetName": "モンスター12",
+      "sourceKey": "monster-12",
+      "path": "Assets.xcassets/ダンジョン系/モンスター12.imageset/13.png",
+      "sha256": "07de56fc57da6d46aeacf10ba2cb769c39a8cb04da166c2beb330d6bfd4bb64a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        38,
+        10,
+        611,
+        634
+      ]
+    },
+    {
+      "assetName": "モンスター13",
+      "sourceKey": "monster-13",
+      "path": "Assets.xcassets/ダンジョン系/モンスター13.imageset/286.png",
+      "sha256": "eede3725d0e0989736e02d735c02a304ec86c623a7fe542bdce8641ecfb8571c",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        66,
+        6,
+        583,
+        632
+      ]
+    },
+    {
+      "assetName": "モンスター14",
+      "sourceKey": "monster-14",
+      "path": "Assets.xcassets/ダンジョン系/モンスター14.imageset/367.png",
+      "sha256": "aecb6b65943be48785f2f851e6bbb80053a7234a25409005f33e3d0c3dd43c43",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        38,
+        7,
+        617,
+        632
+      ]
+    },
+    {
+      "assetName": "モンスター17",
+      "sourceKey": "monster-17",
+      "path": "Assets.xcassets/ダンジョン系/モンスター17.imageset/モンスター18.png",
+      "sha256": "64227c9015d5e8c1c5ff46866b55e2ba7284817b9fb760a008fbc610d46fda87",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        19,
+        17,
+        628,
+        622
+      ]
+    },
+    {
+      "assetName": "モンスター18",
+      "sourceKey": "monster-18",
+      "path": "Assets.xcassets/ダンジョン系/モンスター18.imageset/モンスター18.png",
+      "sha256": "dbe6d4c4b10cfc745b23a7ff70710072798d3b658df1fc432b88251887d8e4cd",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        84,
+        7,
+        610,
+        631
+      ]
+    },
+    {
+      "assetName": "モンスター19",
+      "sourceKey": "monster-19",
+      "path": "Assets.xcassets/ダンジョン系/モンスター19.imageset/モンスター19.png",
+      "sha256": "94b7b70839c8dd87c53dcd5c26ae5cdd84cbcffbec486733d8678fdae7f4e15e",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        8,
+        632,
+        632
+      ]
+    },
+    {
+      "assetName": "モンスター20",
+      "sourceKey": "monster-20",
+      "path": "Assets.xcassets/ダンジョン系/モンスター20.imageset/モンスター20.png",
+      "sha256": "1c8281677b21180c5e0ecf345a956ac331488143dc215e9e2386692ab9a30972",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        15,
+        25,
+        626,
+        616
+      ]
+    },
+    {
+      "assetName": "モンスター21",
+      "sourceKey": "monster-21",
+      "path": "Assets.xcassets/ダンジョン系/モンスター21.imageset/モンスター21.png",
+      "sha256": "b1d30f82ed8e0d1659702076666e357ecfadff7c6ffe1910ddb1daf6fde2a409",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        22,
+        14,
+        627,
+        625
+      ]
+    },
+    {
+      "assetName": "モンスター22",
+      "sourceKey": "monster-22",
+      "path": "Assets.xcassets/ダンジョン系/モンスター22.imageset/174.png",
+      "sha256": "7f05a46081616b58fd0cc452fc598351ca9a8d7afa44541e2a9f5b612f796827",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        42,
+        15,
+        599,
+        625
+      ]
+    },
+    {
+      "assetName": "モンスター23",
+      "sourceKey": "monster-23",
+      "path": "Assets.xcassets/ダンジョン系/モンスター23.imageset/モンスター23.png",
+      "sha256": "c246128c4c2a60ef81f186c933ae55eae6697b061028740e65f8d1d68f129e53",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        45,
+        627,
+        611
+      ]
+    },
+    {
+      "assetName": "モンスター24",
+      "sourceKey": "monster-24",
+      "path": "Assets.xcassets/ダンジョン系/モンスター24.imageset/モンスター24.png",
+      "sha256": "429b519fa1e9ca26495f3c7daa859bb625b232a9c5f09a6e667331fb789017e0",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        11,
+        40,
+        635,
+        605
+      ]
+    },
+    {
+      "assetName": "モンスター25",
+      "sourceKey": "monster-25",
+      "path": "Assets.xcassets/ダンジョン系/モンスター25.imageset/モンスター25.png",
+      "sha256": "0a8372d6542e7c4534958c6544d8834d3dbb5e81b60c502c0ae57bdbfaca777c",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        67,
+        9,
+        578,
+        631
+      ]
+    },
+    {
+      "assetName": "モンスター26",
+      "sourceKey": "monster-26",
+      "path": "Assets.xcassets/ダンジョン系/モンスター26.imageset/モンスター26.png",
+      "sha256": "5037239be638c8adb2b155980755372209852cf0292181159018253ba264e2ab",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        7,
+        27,
+        633,
+        616
+      ]
+    },
+    {
+      "assetName": "モンスター27",
+      "sourceKey": "monster-27",
+      "path": "Assets.xcassets/ダンジョン系/モンスター27.imageset/モンスター27.png",
+      "sha256": "6193e81d57099beca5a54aafe0765a03cc3973e3f6f48cc7c685f46462fd75d7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        31,
+        7,
+        611,
+        627
+      ]
+    },
+    {
+      "assetName": "モンスター28",
+      "sourceKey": "monster-28",
+      "path": "Assets.xcassets/ダンジョン系/モンスター28.imageset/モンスター28.png",
+      "sha256": "ec036c6df5186d4ab97216fdc0e889d30bea38b9a206e8b323bb82a4a78ddad9",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        9,
+        11,
+        631,
+        627
+      ]
+    },
+    {
+      "assetName": "モンスター29",
+      "sourceKey": "monster-29",
+      "path": "Assets.xcassets/ダンジョン系/モンスター29.imageset/モンスター29.png",
+      "sha256": "4e76b099cd606fc860114ec2e1f339cb8bcfbf6fefaeb01d8370259c76fae834",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        41,
+        7,
+        613,
+        633
+      ]
+    },
+    {
+      "assetName": "モンスター30",
+      "sourceKey": "monster-30",
+      "path": "Assets.xcassets/ダンジョン系/モンスター30.imageset/モンスター30.png",
+      "sha256": "fcf22809cb6fe8150b23e4089eb034c7406400252e7ff87f8ce7a5c453bc2886",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        34,
+        4,
+        607,
+        635
+      ]
+    },
+    {
+      "assetName": "モンスター31",
+      "sourceKey": "monster-31",
+      "path": "Assets.xcassets/ダンジョン系/モンスター31.imageset/39.png",
+      "sha256": "973abb99cac75b00f0e6d66c216afae3796a32e9750047a86035e05202c66aa9",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        88,
+        6,
+        615,
+        634
+      ]
+    },
+    {
+      "assetName": "モンスター32",
+      "sourceKey": "monster-32",
+      "path": "Assets.xcassets/ダンジョン系/モンスター32.imageset/モンスター32.png",
+      "sha256": "8a0d7264105ae124eaf66d46c4d19d5a769465007991e4fa354a4e03aba9dba1",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        76,
+        6,
+        564,
+        630
+      ]
+    },
+    {
+      "assetName": "モンスター33",
+      "sourceKey": "monster-33",
+      "path": "Assets.xcassets/ダンジョン系/モンスター33.imageset/モンスター15.png",
+      "sha256": "7e223361bd5e2eaf2bd2177f6117ca728ba63634b43bde444f439190609ec373",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        33,
+        6,
+        604,
+        633
+      ]
+    },
+    {
+      "assetName": "モンスター34",
+      "sourceKey": "monster-34",
+      "path": "Assets.xcassets/ダンジョン系/モンスター34.imageset/モンスター34.png",
+      "sha256": "3f2f16dcd956d02aea86ea5d82dfaca6095db2f1ee7e20b0a6ca5e7e0a97784b",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        14,
+        17,
+        634,
+        624
+      ]
+    },
+    {
+      "assetName": "モンスター36",
+      "sourceKey": "monster-36",
+      "path": "Assets.xcassets/ダンジョン系/モンスター36.imageset/170.png",
+      "sha256": "fb4363875bb54ec68070a37e229cd79f40cc1a329f54f036ff37dff72a89cdde",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        14,
+        16,
+        628,
+        626
+      ]
+    },
+    {
+      "assetName": "モンスター37",
+      "sourceKey": "monster-37",
+      "path": "Assets.xcassets/ダンジョン系/モンスター37.imageset/モンスター37.png",
+      "sha256": "304e4f5795227bcbcb89cf4699beae9cd30c73d7c3a06e68962d05a0859cf948",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        31,
+        5,
+        629,
+        625
+      ]
+    },
+    {
+      "assetName": "モンスター38",
+      "sourceKey": "monster-38",
+      "path": "Assets.xcassets/ダンジョン系/モンスター38.imageset/269.png",
+      "sha256": "fbb185954d278161a43fd4d92b235e8d8d063ff122df82403156d0dad00ac284",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        22,
+        17,
+        618,
+        618
+      ]
+    },
+    {
+      "assetName": "モンスター39",
+      "sourceKey": "monster-39",
+      "path": "Assets.xcassets/ダンジョン系/モンスター39.imageset/モンスター39.png",
+      "sha256": "cc2679d3eaf13682e6e34f65a54b637207a570830faaa4ae2314601ce1f9de78",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        21,
+        52,
+        619,
+        566
+      ]
+    },
+    {
+      "assetName": "モンスター40",
+      "sourceKey": "monster-40",
+      "path": "Assets.xcassets/ダンジョン系/モンスター40.imageset/300のコピー (2).png",
+      "sha256": "3cdfc7a47dbaed6be07c348dd7fbd3ca9a2537176c04d5e9243614d4d8cdf4da",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        78,
+        9,
+        574,
+        633
+      ]
+    },
+    {
+      "assetName": "モンスター41",
+      "sourceKey": "monster-41",
+      "path": "Assets.xcassets/ダンジョン系/モンスター41.imageset/モンスター41.png",
+      "sha256": "94296acc5adc80baf577008f08be3e32531f6bb1019c1e3483a32e394e7b37d3",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        8,
+        12,
+        634,
+        625
+      ]
+    },
+    {
+      "assetName": "モンスター43",
+      "sourceKey": "monster-43",
+      "path": "Assets.xcassets/ダンジョン系/モンスター43.imageset/モンスター43.png",
+      "sha256": "6c1ae6115424bb0a2f900445834687cdb0d387d249011ebfe04cd8660c3dd9ad",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        19,
+        25,
+        629,
+        621
+      ]
+    },
+    {
+      "assetName": "モンスター44",
+      "sourceKey": "monster-44",
+      "path": "Assets.xcassets/ダンジョン系/モンスター44.imageset/300 (21).png",
+      "sha256": "a88634692c16b17737ac78ce99ec8c9755f9103d5ef9537dfa9bc1e8076c12ce",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        56,
+        3,
+        588,
+        636
+      ]
+    },
+    {
+      "assetName": "モンスター45",
+      "sourceKey": "monster-45",
+      "path": "Assets.xcassets/ダンジョン系/モンスター45.imageset/300のコピー (3).png",
+      "sha256": "74ce9b830fe7860ad57a3ddbd9db4085d8000b8073677290b415d8a82e478b03",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        46,
+        5,
+        583,
+        631
+      ]
+    },
+    {
+      "assetName": "モンスター46",
+      "sourceKey": "monster-46",
+      "path": "Assets.xcassets/ダンジョン系/モンスター46.imageset/171.png",
+      "sha256": "9dd0f787d40c3ea7d6cefc732e9ef27d39a44e3909ce6fc43ae73d60163f1598",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        22,
+        12,
+        621,
+        629
+      ]
+    },
+    {
+      "assetName": "モンスター47",
+      "sourceKey": "monster-47",
+      "path": "Assets.xcassets/ダンジョン系/モンスター47.imageset/モンスター47.png",
+      "sha256": "49c7c200c87b3eb4d8d7e8f0021e57619ee059688e2a65ae9dd20df3da73f7e4",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        19,
+        7,
+        628,
+        624
+      ]
+    },
+    {
+      "assetName": "モンスター48",
+      "sourceKey": "monster-48",
+      "path": "Assets.xcassets/ダンジョン系/モンスター48.imageset/44.png",
+      "sha256": "2bd6cc817afc9cc16de867c4df26be5b2a083c43a4c40c840f0ae5e9a466ad39",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        8,
+        54,
+        632,
+        590
+      ]
+    },
+    {
+      "assetName": "モンスター49",
+      "sourceKey": "monster-49",
+      "path": "Assets.xcassets/ダンジョン系/モンスター49.imageset/173.png",
+      "sha256": "13dbeca4e45a790d1924cfbf9e11a145c604bfc39766c450fb027dc6ccdf112a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        36,
+        10,
+        619,
+        628
+      ]
+    },
+    {
+      "assetName": "モンスター50",
+      "sourceKey": "monster-50",
+      "path": "Assets.xcassets/ダンジョン系/モンスター50.imageset/175.png",
+      "sha256": "b0b5b2440b8c832f00c192e0319ab955bae29d733789377c8b5ef370b33f00f8",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        25,
+        25,
+        620,
+        615
+      ]
+    },
+    {
+      "assetName": "モンスター51",
+      "sourceKey": "monster-51",
+      "path": "Assets.xcassets/ダンジョン系/モンスター51.imageset/45.png",
+      "sha256": "29fb02d66f0a2436c0de6563434a32418eb7f252babe8f2883833c0fed6c0114",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        9,
+        8,
+        636,
+        631
+      ]
+    },
+    {
+      "assetName": "モンスター280",
+      "sourceKey": "monster-280",
+      "path": "Assets.xcassets/ダンジョン系/モンスター280.imageset/45.png",
+      "sha256": "d969d1543cdf57cbc7a2b82eb5e17ae29d80325786bb4a0caaf66933d466bf9c",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        28,
+        6,
+        630,
+        634
+      ]
+    },
+    {
+      "assetName": "ボス15",
+      "sourceKey": "boss-15",
+      "path": "Assets.xcassets/ダンジョン系/ボス15.imageset/DungeonBoss15.png",
+      "sha256": "7983e1625de753d9fc8f4352c77cc7627c0dad31df4717a5d9f8ed9638581f60",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        5,
+        7,
+        636,
+        630
+      ]
+    },
+    {
+      "assetName": "ボス16",
+      "sourceKey": "boss-16",
+      "path": "Assets.xcassets/ダンジョン系/ボス16.imageset/名称未設定のデザイン - 2024-11-27T182920.835.png",
+      "sha256": "50e64851289c59e451a6012767a7503368fa66612a38f4da2fe7f595512a65ad",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        72,
+        84,
+        568,
+        568
+      ]
+    },
+    {
+      "assetName": "ボス35",
+      "sourceKey": "boss-35",
+      "path": "Assets.xcassets/ダンジョン系/ボス35.imageset/300のコピー.png",
+      "sha256": "778a1575946bf8bae182c9d21c1fb6ea9476194c332b0b9567d2872c8f2db477",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        3,
+        1,
+        637,
+        639
+      ]
+    },
+    {
+      "assetName": "宝箱1",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱1.imageset/宝箱2.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱2",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱2.imageset/名称未設定のデザイン - 2024-11-12T223659.434.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱3",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱3.imageset/30.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱4",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱4.imageset/宝箱4.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱5",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱5.imageset/宝箱5.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱6",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱6.imageset/宝箱6.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱7",
+      "sourceKey": "chest-wood",
+      "path": "Assets.xcassets/ダンジョン系/宝箱7.imageset/宝箱7.png",
+      "sha256": "0c980e5afe35974ccfceeeca43dded2c7e085892b9df47b75b70042870b367d6",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        20,
+        68,
+        626,
+        595
+      ]
+    },
+    {
+      "assetName": "宝箱8",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱8.imageset/宝箱8.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱9",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱9.imageset/宝箱9.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱10",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱10.imageset/宝箱10.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱11",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱11.imageset/宝箱11.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱12",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱12.imageset/宝箱12.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱13",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱13.imageset/宝箱13.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱14",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱14.imageset/宝箱14.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱15",
+      "sourceKey": "chest-bronze",
+      "path": "Assets.xcassets/ダンジョン系/宝箱15.imageset/宝箱15.png",
+      "sha256": "3d3bc1403bd0cd8697e0e919767c77c97edd3603f2bd4d9e08d6cbdea270a655",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        10,
+        51,
+        632,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱16",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱16.imageset/宝箱16.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱17",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱17.imageset/宝箱17.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱18",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱18.imageset/宝箱18.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱19",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱19.imageset/30.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱20",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱20.imageset/名称未設定のデザイン - 2024-12-21T171815.971.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱21",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱21.imageset/宝箱18.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱22",
+      "sourceKey": "chest-silver",
+      "path": "Assets.xcassets/ダンジョン系/宝箱22.imageset/宝箱22.png",
+      "sha256": "1bcdd39b11e2ecb5be2ef474824d93266959b10a8e3ce355bb93efd46488d22a",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        17,
+        84,
+        633,
+        585
+      ]
+    },
+    {
+      "assetName": "宝箱23",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱23.imageset/宝箱23.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱24",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱24.imageset/宝箱24.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱25",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱25.imageset/宝箱25.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱26",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱26.imageset/宝箱26.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱27",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱27.imageset/宝箱27.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱28",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱28.imageset/宝箱28.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱29",
+      "sourceKey": "chest-crystal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱29.imageset/宝箱29.png",
+      "sha256": "74fc674498869b7139d608d30a8228676b181ed62916b879957fef1217b882f7",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        16,
+        55,
+        634,
+        601
+      ]
+    },
+    {
+      "assetName": "宝箱30",
+      "sourceKey": "chest-royal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱30.imageset/宝箱31.png",
+      "sha256": "5f62a552abb46a4acb8135da6ddafbb9ef28621ea5acddc39bb11bdcae78f587",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        9,
+        32,
+        631,
+        605
+      ]
+    },
+    {
+      "assetName": "宝箱300",
+      "sourceKey": "chest-royal",
+      "path": "Assets.xcassets/ダンジョン系/宝箱300.imageset/宝箱30.png",
+      "sha256": "5f62a552abb46a4acb8135da6ddafbb9ef28621ea5acddc39bb11bdcae78f587",
+      "size": [
+        640,
+        640
+      ],
+      "alphaBounds": [
+        9,
+        32,
+        631,
+        605
+      ]
+    }
+  ]
+}

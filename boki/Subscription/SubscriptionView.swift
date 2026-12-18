@@ -8,6 +8,32 @@
 import SwiftUI
 import StoreKit
 
+#if DEBUG
+enum DebugSubscriptionPlan: String, CaseIterable, Identifiable {
+    case actual
+    case free
+    case premium
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .actual: return "実際の購入状態"
+        case .free: return "無料"
+        case .premium: return "プレミアム"
+        }
+    }
+
+    var subscriptionOverride: Bool? {
+        switch self {
+        case .actual: return nil
+        case .free: return false
+        case .premium: return true
+        }
+    }
+}
+#endif
+
 @MainActor
 final class AppState: ObservableObject {
     static let shared = AppState()
@@ -16,6 +42,22 @@ final class AppState: ObservableObject {
     @Published var isSubscribed: Bool = false
     @Published var hasResolvedSubscriptionState = false
     private var transactionListenerTask: Task<Void, Never>?
+    private var actualSubscriptionState: Bool?
+
+#if DEBUG
+    private static let debugPlanKey = "debug.subscriptionPlan"
+    @Published var debugSubscriptionPlan = DebugSubscriptionPlan(
+        rawValue: UserDefaults.standard.string(forKey: AppState.debugPlanKey) ?? ""
+    ) ?? .actual {
+        didSet {
+            UserDefaults.standard.set(debugSubscriptionPlan.rawValue, forKey: Self.debugPlanKey)
+            applySubscriptionState()
+            if debugSubscriptionPlan == .actual {
+                checkSubscription()
+            }
+        }
+    }
+#endif
 
     var shouldShowAds: Bool {
         hasResolvedSubscriptionState && isBannerVisible
@@ -31,7 +73,7 @@ final class AppState: ObservableObject {
             return
         }
 #endif
-        // 開発者モードでも実際の購入状態に基づいてプランを判定する。
+        applySubscriptionState()
         transactionListenerTask = observeTransactionUpdates()
         Task {
             await refreshSubscriptionState()
@@ -54,9 +96,8 @@ final class AppState: ObservableObject {
         guard !Self.isScreenshotMode else { return }
         do {
             let subscribed = try await isSubscribed()
-            isSubscribed = subscribed
-            isBannerVisible = !subscribed
-            hasResolvedSubscriptionState = true
+            actualSubscriptionState = subscribed
+            applySubscriptionState()
         } catch {
             // 確認に失敗したときに「未加入」と決めつけると、課金ユーザーに広告や課金画面が出てしまう。
             // 直前の状態を維持し、未確定のままなら広告を出さない。
@@ -74,9 +115,22 @@ final class AppState: ObservableObject {
             && transaction.revocationDate == nil
             && (transaction.expirationDate ?? .distantFuture) > Date()
 
-        isSubscribed = isActiveSubscription
-        isBannerVisible = !isActiveSubscription
-        hasResolvedSubscriptionState = true
+        actualSubscriptionState = isActiveSubscription
+        applySubscriptionState()
+    }
+
+    private func applySubscriptionState() {
+        var subscribed = actualSubscriptionState
+#if DEBUG
+        if Self.isScreenshotMode {
+            subscribed = true
+        } else if let override = debugSubscriptionPlan.subscriptionOverride {
+            subscribed = override
+        }
+#endif
+        isSubscribed = subscribed ?? false
+        isBannerVisible = !(subscribed ?? false)
+        hasResolvedSubscriptionState = subscribed != nil
     }
     
     func checkSubscription() {
@@ -560,14 +614,7 @@ struct SubscriptionView: View {
                 .padding(.top)
                 .foregroundStyle(Color.blue)
             }
-            .gesture(
-                DragGesture()
-                    .onEnded { value in
-                        if value.translation.width > 80 {
-                            presentationMode.wrappedValue.dismiss()
-                        }
-                    }
-            )
+            .interactiveSwipeBackEnabled(onBack: { presentationMode.wrappedValue.dismiss() })
             .onAppear {
                 Task {
                     await viewModel.loadProducts()

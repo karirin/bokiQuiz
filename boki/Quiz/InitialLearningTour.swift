@@ -4,6 +4,7 @@ import SwiftUI
 final class InitialLearningTour: ObservableObject {
     static let shared = InitialLearningTour()
     static let completedKey = "onboarding.hasCompletedLearningTour"
+    private static let skippedKey = "onboarding.skippedAutomaticLearningTour"
 
     enum Exit { case home, continueLearning }
     @Published private(set) var progress = InitialLearningTourProgress()
@@ -14,13 +15,18 @@ final class InitialLearningTour: ObservableObject {
     var isActive: Bool { step != nil }
     var hasCompleted: Bool { UserDefaults.standard.bool(forKey: Self.completedKey) }
     var needsPresentation: Bool {
+        guard InitialTutorialLaunchGate.isFirstLaunchSession else { return false }
         let defaults = UserDefaults.standard
         return defaults.bool(forKey: "onboarding.offersInitialPractice")
-            && defaults.bool(forKey: "growth.analytics.initialDiagnosticCompleted") && !hasCompleted
+            && defaults.bool(forKey: "growth.analytics.initialDiagnosticCompleted") && !defaults.bool(forKey: Self.skippedKey) && !hasCompleted
+    }
+
+    func skipAutomaticPresentation() {
+        UserDefaults.standard.set(true, forKey: Self.skippedKey)
     }
 
     func start() {
-        guard !hasCompleted else { return }
+        guard !hasCompleted, !UserDefaults.standard.bool(forKey: Self.skippedKey) else { return }
         exit = .home
         pendingExit = nil
         progress.start()
@@ -160,17 +166,19 @@ private struct SageSpotlight: View {
                 .padding(.horizontal, 24).padding(.top, max(geometry.safeAreaInsets.top, 12))
 
                 VStack(spacing: 12) {
-                    RecoveryCompanion(message: message)
+                    RecoveryCompanion(message: message, isOnboarding: true)
                     if step == .questionIntroduction {
                         Button("問題を解く", action: onContinue ?? {})
-                            .buttonStyle(RecoveryPrimaryButtonStyle(tint: .theme))
+                            .buttonStyle(QuestParityLimeOnboardingButtonStyle())
                             .accessibilityIdentifier("learningTour.answer")
                     } else if step == .completion {
                         Button("学習を続ける", action: onContinue ?? {})
-                            .buttonStyle(RecoveryPrimaryButtonStyle(tint: .theme))
+                            .buttonStyle(QuestParityLimeOnboardingButtonStyle())
                             .accessibilityIdentifier("learningTour.continue")
                         Button("ホームへ戻る", action: onHome ?? onSkip)
-                            .buttonStyle(RecoveryOutlineButtonStyle(tint: .review))
+                            .font(.headline).foregroundStyle(SlimeLoadingTheme.button)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(LoginBonusModernView.paper, in: RoundedRectangle(cornerRadius: 16))
                             .accessibilityIdentifier("learningTour.home")
                     } else {
                         Text("光っている項目をタップしてください")

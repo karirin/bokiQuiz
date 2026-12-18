@@ -1117,6 +1117,11 @@ final class WeeklyLeagueService {
         }
     }
 
+    /// Decode an already-finalized owner record without resolving or creating any membership.
+    func existingFinalizedResult(from snapshot: DataSnapshot, seasonId: String) -> WeeklyLeagueResult? {
+        result(from: snapshot, seasonId: seasonId)
+    }
+
     private func result(from snapshot: DataSnapshot, seasonId: String) -> WeeklyLeagueResult? {
         guard let value = snapshot.value as? [String: Any],
               let tier = WeeklyLeagueTier(rawValue: value["tier"] as? String ?? ""),

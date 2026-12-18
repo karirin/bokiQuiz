@@ -28,7 +28,9 @@ final class ConnectivityMonitor: ObservableObject {
 
         monitor.pathUpdateHandler = { [weak self] path in
             DispatchQueue.main.async {
-                self?.isConnected = path.status == .satisfied
+                let connected = path.status == .satisfied
+                guard let self, self.isConnected != connected else { return }
+                self.isConnected = connected
             }
         }
         monitor.start(queue: monitorQueue)
@@ -164,6 +166,7 @@ struct RootView: View {
 
     private func beginInitialLoad() {
         guard !isDataReady, !isStartingInitialLoad else { return }
+        LaunchDiagnostics.advance(.loading)
         guard connectivity.isConnected else {
             completeInitialLoadWithDefaults()
             return
@@ -172,6 +175,7 @@ struct RootView: View {
         isStartingInitialLoad = true
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.startupTimeout) {
             guard !isDataReady else { return }
+            LaunchDiagnostics.failed(.startupTimeout)
             print("Initial loading timed out. Continuing with cached/default data.")
             completeInitialLoadWithDefaults()
         }

@@ -1,0 +1,16 @@
+{
+  "name": "learning-video-functions",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "14.2.0",
+    "firebase-functions": "7.3.2",
+    "@apple/app-store-server-library": "3.1.0"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=2 test/*.test.js"
+  }
+}

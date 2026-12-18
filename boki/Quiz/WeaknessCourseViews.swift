@@ -96,7 +96,7 @@ struct WeaknessCourseFlow: View {
         return active
     }
     private var isExercising: Bool { completion == nil && canContinueSession && session?.currentQuestion != nil }
-    private var canAccess: Bool { store.state.cloud.canAccess(topic.id, subscribed: appState.isSubscribed) }
+    private var canAccess: Bool { store.state.cloud.canReadIntroduction(topic.id, subscribed: appState.isSubscribed) }
     private var canContinueSession: Bool { appState.isSubscribed || store.state.cloud.freeClaim?.topicID == topic.id }
     private var nextTopics: [WeaknessCourseTopic] { Array(store.recommendedTopics.filter { $0.id != topic.id }.prefix(3)) }
 
@@ -170,9 +170,14 @@ struct WeaknessCourseFlow: View {
                     AuthManager.shared.fetchUserFlag()
                 }
             }
+            .task(id: appState.hasResolvedSubscriptionState) {
+                guard appState.hasResolvedSubscriptionState else { return }
+                store.openIntroduction(topic: topic, subscribed: appState.isSubscribed)
+            }
             .onChange(of: store.userID) { if $0 != startingUserID { dismiss() } }
         }
         .tint(CourseStyle.blue)
+        .interactiveSwipeBackEnabled(!isExercising, onBack: { dismiss() })
     }
 
     private var startTitle: String {
@@ -200,8 +205,8 @@ struct WeaknessCourseFlow: View {
         guard let purchasedTopic else { return }
         self.purchasedTopic = nil
         guard appState.isSubscribed, store.userID == startingUserID else { return }
-        if purchasedTopic.id == topic.id { start() }
-        else { onNextTopic(purchasedTopic); dismiss() }
+        // Unlock the explanation first; practice starts from its own button.
+        if purchasedTopic.id != topic.id { onNextTopic(purchasedTopic); dismiss() }
     }
 }
 
@@ -235,7 +240,8 @@ private struct CourseQuestionContent: View {
     }
 
     private var selected: Int? { session.answers[question.id] }
-    private var timerRunning: Bool { selected == nil && !showingSettings && !showingHelp && scenePhase == .active }
+    @State private var studyToolsPresented = false
+    private var timerRunning: Bool { !studyToolsPresented && selected == nil && !showingSettings && !showingHelp && scenePhase == .active }
     private var shouldAdvanceWithoutExplanation: Bool {
         selected.map { $0 >= 0 } == true && authManager.userFlag == 1
             && !showingExplanationAlert && scenePhase == .active
@@ -247,11 +253,12 @@ private struct CourseQuestionContent: View {
 
     var body: some View {
         ZStack {
-            ReviewGardenBackground()
+            ReviewGardenBackground(isMotionEnabled: selected == nil && !showingSettings && !showingHelp && !showingExplanationAlert)
             ReviewExerciseContent(
                 question: quizQuestion, questionIndex: session.questionIndex,
                 questionCount: session.questions.count, selectedAnswerIndex: selected,
                 hasAnswered: selected != nil, answersDisabled: selected != nil || showingSettings || showingHelp,
+                onStudyToolsPresentation: { studyToolsPresented = $0 },
                 remainingSeconds: $remainingSeconds,
                 onSettings: {
                     generateHapticFeedback()
@@ -285,7 +292,11 @@ private struct CourseQuestionContent: View {
                         onContinue: onContinue,
                         onHideExplanation: {
                             showingExplanationAlert = true
-                        }
+                        },
+                        bookmarkQuestion: QuizQuestion(
+                            question: question.prompt, choices: question.choices,
+                            correctAnswerIndex: question.correctIndex, explanation: question.explanation
+                        )
                     )
                 }
             }

@@ -14,8 +14,8 @@ struct Treasure: Codable {
 }
 
 struct StoryCoinModalView: View {
-    @ObservedObject var authManager = AuthManager()
-    @ObservedObject var audioManager = AudioManager()
+    @ObservedObject var authManager = AuthManager.shared
+    @ObservedObject var audioManager = AudioManager.shared
     let coin: Int
     @Binding var isPresented: Bool
     @State var toggle = false
@@ -23,8 +23,9 @@ struct StoryCoinModalView: View {
     @State private var coinImage: String = ""
     @State private var coinTitle: String = ""
     @State private var isMovingUp = false
+    @State private var hasGrantedTreasure = false
     
-    let treasures: [Int: Treasure] = [
+    static let treasures: [Int: Treasure] = [
         1: Treasure(coinImage: "コイン1", coinTitle: "100コインゲット！！", reward: 100),
         2: Treasure(coinImage: "コイン1", coinTitle: "100コインゲット！！", reward: 100),
         3: Treasure(coinImage: "コイン1", coinTitle: "100コインゲット！！", reward: 100),
@@ -58,68 +59,33 @@ struct StoryCoinModalView: View {
     ]
     
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.6)
-                .edgesIgnoringSafeArea(.all)
-                .onTapGesture {
-                    isPresented = false
-                    audioManager.playCancelSound()
-                }
-                ZStack{
-                    VStack {
-                        HStack{
-                            Spacer()
-                                .frame(width:270)
-                            Button(action: {
-                                isPresented = false
-                                audioManager.playCancelSound()
-                            }) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .resizable()
-                                    .frame(width: 60, height: 60)
-                                    .foregroundColor(.gray)
-                                    .background(.white)
-                                    .cornerRadius(50)
-                            }
-                        }
-                        .padding(.bottom, -50)
-                    Image("\(coinImage)")
-//                        Image("コイン1")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 200)
-                        .offset(y: isMovingUp ? -5 : 5)
-                        .onAppear {
-                            withAnimation(Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                                isMovingUp.toggle()
-                            }
-                        }
-                    Text("\(coinTitle)")
-//                        Text("100コインゲット！！")
-                        .font(.system(size: 30))
-                        .foregroundStyle(.white)
-                        .fontWeight(.bold)
-                        .multilineTextAlignment(.center)
-                }
-            }.frame(height: 150)
-            
-            .foregroundColor(Color("fontGray"))
-//            .padding()
-        .shadow(radius: 10)
-        .padding(25)
-                }
-        .onAppear {
-            // ビューが表示された際にパラメータを設定
-            setTreasureParameters(coin: coin)
-        }
+        DungeonEncounterPanel(imageName: coinImage, title: "宝箱を発見！",
+                              accent: Color(hex: "d99b22"), actionTitle: "ダンジョンに戻る",
+                              actionSymbol: "arrow.right", onAction: close, onClose: close, celebratesReward: true) {
+            Text(coinTitle).font(.title2.bold()).multilineTextAlignment(.center)
+            if let treasure = Self.treasures[coin] {
+                DungeonStatBadge(title: "獲得コイン", symbol: "circle.fill",
+                                 value: treasure.reward, color: Color(hex: "b78015"))
             }
-    private func setTreasureParameters(coin: Int) {
-        if let treasure = treasures[coin] {
+        }
+        .onAppear { setTreasureParameters(coin: coin) }
+    }
+
+    private func close() {
+        isPresented = false
+        audioManager.playCancelSound()
+    }
+        @discardableResult
+    static func prepareTreasure(coin: Int, position: Int) -> Bool {
+        guard let treasure = treasures[coin] else { return false }
+        return QuestDungeonOperations.shared.enqueue(id: "treasure-" + String(position), coins: treasure.reward,
+            expectedPosition: position - 1, staminaCost: 10)
+    }
+
+private func setTreasureParameters(coin: Int) {
+        if let treasure = Self.treasures[coin] {
             coinImage = treasure.coinImage
             coinTitle = treasure.coinTitle
-            AuthManager.shared.addMoney(amount: treasure.reward)
-        } else {
-                print("未知の宝物")
         }
     }
         }

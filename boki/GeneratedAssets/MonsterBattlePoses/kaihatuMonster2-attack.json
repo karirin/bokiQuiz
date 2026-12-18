@@ -1,0 +1,8 @@
+{
+  "name": "kaihatuMonster2",
+  "state": "attack",
+  "prompt": "Use case: precise-object-edit. Edit target: this exact attacking red ogre blacksmith sprite. Fix the framing only. Render the COMPLETE ogre, its complete fiery hammer, BOTH complete pans of its balance scale including every coin/ingot, both feet, hair and bandana INSIDE the frame. Zoom OUT substantially: the entire character and all its equipment together must occupy at most the CENTRAL 65 percent of the square canvas width and height. Leave at least 17 percent completely TRANSPARENT padding on ALL FOUR sides. Nothing may touch the canvas edge. Keep this EXACT attack pose, determined face, anatomy, costume, hammer, scale, coins, ingots, colors, outline, shading and cute chibi illustration style unchanged. Do not redesign or add anything. No text, no floor, no background, no drop shadow, no extra flame particles. Actual transparent alpha background.",
+  "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1c9a59db-81db-477e-9956-79d6ff3913ce.png",
+  "tool": "built-in image_gen",
+  "revisionReason": "Keep full hammer and both scale pans inside transparent margins"
+}

@@ -9,11 +9,24 @@ import SwiftUI
 import Firebase
 import FirebaseAuth
 import FirebaseCore
+import FirebaseAnalytics
 import FirebaseMessaging
 import UserNotifications
 import GoogleMobileAds
 import AppTrackingTransparency
 import AVFoundation
+
+/// Explicit Debug-only UI audit. Normal launches retain their existing services.
+private enum QuestOnboardingAuditRuntime {
+    static var isEnabled: Bool {
+#if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("-QuestOnboardingAudit") || arguments.contains("-LearningVideoPreview")
+#else
+        false
+#endif
+    }
+}
 
 /// ATT の選択が確定するまで、広告 SDK の初期化と広告リクエストを保留する。
 final class AdvertisingPrivacyCoordinator {
@@ -39,6 +52,7 @@ final class AdvertisingPrivacyCoordinator {
 
     /// アプリがアクティブになったタイミングで ATT を提示する。
     func prepareIfPossible() {
+        guard !QuestOnboardingAuditRuntime.isEnabled else { return }
         guard state == .idle,
               UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
               !UserDefaults.standard.bool(forKey: "onboarding.needsNameRegistration"),
@@ -147,10 +161,15 @@ private enum DebugReviewDataSeeder {
 #endif
 
 class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        LearningVideoOrientation.supported
+    }
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
     ) -> Bool {
+        guard !QuestOnboardingAuditRuntime.isEnabled else { return true }
         Messaging.messaging().delegate = self
 
         UNUserNotificationCenter.current().delegate = self
@@ -185,6 +204,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         // デバイストークン自体はログへ出さず、Firebase Messagingへだけ渡す。
         Messaging.messaging().apnsToken = deviceToken
+        Task { @MainActor in if LimeStreakService.shared.isEnabled { await LimeStreakService.shared.refresh() } }
         print("Successfully registered an APNs device token")
     }
 }
@@ -211,28 +231,68 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else {
+            completionHandler()
+            return
+        }
         let userInfo = response.notification.request.content.userInfo
-        let notificationType = userInfo["type"] as? String ?? "unknown"
-        GrowthAnalytics.logNotificationOpen(type: notificationType)
         Task { @MainActor in
             AppNotificationRouter.shared.handle(userInfo: userInfo)
+            completionHandler()
         }
-        completionHandler()
     }
 }
 
 @main
 struct bokiApp: App {
+    @State private var questParityReturningLaunch = QuestParityLaunchState.isReturning
     @ObservedObject var authManager: AuthManager
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appState = AppState.shared
     @StateObject private var connectivity = ConnectivityMonitor.shared
     
+    private let backupRestoreError: String?
+    @State private var backupRecoveryMessage: String?
+
     init() {
+        ReviewQuestionContent.install { QuestionBankReviewCatalog.makeIndex() }
+#if DEBUG
+        if QuestOnboardingAuditRuntime.isEnabled {
+            let options = FirebaseOptions(googleAppID: "1:123456789:ios:0123456789abcdef", gcmSenderID: "123456789")
+            options.projectID = "demo-boki-onboarding"
+            options.apiKey = "AIza" + String(repeating: "a", count: 35)
+            options.databaseURL = "https://demo-boki-onboarding-default-rtdb.firebaseio.com"
+            FirebaseApp.configure(options: options)
+            Analytics.setAnalyticsCollectionEnabled(false)
+            Auth.auth().useEmulator(withHost: "127.0.0.1", port: 9953)
+            Database.database().useEmulator(withHost: "127.0.0.1", port: 9952)
+            Database.database().goOffline()
+        } else { FirebaseApp.configure() }
+#else
         FirebaseApp.configure()
+#endif
+        if !QuestOnboardingAuditRuntime.isEnabled {
+            LaunchDiagnostics.start(firstLaunch: InitialTutorialLaunchGate.isFirstLaunchSession)
+        }
+        if QuestOnboardingAuditRuntime.isEnabled {
+            backupRestoreError = nil
+        } else {
+        do {
+            try LocalCloudBackupCoordinator.shared.prepareColdStart()
+            backupRestoreError = nil
+        } catch {
+            LaunchDiagnostics.failed(.restore, error: error)
+            backupRestoreError = error.localizedDescription
+        }
+        }
+        ReviewRequestManager.shared.recordAppUse()
         _ = InterstitialOpportunityCoordinator.shared
         authManager = AuthManager.shared
-        PushNotificationService.shared.start()
+        if !QuestOnboardingAuditRuntime.isEnabled { PushNotificationService.shared.start() }
+        if backupRestoreError == nil, !QuestOnboardingAuditRuntime.isEnabled {
+            LearningSyncCoordinator.shared.start()
+            LocalCloudBackupCoordinator.shared.start()
+        }
 #if DEBUG
         DebugReviewDataSeeder.startIfRequested()
 #endif
@@ -248,8 +308,28 @@ struct bokiApp: App {
 
     @ViewBuilder
     private var launchContent: some View {
+        if let backupRestoreError {
+            VStack(spacing: 20) {
+                Text("記録の復元を完了できませんでした").font(.headline)
+                Text(backupRecoveryMessage ?? backupRestoreError)
+                Text("元の記録と復元用の控えは残っています。アプリを終了して開き直してください。復元予約後に記録を変更した場合は、予約を取り消せます。")
+                Button("復元予約を取り消す") {
+                    do {
+                        try LocalCloudBackupCoordinator.shared.cancelPendingRestore()
+                        backupRecoveryMessage = "復元予約を取り消しました。アプリを終了して開き直してください。"
+                    } catch { backupRecoveryMessage = error.localizedDescription }
+                }
+            }.padding()
+        } else {
+            QuestStreakRoot {
 #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-InitialLearningPreview") {
+        if ProcessInfo.processInfo.arguments.contains("-LearningVideoPreview") {
+            LearningVideoLibraryView(accountID: UserDefaults.standard.string(forKey: "VideoQAAccount") ?? "video-qa",
+                entrySource: "qa",
+                initialTopicID: UserDefaults.standard.string(forKey: "VideoQATopic"))
+        } else if ProcessInfo.processInfo.arguments.contains("-BokiParityPreview") {
+            BokiParityPreview()
+        } else if ProcessInfo.processInfo.arguments.contains("-InitialLearningPreview") {
             InitialLearningPreview(startsAtResult: ProcessInfo.processInfo.arguments.contains("-InitialLearningResult"))
         } else if ProcessInfo.processInfo.arguments.contains("-LearningTourAnswersPreview") {
             LearningTourAnswersPreview()
@@ -271,5 +351,7 @@ struct bokiApp: App {
 #else
         RootView(authManager: authManager)
 #endif
+            }
+        }
     }
 }

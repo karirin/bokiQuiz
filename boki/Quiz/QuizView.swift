@@ -8,6 +8,7 @@
 import SwiftUI
 import AVFoundation
 import Firebase
+import FirebaseAuth
 
 struct IncorrectAnswer {
     var userId: String
@@ -78,10 +79,25 @@ struct QuizView: View {
     @State private var selectedAnswerIndex: Int? = nil
     @State private var reviewSessionUserID: String?
     @State private var reviewAccessMessage: String?
+    @State private var relatedLearningVideo: LearningVideoTopicRoute?
     @State private var currentQuizIndex: Int = 0
     @State private var showCompletionMessage: Bool = false
+    @ObservedObject private var parityGrowth = QuestParityStoryGrowthQueue.shared
+    @State private var parityOtomoBattle: QuestParityOtomoBattle?
+    @State private var parityOtomoActivation: QuestParityOtomoSkillActivation?
+    @State private var parityOtomoOwner: String?
+    @State private var parityOtomoNameAtStart: String?
+    @State private var parityOtomoStartingExperience = 0
+    @State private var quizRewardID = UUID().uuidString
     @State private var showSubFlag: Bool = false
     @State private var remainingSeconds: Int = 30
+    @Environment(\.scenePhase) private var questionScenePhase
+    @State private var isQuestionScreenVisible = false
+    @State private var questionSessionUserID: String?
+    @State private var questionCountdownTimer: Timer?
+    @State private var questionFullTextPresented = false
+    @State private var studyToolsPresented = false
+    @State private var studyGuide: StudyToolGuide.Notice?
     @State private var timer: Timer? = nil
     @State private var navigateToQuizResultView: Bool = false
     @ObservedObject var authManager : AuthManager
@@ -94,11 +110,15 @@ struct QuizView: View {
     @State private var hasPersistedQuizStats = false
     @State private var leagueSessionId = UUID().uuidString
     @State private var hasLoggedLearningSetStart = false
+    @State private var hasInitializedQuiz = false
+    @State private var isQuizReady = false
+    @State private var hasHandledCompletion = false
     @State private var hasLoggedInitialDiagnosticStart = false
     @State private var countdownValue: Int = 3
     @State private var showCountdown: Bool = false
     @State private var playerHP: Int = 1000
     @State private var playerMaxHP: Int = 1000
+    @State private var monsterDifficulty: MonsterDifficulty?
     @State private var monsterHP: Int = 3000
     @State private var monsterUnderHP: Int = 30
     @State private var monsterAttack: Int = 30
@@ -123,7 +143,9 @@ struct QuizView: View {
     @State private var playerMoney: Int = 0
     @State private var shakeEffect: Bool = false
     @State private var showAttackImage: Bool = false
+    @State private var monsterLungeID: UUID?
     @State private var attackImpact: QuizAttackImpact?
+    @State private var isQuizVisible = false
     @State var showExplanationModal: Bool = false
     @State private var showMonsterDownImage: Bool = false
     @State private var showIncorrectBackground: Bool = false
@@ -157,7 +179,7 @@ struct QuizView: View {
     /// 「別の問題で」で並べ直した問題。nil の間は呼び出し元の quizzes を使う
     @State private var replacementQuizzes: [QuizQuestion]? = nil
     @State private var sessionDuration: TimeInterval = 0
-    private var activeQuizzes: [QuizQuestion] { replacementQuizzes ?? quizzes }
+    private var activeQuizzes: [QuizQuestion] { (replacementQuizzes ?? quizzes).filter(\.hasValidAnswer) }
     
     
     var currentQuiz: QuizQuestion {
@@ -201,6 +223,15 @@ struct QuizView: View {
             emptyQuizContent
         } else {
             quizContent
+                .fullScreenCover(item: $relatedLearningVideo) { route in
+                    LearningVideoLibraryView(accountID: authManager.currentUserId ?? "guest",
+                        entrySource: "weakness_question", initialTopicID: route.id)
+                        .id(authManager.currentUserId)
+                }
+                .interactiveSwipeBackEnabled(!showHomeModal && !showExplanationModal && !showCompletionMessage && !learningTour.isActive, onBack: {
+                    pauseTimer()
+                    showHomeModal = true
+                })
         }
     }
 
@@ -237,18 +268,30 @@ struct QuizView: View {
 
     private var isDailyLearning: Bool { learningContext?.isDailyPlan == true }
 
+    private var isMonsterMotionEnabled: Bool { isBattleFeedbackEnabled && monsterHP > 0 }
+
+    private var isBattleFeedbackEnabled: Bool {
+        isQuizVisible && isQuizReady && !showCompletionMessage && !showCountdown
+            && !showExplanationModal && !showHomeModal && !showSubFlag && !showModal
+            && tutorialNum == 0 && (!isLearningTour || learningTour.step == .question)
+    }
+
     private var displayedMonsterImageName: String {
 #if DEBUG
         if let debugMonsterType {
-            return "\(quizLevel)Monster\(debugMonsterType)"
+            return "\(quizLevel.description)Monster\(debugMonsterType)"
         }
 #endif
-        return isReviewQuiz ? "ReviewWhiteBeardMonster" : "\(quizLevel)Monster\(monsterType)"
+        return isReviewQuiz ? "ReviewSageDentakun" : "\(quizLevel.description)Monster\(monsterType)"
+    }
+
+    private var practiceGroundPosition: CGFloat? {
+        QuizPracticeGround.position(for: monsterBackground)
     }
 
 #if DEBUG
     private var debugMonsterTypes: [Int] {
-        (1...3).filter { UIImage(named: "\(quizLevel)Monster\($0)") != nil }
+        (1...3).filter { UIImage(named: "\(quizLevel.description)Monster\($0)") != nil }
     }
 
     private var debugMonsterPreviewControls: some View {
@@ -278,13 +321,269 @@ struct QuizView: View {
     }
 #endif
 
+    private func captureParityCompanion() {
+        guard parityOtomoNameAtStart == nil, let name = authManager.avatars.first(where: { $0.usedFlag == 1 })?.name else { return }
+        parityOtomoOwner = authManager.currentUserId
+        parityOtomoNameAtStart = name
+        parityOtomoStartingExperience = max(authManager.avatars.first(where: { $0.name == name })?.otomoExperience ?? 0,
+            parityGrowth.experience(for: name, userID: authManager.currentUserId))
+    }
+
+    private var parityUsesSkills: Bool { !isInfiniteMode && !isDailyLearning && !isUntimedLearningSession && !isReviewQuiz }
+    private var parityOtomoTurn: QuestParityOtomoBattleTurn {
+        .init(hp: playerHP, maxHP: userMaxHp, attack: userAttack,
+            enemyHP: monsterHP, enemyMaxHP: monsterUnderHP, enemyID: monsterType)
+    }
+    private var parityCanActivate: Bool {
+        isBattleFeedbackEnabled && !hasAnswered && remainingSeconds > 0 && playerHP > 0 && monsterHP > 0
+            && authManager.currentUserId == questionSessionUserID
+    }
+    private func resetParitySkill() {
+        let name = (avator.first?["name"] as? String) ?? parityOtomoNameAtStart
+        parityOtomoBattle = (parityUsesSkills ? QuestParityOtomoSkill(companionName: name) : nil)
+            .map { QuestParityOtomoBattle(skill: $0, maxHP: userMaxHp, singleEnemy: false) }
+        parityOtomoActivation = parityOtomoBattle?.activation
+    }
+    private func parityCorrectDamage(_ damage: Int) {
+        if var battle = parityOtomoBattle {
+            let outcome = battle.correct(parityOtomoTurn, damage: damage, storesSkillCharge: true)
+            playerHP = outcome.hp; monsterHP = outcome.enemyHP
+            parityOtomoBattle = battle; parityOtomoActivation = battle.activation
+        } else { monsterHP = max(0, monsterHP - damage) }
+    }
+    private func parityIncomingDamage(timedOut: Bool = false) {
+        if var battle = parityOtomoBattle {
+            playerHP = battle.miss(parityOtomoTurn, damage: monsterAttack, timedOut: timedOut).hp
+            parityOtomoBattle = battle; parityOtomoActivation = battle.activation
+        } else { playerHP = max(0, playerHP - monsterAttack) }
+    }
+    private var paritySkillHitID: UUID? {
+        guard let activation = parityOtomoActivation, activation.followup > 0 else { return nil }
+        return activation.id
+    }
+
+    private func activateParityOtomo() {
+        guard parityCanActivate, var battle = parityOtomoBattle,
+              let outcome = battle.useChargedAttack(parityOtomoTurn) else { return }
+        attackImpact = nil
+        monsterLungeID = nil
+        parityOtomoBattle = battle; parityOtomoActivation = battle.activation
+        playerHP = outcome.hp; monsterHP = outcome.enemyHP
+        audioManager.playAttackSound(); generateHapticFeedback()
+        guard monsterHP == 0 else { return }
+        pauseTimer(); showMonsterDownImage = true
+        let owner = authManager.currentUserId
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            guard isPresenting, !showCompletionMessage, authManager.currentUserId == owner,
+                  owner == questionSessionUserID else { return }
+            parityOtomoActivation = nil; showMonsterDownImage = false
+            if monsterType == 2 { moveToNextQuiz() }
+            else { monsterType += 1 }
+            if !showCompletionMessage { resumeTimer() }
+        }
+    }
+    private var parityBattlePortrait: some View {
+        QuestParityOtomoBattlePortrait(name: (avator.first?["name"] as? String) ?? parityOtomoNameAtStart ?? "defaultIcon",
+            battle: parityOtomoBattle, allowsActivation: parityCanActivate, onActivate: activateParityOtomo,
+            isMotionEnabled: isBattleFeedbackEnabled)
+    }
+
+    private func captureParityCompanion(profile: [String: Any]) {
+        guard quizResults.isEmpty, let owner = authManager.currentUserId,
+              let name = profile["name"] as? String, !name.isEmpty else { return }
+        parityOtomoOwner = owner
+        parityOtomoNameAtStart = name
+        parityOtomoStartingExperience = max(profile["otomoExperience"] as? Int ?? 0,
+            parityGrowth.experience(for: name, userID: owner))
+    }
+    private var parityOtomoGain: Int { quizResults.reduce(0) { $0 + ($1.isCorrect ? 10 : 5) } }
+    private var parityOtomoReward: QuestParityResultOtomoReward? {
+        guard parityOtomoOwner == authManager.currentUserId, let name = parityOtomoNameAtStart, parityOtomoGain > 0 else { return nil }
+        let final = max(parityOtomoStartingExperience, parityGrowth.experience(for: name, userID: authManager.currentUserId))
+        return .init(name: name, gain: parityOtomoGain,
+            progress: .otomo(experience: final), previousProgress: .otomo(experience: parityOtomoStartingExperience))
+    }
+    private func awardParityCompanion() {
+        guard let userID = authManager.currentUserId, parityOtomoOwner == userID,
+              let award = QuestParityOtomoExperienceAward(name: parityOtomoNameAtStart, experience: parityOtomoGain) else { return }
+        _ = parityGrowth.enqueue(id: "quiz-otomo-" + quizRewardID, userID: userID, award: award)
+    }
+
+    private var reviewVideoAction: (() -> Void)? {
+        guard isReviewQuiz, let questionID = currentQuiz.id,
+              let topicID = LearningVideoPracticeQuestions.topic(for: questionID) else { return nil }
+        return { relatedLearningVideo = LearningVideoTopicRoute(id: topicID) }
+    }
+
     private var quizContent: some View {
-        NavigationView{
+        NavigationStack {
+            // 結果を演習の終了状態として表示する。
+            if navigateToQuizResultView {
+                QuizResultView(
+                    results: quizResults, authManager: authManager,
+                    isPresenting: $isPresenting, navigateToQuizResultView: $navigateToQuizResultView,
+                    playerExperience: playerExperience, playerMoney: playerMoney,
+                    elapsedTime: 0, quizBossLevel: .none, quizLevel: quizLevel,
+                    interstitial: interstitial, isFreeReviewPreview: isFreeReviewPreview,
+                    isInitialDiagnostic: isInitialDiagnostic, learningContext: learningContext,
+                    reviewResultContext: reviewResultContext, sessionDuration: sessionDuration,
+                    retryQuestions: incorrectQuestions, onStartNewSet: canStartNewSet ? startNewQuestionSet : nil,
+                    parityOtomoReward: parityOtomoReward, parityOtomoPending: authManager.pendingQuizRewardCount > 0 || parityGrowth.hasPending(id: "quiz-otomo-" + quizRewardID, userID: authManager.currentUserId)
+                )
+                .navigationBarBackButtonHidden(true)
+            } else {
+                questionContent
+                    .modifier(StudyToolGuideModifier(
+                        ready: canUseQuestionScreen && !isUntimedLearningSession && tutorialNum == 0
+                            && !showCountdown && !hasAnswered && currentQuizIndex == 0,
+                        userID: questionSessionUserID, notice: $studyGuide))
+            }
+        }
+        .onAppear { captureParityCompanion() }
+        .onChange(of: showCompletionMessage) { newValue in
+            guard newValue, !hasHandledCompletion else { return }
+            hasHandledCompletion = true
+            sessionDuration = Date().timeIntervalSince(startTime)
+            persistQuizStatsIfPossible()
+            authManager.awardQuizRewards(
+                experience: playerHP <= 0 ? 5 : playerExperience * authManager.rewardFlag,
+                coins: playerHP <= 0 ? 5 : playerMoney * authManager.rewardFlag,
+                rewardID: quizRewardID
+            )
+            awardParityCompanion()
+            guard !isLearningTour, !navigateToQuizResultView else { return }
+            let completedSessionID = leagueSessionId
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                guard showCompletionMessage, isPresenting, !navigateToQuizResultView,
+                      leagueSessionId == completedSessionID else { return }
+                showModal = false
+                navigateToQuizResultView = true
+            }
+        }
+    }
+
+    private var parityPracticeHeader: some View {
+        QuestParityPracticeBattleHeader(onMenu: {
+            generateHapticFeedback(); showHomeModal.toggle(); audioManager.playSound()
+        }) {
+            if isDailyLearning { Spacer() }
+            else if parityUsesSkills && !isQuizReady {
+                ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 46)
+            } else {
+                PracticeEnemyHUD(name: MonsterNames.name(for: displayedMonsterImageName), level: monsterDifficulty?.level,
+                                 hp: monsterHP, maximum: monsterUnderHP, isMotionEnabled: isBattleFeedbackEnabled)
+                    .background(GeometryReader { proxy in
+                        Color.clear.preference(key: ViewPositionKey2.self, value: [proxy.frame(in: .global)])
+                    })
+            }
+        }
+    }
+
+    private func parityPracticeMonster(size: CGFloat) -> some View {
+        QuizMonsterImpactView(imageName: displayedMonsterImageName, width: size, impact: attackImpact,
+            skillHitID: paritySkillHitID, skillHitDelay: QuestParityOtomoSkillPresentation.duration * 0.22,
+            isIdleEnabled: isMonsterMotionEnabled && !hasAnswered,
+            motionStyle: .learningStyle(for: displayedMonsterImageName), allowsHopping: true,
+            lungeID: monsterLungeID, isMotionEnabled: isBattleFeedbackEnabled, usesPoseArtwork: true,
+            showsOutlineShadow: practiceGroundPosition == nil, showsAnswerBadge: false)
+            .overlay {
+                QuestParityOtomoSkillOverlay(activation: parityOtomoActivation, placement: .enemy,
+                    delay: attackImpact?.hitDelay ?? 0, isEnabled: isBattleFeedbackEnabled)
+            }
+    }
+
+    private func parityPracticeStage(isGrounded: Bool) -> some View {
+        QuestParityPracticeBattleStage(isGrounded: isGrounded) { size in
+            if isGrounded {
+                QuestParityPracticeGroundedMonsterStage(imageName: displayedMonsterImageName,
+                    size: size, showsShadow: monsterHP > 0, measuresFooting: true,
+                    isAirborne: QuizMonsterMotionStyle.learningStyle(for: displayedMonsterImageName) == .floating) {
+                    parityPracticeMonster(size: size)
+                }
+            } else {
+                parityPracticeMonster(size: size)
+            }
+        }
+    }
+
+    private func parityPracticeQuestion(_ presentation: PracticeQuestionPresentation?) -> some View {
+        PracticeQuestionPanel(question: currentQuiz,
+                              remainingSeconds: isInfiniteMode || isUntimedLearningSession ? nil : remainingSeconds,
+                              showsBookmark: !isLearningTour) {
+            if !isLearningTour && tutorialNum == 0 {
+                QuizStudyTools(question: currentQuiz, index: currentQuizIndex) { studyToolsPresented = $0 }
+                    .disabled(hasAnswered || showCountdown || showCompletionMessage)
+            }
+        } content: {
+            QuestionCardView(question: currentQuiz.question, selectedAnswerIndex: selectedAnswerIndex,
+                correctAnswerIndex: currentQuiz.correctAnswerIndex, maximumHeight: .infinity,
+                termLookupQuestion: currentQuiz,
+                practicePresentation: presentation,
+                onFullQuestionPresentationChanged: { questionFullTextPresented = $0 })
+        }
+        .background(GeometryReader { proxy in
+            Color.clear.preference(key: ViewPositionKey0.self, value: [proxy.frame(in: .global)])
+        })
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder private var parityPracticeVitals: some View {
+        if isDailyLearning {
+            HStack(spacing: 8) {
+                ReviewQuestionProgressView(questionIndex: currentQuizIndex, questionCount: activeQuizzes.count)
+                PracticeComboMeter(count: comboCount, isPulsing: comboPulse, showsMultiplier: false,
+                                   isMotionEnabled: isBattleFeedbackEnabled)
+            }
+            .padding(.horizontal, 16)
+        } else {
+            QuestParityPracticeAllyHealthPanel(hp: playerHP, maximum: userMaxHp, shield: parityOtomoBattle?.shield ?? 0,
+                combo: comboCount, isSkillReady: parityOtomoBattle?.canUseChargedAttack == true,
+                isPulsing: comboPulse, isMotionEnabled: isBattleFeedbackEnabled) {
+                parityBattlePortrait
+            }.overlay {
+                QuestParityOtomoSkillOverlay(activation: parityOtomoActivation, placement: .player, isEnabled: isBattleFeedbackEnabled)
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func parityPracticeAnswers(visibleChoiceIndices: [Int]) -> some View {
+                        VStack(spacing: 0) {
+
+                            AnswerSelectionView(choices: currentQuiz.choices, correctAnswerIndex: hasAnswered ? currentQuiz.correctAnswerIndex : nil,
+                                                preservesDisabledAppearance: isLearningTour && learningTour.step == .questionIntroduction,
+                                                visibleChoiceIndices: visibleChoiceIndices) { index in
+                                answerSelectionAction(index: index)
+                            }
+                            .id(currentQuiz.id ?? currentQuiz.question)
+                            .disabled((parityUsesSkills && !isQuizReady) || (isReviewQuiz && (hasAnswered || showExplanationModal || reviewUnansweredReason != nil))
+                                || (isLearningTour && (hasAnswered || showExplanationModal || showCompletionMessage
+                                    || learningTour.step != .question)))
+
+                            //            AnswerSelectionView(choices: currentQuiz.choices) { index in
+                            //                                            answerSelectionAction(index: index)
+                            //                                        }
+                            .onAppear{
+
+                                showTutorial = true
+                                //                print("AnswerSelectionView currentQuiz.choices:\(currentQuiz.choices)")
+                            }
+                            .frame(maxWidth: .infinity)
+                            .shadow(radius: 1)
+                            .background(GeometryReader { geometry in
+                                Color.clear.preference(key: ViewPositionKey1.self, value: [geometry.frame(in: .global)])
+                            })
+                        }
+        .learningTourTarget(.answers)
+        .sheet(isPresented: $showModal) {
+            ExperienceModalView(showModal: $showModal, addedExperience: 10, addedMoney: 10, authManager: authManager)
+        }
+    }
+
+    private var questionContent: some View {
             ZStack{
                 if isReviewQuiz || isInitialDiagnostic {
-                    ReviewGardenBackground()
-                } else {
-                    Image(monsterBackground).resizable().ignoresSafeArea()
+                    ReviewGardenBackground(isMotionEnabled: isBattleFeedbackEnabled)
                 }
                 if isInitialDiagnostic {
                     InitialPracticeQuestionView(
@@ -302,17 +601,6 @@ struct QuizView: View {
                             isPresenting = false
                         }
                     )
-                    if isInitialDiagnostic {
-                    NavigationLink("", destination: QuizResultView(
-                        results: quizResults, authManager: authManager,
-                        isPresenting: $isPresenting, navigateToQuizResultView: $navigateToQuizResultView,
-                        playerExperience: playerExperience, playerMoney: playerMoney,
-                        elapsedTime: 0, quizBossLevel: .none, quizLevel: quizLevel,
-                        interstitial: interstitial, isInitialDiagnostic: true,
-                        learningContext: learningContext
-                    ).navigationBarBackButtonHidden(true), isActive: $navigateToQuizResultView)
-                    .hidden()
-                    }
                 } else if isReviewQuiz {
                     ReviewExerciseContent(
                         question: currentQuiz,
@@ -323,11 +611,13 @@ struct QuizView: View {
                         answersDisabled: hasAnswered || showCountdown || showExplanationModal
                             || reviewUnansweredReason != nil || showCompletionMessage,
                         showsTimer: !isInfiniteMode,
+                        onStudyToolsPresentation: { studyToolsPresented = $0 },
                         remainingSeconds: $remainingSeconds,
                         isFinalStage: isFinalStageReview,
                         attackImpact: attackImpact,
                         comboCount: comboCount, comboPulse: comboPulse,
                         showsMonsterDown: showMonsterDownImage && monsterHP <= 0,
+                        monsterName: MonsterNames.name(for: displayedMonsterImageName),
                         onSettings: {
                             generateHapticFeedback()
                             showHomeModal.toggle()
@@ -339,236 +629,26 @@ struct QuizView: View {
                             recordUnansweredReview(.unknown)
                         }
                     )
-                    if showCompletionMessage {
-                        NavigationLink("", destination: QuizResultView(
-                            results: quizResults, authManager: authManager,
-                            isPresenting: $isPresenting,
-                            navigateToQuizResultView: $navigateToQuizResultView,
-                            playerExperience: playerExperience, playerMoney: playerMoney,
-                            elapsedTime: 0, quizBossLevel: .none, quizLevel: quizLevel,
-                            interstitial: interstitial, isFreeReviewPreview: isFreeReviewPreview,
-                            isInitialDiagnostic: isInitialDiagnostic, learningContext: learningContext,
-                            reviewResultContext: reviewResultContext,
-                            sessionDuration: sessionDuration, retryQuestions: incorrectQuestions, onStartNewSet: canStartNewSet ? startNewQuestionSet : nil
-                        ).navigationBarBackButtonHidden(true), isActive: $navigateToQuizResultView)
-                    }
                 } else {
                 GeometryReader { geometry in
-                let layout = QuizBattleLayoutMetrics(
-                    availableHeight: geometry.size.height,
-                    isPad: isIPad(),
-                    reservedFooterHeight: isReviewQuiz ? 64 : 0
-                )
-                VStack(spacing: 8) {
-                    HStack {
-                        Button(action: {
-                            generateHapticFeedback()
-                            showHomeModal.toggle()
-                            audioManager.playSound()
-                        }) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.white)
-                                    .frame(width: 52, height: 52)
-                                    .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-
-                                Image(systemName: "gearshape.fill")
-                                    .font(.system(size: 22, weight: .semibold))
-                                    .foregroundColor(Color("fontGray"))
-                            }
-                        }
-                        .padding(.leading)
-                        .foregroundColor(.gray)
-                        Spacer()
-#if DEBUG
-                        if debugMonsterTypes.count > 1 {
-                            debugMonsterPreviewControls
-                            Spacer(minLength: 8)
-                        }
-#endif
-                        if !isInfiniteMode {
-                            TimerView(remainingSeconds: $remainingSeconds)
-                                .background(GeometryReader { geometry in
-                                    Color.clear.preference(key: ViewPositionKey3.self, value: [geometry.frame(in: .global)])
-                                })
-                        }
+                    let layout = QuestParityQuizBattleLayoutMetrics(availableHeight: geometry.size.height, isPad: isIPad())
+                    let reading = PracticeReadingPlan.make(for: currentQuiz, geometry: geometry,
+                        background: monsterBackground, selectedIndex: selectedAnswerIndex)
+                    QuestParityPracticeBattleLayout(metrics: layout, stageHeights: reading.stageHeights) {
+                        parityPracticeHeader
+                        parityPracticeStage(isGrounded: practiceGroundPosition != nil)
+                        parityPracticeQuestion(reading.presentation)
+                        parityPracticeVitals
+                        PracticeAnswerArea { parityPracticeAnswers(visibleChoiceIndices: reading.choiceIndices) }
+                            .id(currentQuiz.id ?? currentQuiz.question)
                     }
-                    .padding(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    //                    .padding(.top,40)
-                    VStack(spacing: 8) {
-                        QuizBattleStageLayout(
-                            monsterHeight: layout.monsterSize,
-                            monsterMinimumHeight: layout.monsterMinimumSize
-                        ) {
-                            QuestionCardView(
-                                question: currentQuiz.question,
-                                selectedAnswerIndex: selectedAnswerIndex,
-                                correctAnswerIndex: currentQuiz.correctAnswerIndex,
-                                maximumHeight: layout.questionExpandedMaximumHeight
-                            )
-                            .background(GeometryReader { geometry in
-                                Color.clear.preference(key: ViewPositionKey0.self, value: [geometry.frame(in: .global)])
-                            })
-                            .padding(.horizontal, 16)
-                            QuizMonsterStage(height: layout.monsterSize) {
-                                ZStack {
-                                    ZStack{
-                                        QuizMonsterImpactView(
-                                            imageName: displayedMonsterImageName,
-                                            width: layout.monsterSize,
-                                            impact: attackImpact
-                                        )
-                                        // 敵キャラを倒した
-                                        if showMonsterDownImage && monsterHP <= 0 {
-                                            Image("倒す")
-                                                .resizable()
-                                                .scaledToFit()
-                                                .frame(height:80)
-                                        }
-
-                                    }
-
-                                    // コンボバッジをモンスターの右に表示（ZStackで重ねて表示位置がずれない）
-                                    if comboCount >= 2 {
-                                        MonsterComboBadgeView(
-                                            comboCount: comboCount,
-                                            multiplier: MonsterComboSystem.multiplier(for: comboCount),
-                                            isPulsing: comboPulse
-                                        )
-                                        .scaleEffect(min(1, layout.monsterSize / 72))
-                                        .offset(x: isSmallDevice() ? 65 : 90, y: 0)
-                                        .transition(.scale.combined(with: .opacity))
-                                        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: comboCount)
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxHeight: .infinity)
-                        if !isDailyLearning && quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer && quizLevel != .incorrectESAnswer && quizLevel != .incorrectITStrategyAnswer {
-                            ZStack{
-                                VStack{
-                                    HStack{
-                                        ProgressBar3(value: Double(monsterHP), maxValue: Double(monsterUnderHP), color: Color("hpMonsterColor"))
-                                            .frame(height: 20)
-                                        Text("\(monsterHP)/\(monsterUnderHP)")
-                                            .padding(.horizontal,10)
-                                            .padding(.vertical, 3)
-                                            .foregroundColor(Color(.white))
-                                            .background(Color.black.opacity(0.5))
-                                            .cornerRadius(30)
-                                    }
-                                    .padding(.horizontal)
-                                    // 味方キャラのHP
-                                    HStack{
-                                        Image(avator.isEmpty ? "defaultIcon" : (avator.first?["name"] as? String) ?? "")
-                                            .resizable()
-                                            .frame(width: 30,height:30)
-                                        ProgressBar3(value: Double(playerHP), maxValue: Double(self.userMaxHp), color: Color("hpUserColor"))
-                                            .frame(height: 20)
-                                        Text("\(playerHP)/\(self.userMaxHp)")
-                                            .padding(.horizontal,10)
-                                            .padding(.vertical, 3)
-                                            .foregroundColor(Color(.white))
-                                            .background(Color.black.opacity(0.5))
-                                            .cornerRadius(30)
-                                    }
-                                    .padding(.horizontal)
-                                }
-                                    // 味方がダメージをくらう
-                                    if let selected = selectedAnswerIndex, selected != currentQuiz.correctAnswerIndex {
-                                        if showAttackImage{
-                                            //                                    Image("\(quizLevel)MonsterAttack\(monsterType)")
-                                            Image("beginnerMonsterAttack\(monsterType)")
-                                                .resizable()
-                                                .scaledToFit()
-                                                .frame(height:90)
-         
-                                                .padding(.bottom, -30)
-                                    }
-                                }
-                            }
-                            .background(GeometryReader { geometry in
-                                Color.clear.preference(key: ViewPositionKey2.self, value: [geometry.frame(in: .global)])
-                            })
-                        } else {
-                            ReviewQuestionProgressView(
-                                questionIndex: currentQuizIndex,
-                                questionCount: activeQuizzes.count
-                            )
-                            .padding(.horizontal, 16)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    QuizAnswerScrollView(questionIndex: currentQuizIndex) {
-                        VStack(spacing: 0) {
-
-                            AnswerSelectionView(choices: currentQuiz.choices, correctAnswerIndex: hasAnswered ? currentQuiz.correctAnswerIndex : nil,
-                                                preservesDisabledAppearance: isLearningTour && learningTour.step == .questionIntroduction) { index in
-                                answerSelectionAction(index: index)
-                            }
-                            .disabled((isReviewQuiz && (hasAnswered || showExplanationModal || reviewUnansweredReason != nil))
-                                || (isLearningTour && (hasAnswered || showExplanationModal || showCompletionMessage
-                                    || learningTour.step != .question)))
-                            
-                            //            AnswerSelectionView(choices: currentQuiz.choices) { index in
-                            //                                            answerSelectionAction(index: index)
-                            //                                        }
-                            .onAppear{
-                                
-                                showTutorial = true
-                                //                print("AnswerSelectionView currentQuiz.choices:\(currentQuiz.choices)")
-                            }
-                            .frame(maxWidth: .infinity)
-                            .shadow(radius: 1)
-                            .background(GeometryReader { geometry in
-                                Color.clear.preference(key: ViewPositionKey1.self, value: [geometry.frame(in: .global)])
-                            })
-                            
-                            if showCompletionMessage && !isLearningTour {
-                                    NavigationLink("", destination: QuizResultView(results: quizResults, authManager: authManager, isPresenting: $isPresenting, navigateToQuizResultView: $navigateToQuizResultView, playerExperience: playerExperience, playerMoney: playerMoney, elapsedTime: 0, quizBossLevel: .none, quizLevel: quizLevel, interstitial: interstitial, isFreeReviewPreview: isFreeReviewPreview, isInitialDiagnostic: isInitialDiagnostic, learningContext: learningContext, reviewResultContext: reviewResultContext, sessionDuration: sessionDuration, retryQuestions: incorrectQuestions, onStartNewSet: canStartNewSet ? startNewQuestionSet : nil).navigationBarBackButtonHidden(true), isActive: $navigateToQuizResultView)
-                            }
-                        }
-                    }
-                    .frame(height: layout.answerHeight)
-                    .learningTourTarget(.answers)
-                    .padding(.bottom, 8)
-                    
-                    .sheet(isPresented: $showModal) {
-                        ExperienceModalView(showModal: $showModal, addedExperience: 10, addedMoney: 10, authManager: authManager)
-                    }
-                    if isReviewQuiz {
-                        Button {
-                            generateHapticFeedback()
-                            recordUnansweredReview(.unknown)
-                        } label: {
-                            Label("わからない・解説を見る", systemImage: "questionmark.circle")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(Color("fontGray"))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(Color.white.opacity(0.94), in: RoundedRectangle(cornerRadius: 14))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(hasAnswered || showCountdown || showExplanationModal || reviewUnansweredReason != nil || showCompletionMessage)
-                        .accessibilityIdentifier("review.dontKnow")
-                        .accessibilityHint("未習得として記録し、この問題の正解と解説を表示します")
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
-                    }
-                }.background(showIncorrectBackground ? Color(.red).opacity(0.1) : Color(.white).opacity(0))
-                    .onPreferenceChange(ViewPositionKey0.self) { positions in
-                        self.buttonRect = positions.first ?? .zero
-                    }
-                    .onPreferenceChange(ViewPositionKey1.self) { positions in
-                        self.buttonRect1 = positions.first ?? .zero
-                    }
-                    .onPreferenceChange(ViewPositionKey2.self) { positions in
-                        self.buttonRect2 = positions.first ?? .zero
-                    }
-                    .onPreferenceChange(ViewPositionKey3.self) { positions in
-                        self.buttonRect3 = positions.first ?? .zero
-                    }
+                    .environment(\.practiceAreaTheme, .resolve(monsterBackground))
+                    .background(showIncorrectBackground ? Color.red.opacity(0.1) : .clear)
+                    .practiceBackdrop(monsterBackground, isMotionEnabled: isBattleFeedbackEnabled)
+                    .onPreferenceChange(ViewPositionKey0.self) { buttonRect = $0.first ?? .zero }
+                    .onPreferenceChange(ViewPositionKey1.self) { buttonRect1 = $0.first ?? .zero }
+                    .onPreferenceChange(ViewPositionKey2.self) { buttonRect2 = $0.first ?? .zero }
+                    .onPreferenceChange(ViewPositionKey3.self) { buttonRect3 = $0.first ?? .zero }
                 }
                 }
                 if showExplanationModal {
@@ -583,7 +663,8 @@ struct QuizView: View {
                                 correctAnswer: currentQuiz.choices.indices.contains(currentQuiz.correctAnswerIndex) ? currentQuiz.choices[currentQuiz.correctAnswerIndex] : "",
                                 explanation: currentQuiz.explanation, currentQuizIndex: explanationQuizIndex,
                                 userFlag: $userFlag, pauseTimer:pauseTimer, startTimer: startTimer,
-                                reviewQuestionCount: isReviewQuiz ? activeQuizzes.count : nil
+                                reviewQuestionCount: isReviewQuiz ? activeQuizzes.count : nil,
+                                bookmarkQuestion: currentQuiz, onReviewVideo: reviewVideoAction
                             )
                         }else{
                             ModalReturnView(
@@ -669,11 +750,11 @@ struct QuizView: View {
                     title: comboBurstTitle,
                     subtitle: comboBurstSubtitle,
                     colors: comboBurstColors,
-                    isVisible: showComboBurst && !isUntimedLearningSession
+                    isVisible: showComboBurst && !isUntimedLearningSession && attackImpact?.isFinisher != true
                 )
                 .offset(y: -100)
                 .allowsHitTesting(false)
-                .accessibilityHidden(!showComboBurst || isUntimedLearningSession)
+                .accessibilityHidden(!showComboBurst || isUntimedLearningSession || attackImpact?.isFinisher == true)
 
                 if showCountdown {
                     ZStack {
@@ -688,6 +769,11 @@ struct QuizView: View {
                     }
                 }
             }
+            .quizResultRewardPreloading(isEnabled:
+                isQuizVisible && !isUntimedLearningSession && !navigateToQuizResultView
+                && connectivity.isConnected && appState.shouldShowAds)
+            .quizFinisherPresentation(impact: attackImpact,
+                                      isEnabled: isBattleFeedbackEnabled)
             .fontWeight(.bold)
             .onTapGesture {
                 //                audioManager.playSound()
@@ -729,6 +815,17 @@ struct QuizView: View {
                 }
             }
             .onAppear {
+                isQuizVisible = true
+                guard !showCompletionMessage else { return }
+                LaunchDiagnostics.advance(.quiz)
+                if hasInitializedQuiz {
+                    if isQuizReady && !hasAnswered && !showExplanationModal &&
+                        !showHomeModal && !showSubFlag && tutorialNum == 0 {
+                        resumeTimer()
+                    }
+                    return
+                }
+                hasInitializedQuiz = true
                 if reviewSessionUserID == nil { reviewSessionUserID = authManager.currentUserId }
                 if quizLevel == .incorrectAnswer, let userID = authManager.currentUserId {
                     finalStageReviewKeys = Set(LocalReviewScheduleStore.records(userID: userID)
@@ -761,59 +858,31 @@ struct QuizView: View {
                 } else {
                     startCountdown()
                 }
-                self.monsterType = 1 // すぐに1に戻す
-                if !connectivity.isConnected {
-                    self.userMaxHp = self.userHp
-                    self.playerHP = self.userHp
-                    self.startTime = Date()
-                    return
-                }
-                authManager.fetchUserInfo { (name, avatar, money, hp, attack, tutorialNum) in
-                    self.userName = name ?? ""
-                    self.avator = avatar ?? [[String: Any]]()
-                    print("avator:\(avator)")
-                    self.userMoney = money ?? 0
-                    self.userHp = hp ?? 100
-                    self.userAttack = attack ?? 20
-                    self.tutorialNum = isUntimedLearningSession ? 0 : (tutorialNum ?? 0)
-                    if let additionalAttack = self.avator.first?["attack"] as? Int {
-                        self.userAttack = self.userAttack + additionalAttack
-                    }
-                    if let additionalHealth = self.avator.first?["health"] as? Int {
-                        self.userMaxHp = self.userHp + additionalHealth
-                    }
-                    if let additionalHealth = self.avator.first?["health"] as? Int {
-                        self.playerHP = self.userHp + additionalHealth
-                    } else {
-                        self.playerHP = self.userHp
-                    }
-                    if self.tutorialNum == 0 {
-                        //                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                        startTimer() // Viewが表示されたときにタイマーを開始
-                        //                        }
-                    }
-                    if self.tutorialNum == 2 {
-                        authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { success in
-                            // データベースのアップデートが成功したかどうかをハンドリング
-                        }
-                    }
-                }
-                self.startTime = Date()
-                authManager.fetchUserRewardFlag()
-                
-                if isReviewQuiz {
-                    userAttack = 0
-                }
-                authManager.fetchUserFlag()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    userFlag = authManager.userFlag
-                }            }
+                prepareQuizPlayer()
+            }
+            .onAppear {
+                questionSessionUserID = authManager.currentUserId
+                isQuestionScreenVisible = true
+                if showCountdown { startCountdown() } else { resumeTimer() }
+            }
+            .onChange(of: canRunQuestionTimer) { canRun in
+                if canRun { resumeTimer() } else { pauseTimer() }
+            }
+            .onChange(of: canUseQuestionScreen) { canUse in
+                if !canUse { questionCountdownTimer?.invalidate() }
+                else if showCountdown { startCountdown() }
+            }
             .onDisappear {
+                isQuestionScreenVisible = false
+                questionCountdownTimer?.invalidate()
+                pauseTimer()
+                isQuizVisible = false
                 if quizLevel.localReviewCategory == .itPassport,
                    WeaknessCourseStore.shared.userID == authManager.currentUserId {
                     WeaknessCourseStore.shared.sync()
                 }
                 attackImpact = nil
+                monsterLungeID = nil
                 // 画面を離れるときは必ずタイマーを止める
                 timer?.invalidate()
                 timer = nil
@@ -856,146 +925,15 @@ struct QuizView: View {
                     self.showIncorrectBackground = false
                 }
             }
-            .onChange(of: showCompletionMessage) { newValue in
-                // 「別の問題で」のリセットで false に戻すときは、報酬の付与も結果画面への遷移もしない
-                guard newValue else { return }
-                sessionDuration = Date().timeIntervalSince(startTime)
-                // Short question sets also finish before defeating the last monster.
-                if newValue { persistQuizStatsIfPossible() }
-                if connectivity.isConnected {
-                    // 味方のHPが０以下のとき
-                    if newValue && playerHP <= 0 {
-                        DispatchQueue.global(qos: .background).async {
-                            authManager.addExperience(points: 5, onSuccess: {
-                                // 成功した時の処理をここに書きます
-                            }, onFailure: { error in
-                                // 失敗した時の処理をここに書きます。`error`は失敗の原因を示す情報が含まれている可能性があります。
-                            })
-                            authManager.addMoney(amount: 5)
-
-                            DispatchQueue.main.async {
-                            }
-                        }
-                    } else {
-                        DispatchQueue.global(qos: .background).async {
-                            authManager.addExperience(points: playerExperience * authManager.rewardFlag, onSuccess: {
-                                //                            print("addExperience \(authManager.rewardFlag)")
-                            }, onFailure: { error in
-                                // 失敗した時の処理をここに書きます。`error`は失敗の原因を示す情報が含まれている可能性があります。
-                            })
-                            authManager.addMoney(amount: playerMoney * authManager.rewardFlag)
-                            DispatchQueue.main.async {
-                                // ここでUIの更新を行います。
-                            }
-                        }
-                    }
-                }
-                guard !isLearningTour else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    showModal = false
-                    navigateToQuizResultView = true
-                }
-            }
             .onChange(of: monsterType) { newMonsterType in
 #if DEBUG
                 debugMonsterType = nil
 #endif
-                configureMonster(for: newMonsterType)
+                attackImpact = nil
+                monsterLungeID = nil
+                if newMonsterType > 1 { configureMonster(for: newMonsterType) }
             }
             .navigationBarBackButtonHidden(true)
-        }
-    }
-}
-
-struct QuestionCardView: View {
-    let question: String
-    let selectedAnswerIndex: Int?
-    let correctAnswerIndex: Int
-    var maximumHeight: CGFloat = 210
-    @State private var appearAnimation = false
-
-    private var premises: QuizQuestionPremises { QuizQuestionPremises(question: question) }
-
-    var body: some View {
-        let badges = premises.badges
-        questionContent
-            .background {
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(Color.white)
-                    .shadow(color: Color.black.opacity(0.1), radius: 15, x: 0, y: 8)
-            }
-            .overlay(alignment: .topLeading) {
-                if !badges.isEmpty {
-                    QuizPremiseBadgeRow(badges: badges)
-                        .padding(.leading, 14)
-                        .offset(y: -QuizPremiseBadgeRow.height / 2)
-                }
-            }
-            .padding(.top, badges.isEmpty ? 0 : QuizPremiseBadgeRow.height / 2)
-            .overlay {
-                // Result marks do not change the card's height or intercept scrolling.
-                if let selected = selectedAnswerIndex {
-                    Group {
-                        if selected == correctAnswerIndex {
-                            Circle()
-                                .stroke(Color.red, lineWidth: 8)
-                                .frame(width: 80, height: 80)
-                        } else {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 60, weight: .bold))
-                                .foregroundColor(.blue)
-                        }
-                    }
-                    .opacity(0.8)
-                    .transition(.scale.combined(with: .opacity))
-                    .allowsHitTesting(false)
-                }
-            }
-            .scaleEffect(appearAnimation ? 1.0 : 0.95)
-            .opacity(appearAnimation ? 1.0 : 0)
-            .onAppear {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
-                    appearAnimation = true
-                }
-            }
-    }
-
-    private var questionContent: some View {
-        QuizQuestionHeightLayout(maximumHeight: maximumHeight) {
-            // Measure the text; ScrollView reports only its viewport height.
-            questionText(compact: false).hidden()
-            questionText(compact: true).hidden()
-            ViewThatFits(in: .vertical) {
-                questionText(compact: false)
-                // Try slightly tighter typography before requiring a reading gesture.
-                questionText(compact: true)
-                VStack(spacing: 0) {
-                    ScrollView(.vertical) {
-                        questionText(compact: true)
-                    }
-                    // Each new question starts at the beginning, even after a long one.
-                    .id(question)
-                    Label("スクロールして続きを読む", systemImage: "chevron.down")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
-                        .padding(.bottom, 6)
-                }
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-    }
-
-    private func questionText(compact: Bool) -> some View {
-        Text(premises.text)
-            .font(.system(size: isSmallDevice() ? 15 : (compact ? 16 : 17), weight: .semibold))
-            .foregroundColor(Color("fontGray"))
-            .multilineTextAlignment(.leading)
-            .lineSpacing(compact ? 3 : 4)
-            .lineLimit(nil)
-            .padding(.horizontal, 16)
-            .padding(.vertical, compact ? 12 : 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -1009,80 +947,141 @@ struct QuizView_Previews: PreviewProvider {
 }
 
 extension QuizView {
+    private func prepareLocalQuizPlayer() {
+        if parityUsesSkills {
+            let level = authManager.currentUserId == nil ? 1 : min(9999, max(1, authManager.level))
+            let avatar = authManager.currentUserId == nil ? nil : authManager.avatars.first { $0.usedFlag == 1 }
+            avator = []
+            userHp = 100 + (level - 1) * 10
+            userAttack = 20 + (level - 1) * 2 + (avatar?.effectiveAttack ?? 0)
+            userMaxHp = userHp + (avatar?.effectiveHealth ?? 0)
+            monsterDifficulty = MonsterDifficulty(userLevel: level, companionLevel: avatar?.parityOtomoProgress.level ?? 1,
+                companionAttack: avatar?.attack ?? 0, companionHP: avatar?.health ?? 0)
+            resetParitySkill()
+        } else {
+            userMaxHp = userHp
+        }
+        playerHP = userMaxHp
+        configureMonster(for: 1)
+        tutorialNum = 0
+        isQuizReady = true
+        if parityUsesSkills { startTimer() }
+    }
+
+    private func prepareQuizPlayer() {
+        monsterType = 1
+        configureMonster(for: 1)
+        startTime = Date()
+        let profileOwnerID = authManager.currentUserId
+        // 初回の3問と操作案内はプロフィールの取得を待たずに開始する。
+        if isUntimedLearningSession || !connectivity.isConnected || profileOwnerID == nil {
+            prepareLocalQuizPlayer()
+            return
+        }
+
+        let setID = quizRewardID
+        if parityUsesSkills {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+                guard isPresenting, !showCompletionMessage, !isQuizReady, quizRewardID == setID,
+                      authManager.currentUserId == profileOwnerID else { return }
+                prepareLocalQuizPlayer()
+            }
+        }
+        authManager.fetchUserInfo { [self] (name, avatar, money, hp, attack, tutorialNum) in
+            guard isPresenting, !showCompletionMessage, !isQuizReady, quizRewardID == setID,
+                  authManager.currentUserId == profileOwnerID,
+                  Auth.auth().currentUser?.uid == profileOwnerID else { return }
+            if parityUsesSkills && (hp == nil || attack == nil) {
+                prepareLocalQuizPlayer()
+                return
+            }
+            self.userName = name ?? ""
+            self.avator = avatar ?? []
+            monsterDifficulty = parityUsesSkills ? MonsterDifficulty(playerHP: hp ?? 100, companion: avatar?.first) : nil
+            if let selected = self.avator.first {
+                captureParityCompanion(profile: selected)
+                let progress = QuestParityOtomoProgress(avatar: selected)
+                if let attack = selected["attack"] as? Int { self.avator[0]["attack"] = progress.stat(attack) }
+                if let health = selected["health"] as? Int { self.avator[0]["health"] = progress.stat(health) }
+            }
+            self.userMoney = money ?? 0
+            self.userHp = hp ?? 100
+            self.userAttack = attack ?? 20
+            self.tutorialNum = tutorialNum ?? 0
+            if let additionalAttack = self.avator.first?["attack"] as? Int {
+                self.userAttack += additionalAttack
+            }
+            self.userMaxHp = self.userHp + (self.avator.first?["health"] as? Int ?? 0)
+            self.playerHP = self.userMaxHp
+            configureMonster(for: 1)
+            resetParitySkill()
+            isQuizReady = true
+            if self.tutorialNum == 0 {
+                startTimer()
+            }
+            if self.tutorialNum == 2 {
+                authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 0) { _ in }
+            }
+        }
+        authManager.fetchUserRewardFlag()
+        if isReviewQuiz {
+            userAttack = 0
+        }
+        authManager.fetchUserFlag()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [self] in
+            guard isPresenting, authManager.currentUserId == profileOwnerID else { return }
+            userFlag = authManager.userFlag
+        }
+    }
+
+    // One owner controls new questions, resumption, and already queued timer callbacks.
+    private var canUseQuestionScreen: Bool {
+        isQuestionScreenVisible
+            && !questionFullTextPresented && !studyToolsPresented
+            && isPresenting
+            && questionScenePhase == .active
+            && questionSessionUserID == authManager.currentUserId
+            && !showCompletionMessage
+            && !showHomeModal
+            && !showExplanationModal
+            && !showSubFlag
+            && !showModal
+            && !showAlert
+            && !navigateToQuizResultView
+            && isQuizReady
+    }
+    private var canRunQuestionTimer: Bool {
+        return canUseQuestionScreen && studyGuide == nil
+            && !hasAnswered
+            && !showCountdown
+            && !(3...6).contains(tutorialNum)
+            && !isUntimedLearningSession
+            && !isInfiniteMode
+            && (!isReviewQuiz || reviewUnansweredReason == nil)
+    }
+
     func pauseTimer() {
         timer?.invalidate()
     }
 
+    /// A timeout is an unanswered attempt, including in dungeon result statistics.
+    private func recordQuestTimedOutAnswer() {
+        guard !hasAnswered else { return }
+        answerCount += 1
+        quizResults.append(QuizResult(question: currentQuiz.question, userAnswer: "時間切れ",
+            correctAnswer: (currentQuiz.choices.indices.contains(currentQuiz.correctAnswerIndex) ? currentQuiz.choices[currentQuiz.correctAnswerIndex] : ""), explanation: currentQuiz.explanation, isCorrect: false))
+    }
+
     func resumeTimer() {
-        timer?.invalidate()
-        if isUntimedLearningSession {
-            timer = nil
-            return
-        }
-        if isReviewQuiz && (hasAnswered || reviewUnansweredReason != nil || showCompletionMessage) {
-            timer = nil
-            return
-        }
-        guard !isInfiniteMode else {
-            timer = nil
-            return
-        }
+        pauseTimer()
+        guard canRunQuestionTimer else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
+            guard self.timer === timer, canRunQuestionTimer else { timer.invalidate(); return }
             if remainingSeconds > 0 {
                 remainingSeconds -= 1
             } else {
                 timer.invalidate()
-                if isReviewQuiz {
-                    recordUnansweredReview(.timedOut)
-                    return
-                }
-                if isDailyLearning || isInitialDiagnostic {
-                    recordDailyQuickQuizTimeout()
-                } else {
-                    playerHP -= monsterAttack
-                }
-                moveToNextQuiz()
-            }
-        }
-    }
-
-    func startCountdown() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
-                if countdownValue > 1 {
-                    countdownValue -= 1
-                } else {
-                    timer.invalidate()
-                    showCountdown = false
-                    if tutorialNum != 3 && tutorialNum < 4 {
-                        startTimer()
-                    }
-                }
-            }
-        }
-    }
-
-    func startTimer() {
-        timer?.invalidate()
-        if isUntimedLearningSession {
-            timer = nil
-            return
-        }
-        if isReviewQuiz && (hasAnswered || reviewUnansweredReason != nil || showCompletionMessage) {
-            timer = nil
-            return
-        }
-        guard !isInfiniteMode else {
-            timer = nil
-            remainingSeconds = currentQuiz.recommendedTimeLimit
-            return
-        }
-        remainingSeconds = currentQuiz.recommendedTimeLimit
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
-            if remainingSeconds > 0 {
-                remainingSeconds -= 1
-            } else {
-                timer.invalidate()
+                if !isReviewQuiz && !isDailyLearning && !isInitialDiagnostic { recordQuestTimedOutAnswer() }
                 if isReviewQuiz {
                     recordUnansweredReview(.timedOut)
                     return
@@ -1092,11 +1091,35 @@ extension QuizView {
                 if isDailyLearning || isInitialDiagnostic {
                     recordDailyQuickQuizTimeout()
                 } else {
-                    playerHP -= monsterAttack
+                    parityIncomingDamage(timedOut: true)
                 }
                 moveToNextQuiz()
             }
         }
+    }
+
+    func startCountdown() {
+        questionCountdownTimer?.invalidate()
+        guard showCountdown else { startTimer(); return }
+        guard canUseQuestionScreen else { return }
+        questionCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { countdown in
+            guard self.questionCountdownTimer === countdown, canUseQuestionScreen, showCountdown else {
+                countdown.invalidate()
+                return
+            }
+            if countdownValue > 1 { countdownValue -= 1 }
+            else {
+                countdown.invalidate()
+                showCountdown = false
+                startTimer()
+            }
+        }
+    }
+
+    func startTimer() {
+        pauseTimer()
+        remainingSeconds = currentQuiz.recommendedTimeLimit
+        resumeTimer()
     }
 
     /// 通常クイズのタイムアウトでも今日の3問の回答・結果を欠落させない。
@@ -1115,6 +1138,7 @@ extension QuizView {
     }
 
     func moveToNextQuiz() {
+        guard isQuestionScreenVisible, isPresenting, questionSessionUserID == authManager.currentUserId else { return }
         guard activeQuizzes.indices.contains(currentQuizIndex) else {
             showCompletionMessage = true
             timer?.invalidate()
@@ -1195,6 +1219,7 @@ extension QuizView {
         showIncorrectBackground = false
         showAttackImage = false
         attackImpact = nil
+        monsterLungeID = nil
 
         if currentQuizIndex + 1 == activeQuizzes.count {
             timer?.invalidate()
@@ -1238,6 +1263,8 @@ extension QuizView {
             }
         }
         if connectivity.isConnected {
+            OtomoWeekExperiment.shared.recordAnswer(userID: authManager.currentUserId ?? InitialLearningPlanStore.localGuestID,
+                question: currentQuiz, correct: false)
             authManager.recordAnswer(isCorrect: false)
         }
         quizResults.append(QuizResult(
@@ -1285,14 +1312,21 @@ extension QuizView {
     }
 
     func answerSelectionAction(index: Int) {
-        guard !isLearningTour || learningTour.step == .question else { return }
+        guard isQuestionScreenVisible, isPresenting, questionSessionUserID == authManager.currentUserId else { return }
+        guard studyGuide == nil, !isLearningTour || learningTour.step == .question else { return }
         guard !hasAnswered, reviewUnansweredReason == nil,
               !showExplanationModal, activeQuizzes.indices.contains(currentQuizIndex),
               currentQuiz.choices.indices.contains(index) else { return }
         guard claimReviewAnswer() else { return }
 
+        LaunchDiagnostics.advance(.answered)
+        attackImpact = nil
+        monsterLungeID = nil
         selectedAnswerIndex = index
         timer?.invalidate()
+        if !isUntimedLearningSession && tutorialNum == 0 {
+            StudyToolGuide(userID: questionSessionUserID).recordAnswer()
+        }
         onAnswered?(currentQuiz)
 
         let isAnswerCorrect = selectedAnswerIndex == currentQuiz.correctAnswerIndex
@@ -1303,21 +1337,21 @@ extension QuizView {
             WeaknessCourseStore.shared.recordMistake(question: currentQuiz, selectedIndex: index, userID: userID)
         }
         if !isInfiniteMode && connectivity.isConnected {
+            OtomoWeekExperiment.shared.recordAnswer(userID: authManager.currentUserId ?? InitialLearningPlanStore.localGuestID,
+                question: currentQuiz, correct: isAnswerCorrect)
             authManager.recordAnswer(isCorrect: isAnswerCorrect)
         }
         if isAnswerCorrect {
+            let feedbackDelay = QuizFinisherChoreography.windUp(strength: QuizComboPresentation.strength(for: comboCount + 1))
             let damage = comboAdjustedDamage()
             audioManager.playCorrectSound()
             DispatchQueue.main.asyncAfter(deadline: .now() + QuizAttackImpact.delay) {
-                if !isUntimedLearningSession {
-                    audioManager.playAttackSound()
-                }
                 registerSuccessfulCombo()
                 correctAnswerCount += 1
                 answerCount += 1
                 var displayedDamage: Int?
                 if !isInfiniteMode && !isDailyLearning && !isUntimedLearningSession && quizLevel != .incorrectAnswer && quizLevel != .incorrectITAnswer && quizLevel != .incorrectInfoAnswer && quizLevel != .incorrectAppliedAnswer && quizLevel != .incorrectESAnswer && quizLevel != .incorrectITStrategyAnswer {
-                    monsterHP -= damage
+                    parityCorrectDamage(damage)
                     displayedDamage = damage
                 }
                 let impact = QuizAttackImpact(
@@ -1328,10 +1362,8 @@ extension QuizView {
                 )
                 attackImpact = impact
                 impact.playHaptic()
-                GuildManager.shared.attackRaidBossIfPossible(damage: damage)
                 if !isInfiniteMode && monsterHP <= 0 {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        audioManager.playDownSound()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 + impact.hitDelay) {
                         showMonsterDownImage = true
                     }
                 } else if !isInfiniteMode && !isDailyLearning && !isUntimedLearningSession && playerHP <= 0 {
@@ -1374,11 +1406,13 @@ extension QuizView {
                 }
             }
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2 + feedbackDelay) {
                 // Check victory before changing the monster: the final enemy is type 2.
                 moveToNextQuiz()
                 showMonsterDownImage = false
                 if !isInfiniteMode && monsterHP <= 0 && !showCompletionMessage {
+                    attackImpact = nil
+                    monsterLungeID = nil
                     monsterType += 1
                 }
             }
@@ -1409,13 +1443,11 @@ extension QuizView {
             }
 
             answerCount += 1
+            monsterLungeID = UUID()
             audioManager.playUnCorrectSound()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                if !isUntimedLearningSession {
-                    audioManager.playMonsterAttackSound()
-                }
+            DispatchQueue.main.asyncAfter(deadline: .now() + QuizMonsterLungeTiming.impactDelay) {
                 if !isInfiniteMode && !isDailyLearning && !isUntimedLearningSession && !isReviewQuiz {
-                    playerHP -= monsterAttack
+                    parityIncomingDamage()
                 }
                 showAttackImage = true
             }
@@ -1466,6 +1498,8 @@ extension QuizView {
             WeaknessCourseStore.shared.recordMistake(question: currentQuiz, selectedIndex: nil, userID: userID)
         }
         if connectivity.isConnected {
+            OtomoWeekExperiment.shared.recordAnswer(userID: authManager.currentUserId ?? InitialLearningPlanStore.localGuestID,
+                question: currentQuiz, correct: false)
             authManager.recordAnswer(isCorrect: false)
             recordReviewFailureIfNeeded()
         }
@@ -1499,6 +1533,7 @@ extension QuizView {
         hasAnswered = false
         showIncorrectBackground = false
         attackImpact = nil
+        monsterLungeID = nil
         startTimer()
     }
 
@@ -1595,23 +1630,23 @@ extension QuizView {
     }
 
     func removeCorrectITAnswer(for userId: String, questionId: String) {
-        removeCorrectAnswer(at: "IncorrectITAnswers", userId: userId, questionId: questionId)
+        removeLegacyCorrectAnswer(at: "IncorrectITAnswers", userId: userId)
     }
 
     func removeCorrectInfoAnswer(for userId: String, questionId: String) {
-        removeCorrectAnswer(at: "IncorrectInfoAnswers", userId: userId, questionId: questionId)
+        removeLegacyCorrectAnswer(at: "IncorrectInfoAnswers", userId: userId)
     }
 
     func removeCorrectAppliedAnswer(for userId: String, questionId: String) {
-        removeCorrectAnswer(at: "IncorrectAppliedAnswers", userId: userId, questionId: questionId)
+        removeLegacyCorrectAnswer(at: "IncorrectAppliedAnswers", userId: userId)
     }
 
     func removeCorrectESAnswer(for userId: String, questionId: String) {
-        removeCorrectAnswer(at: "IncorrectESAnswers", userId: userId, questionId: questionId)
+        removeLegacyCorrectAnswer(at: "IncorrectESAnswers", userId: userId)
     }
 
     func removeCorrectITStrategyAnswer(for userId: String, questionId: String) {
-        removeCorrectAnswer(at: "IncorrectITStrategyAnswers", userId: userId, questionId: questionId)
+        removeLegacyCorrectAnswer(at: "IncorrectITStrategyAnswers", userId: userId)
     }
 
     private func persistQuizStatsIfPossible() {
@@ -1620,29 +1655,10 @@ extension QuizView {
             WeaknessCourseStore.shared.sync()
         }
         guard !hasPersistedQuizStats, !isInfiniteMode, answerCount > 0,
-              connectivity.isConnected,
               let userId = authManager.currentUserId else { return }
+        guard RateManager.shared.recordQuizSession(userId: userId, quizType: quizLevel,
+            sessionId: leagueSessionId, correctAnswers: correctAnswerCount, totalAnswers: answerCount) else { return }
         hasPersistedQuizStats = true
-        RateManager.shared.updateQuizData(
-            userId: userId,
-            quizType: quizLevel,
-            newCorrectAnswers: correctAnswerCount,
-            newTotalAnswers: answerCount
-        )
-        RateManager.shared.updateAnswerData(
-            userId: userId,
-            quizType: quizLevel,
-            newTotalAnswers: answerCount
-        )
-        WeeklyLeagueService.shared.recordQuizResult(
-            userId: userId,
-            context: WeeklyLeagueQuizContext(
-                results: quizResults,
-                quizLevel: quizLevel,
-                didClear: monsterHP <= 0
-            ),
-            sessionId: leagueSessionId
-        )
     }
 
     private func saveIncorrectAnswerIfNeeded(_ answer: IncorrectAnswer) {
@@ -1660,7 +1676,8 @@ extension QuizView {
             saveIncorrectITAnswer(answer)
         case .infoBasic, .infoStrategy, .infoTechnology, .infoManagement:
             saveIncorrectInfoAnswer(answer)
-        case .appliedBasic, .appliedStrategy, .appliedTechnology, .appliedManagement:
+        case .grade1Commercial, .grade1Accounting, .grade1Industrial, .grade1Cost,
+             .appliedBasic, .appliedStrategy, .appliedTechnology, .appliedManagement:
             saveIncorrectAppliedAnswer(answer)
         case .computerSystem, .softHard, .netwarkTusin, .ESsecurity:
             saveIncorrectESAnswer(answer)
@@ -1684,6 +1701,12 @@ extension QuizView {
             "correctAnswerIndex": answer.correctAnswerIndex,
             "explanation": answer.explanation,
         ])
+    }
+
+    private func removeLegacyCorrectAnswer(at path: String, userId: String) {
+        LegacyIncorrectAnswerService.removeCorrectAnswer(matching: currentQuiz, at: path,
+            userID: userId, exam: quizLevel.localReviewCategory.revisionExam,
+            isCurrentUser: { authManager.currentUserId == userId })
     }
 
     private func removeCorrectAnswer(at path: String, userId: String, questionId: String) {
@@ -1739,7 +1762,6 @@ extension QuizView {
         if quizLevel == .incorrectAnswer && currentQuiz.id?.hasPrefix("scheduled_local_") != true { return }
         if LocalReviewScheduleStore.recordAnswer(currentQuiz, correct: correct, userID: userID) {
             MissionManager.shared.updateMissionProgress(type: .review, increment: 1) { _ in }
-            GuildManager.shared.recordReviewCompleted()
         }
         if connectivity.isConnected {
             ReviewScheduleService.syncLocalReview(currentQuiz, userId: userID, subscribed: appState.isSubscribed)
@@ -1767,7 +1789,13 @@ extension QuizView {
     /// 同じカテゴリの問題を並べ直し、直前に出た問題は後ろに回して新しいバトルを始める。
     func startNewQuestionSet() {
         let playedQuestions = Set(quizResults.map(\.question))
-        let shuffled = quizzes.shuffled()
+        let shuffled: [QuizQuestion]
+        switch quizLevel {
+        case .grade1Commercial, .grade1Accounting, .grade1Industrial, .grade1Cost:
+            shuffled = Grade1PracticeOrder.shuffled(quizzes)
+        default:
+            shuffled = quizzes.shuffled()
+        }
         replacementQuizzes = shuffled.filter { !playedQuestions.contains($0.question) }
             + shuffled.filter { playedQuestions.contains($0.question) }
 
@@ -1780,24 +1808,30 @@ extension QuizView {
         answerCount = 0
         correctAnswerCount = 0
         hasPersistedQuizStats = false
+        hasHandledCompletion = false
         leagueSessionId = UUID().uuidString
+        quizRewardID = UUID().uuidString
+        parityOtomoNameAtStart = nil
+        parityOtomoOwner = nil
+        captureParityCompanion()
         showExplanationModal = false
         reviewUnansweredReason = nil
         showMonsterDownImage = false
         showAttackImage = false
         attackImpact = nil
+        monsterLungeID = nil
         showIncorrectBackground = false
         comboCount = 0
-        playerHP = userMaxHp
-        startTime = Date()
+        isQuizReady = false
+        monsterDifficulty = nil
+        parityOtomoBattle = nil
+        parityOtomoActivation = nil
         endTime = nil
         elapsedTime = nil
         sessionDuration = 0
 #if DEBUG
         debugMonsterType = nil
 #endif
-        monsterType = 1
-        configureMonster(for: 1)
         showCompletionMessage = false
         navigateToQuizResultView = false
         InterstitialOpportunityCoordinator.shared.logLearningSetStart(
@@ -1805,7 +1839,7 @@ extension QuizView {
             quizLevel: quizLevel,
             learningContext: learningContext
         )
-        startTimer()
+        prepareQuizPlayer()
     }
 
     /// 敵のHP・攻撃力と、クリア時の経験値・コインを設定する。
@@ -2226,8 +2260,8 @@ extension QuizView {
             default:
                 monsterHP = 30
             }
-        case .appliedStrategy:
-            monsterBackground = "appliedStrategyBackground"
+        case .appliedStrategy, .grade1Industrial:
+            monsterBackground = "\(quizLevel.description)Background"
             playerExperience = 20
             playerMoney = 10
             // print(playerExperience)
@@ -2301,8 +2335,8 @@ extension QuizView {
             default:
                 monsterHP = 30
             }
-        case .appliedTechnology:
-            monsterBackground = "appliedTechnologyBackground"
+        case .appliedTechnology, .grade1Accounting:
+            monsterBackground = "\(quizLevel.description)Background"
             playerExperience = 20
             playerMoney = 10
             // print(playerExperience)
@@ -2376,8 +2410,8 @@ extension QuizView {
             default:
                 monsterHP = 30
             }
-        case .appliedManagement:
-            monsterBackground = "appliedManagementBackground"
+        case .appliedManagement, .grade1Cost:
+            monsterBackground = "\(quizLevel.description)Background"
             playerExperience = 20
             playerMoney = 10
             // print(playerExperience)
@@ -2451,8 +2485,8 @@ extension QuizView {
             default:
                 monsterHP = 30
             }
-        case .appliedBasic:
-            monsterBackground = "appliedBasicBackground"
+        case .appliedBasic, .grade1Commercial:
+            monsterBackground = "\(quizLevel.description)Background"
             playerExperience = 20
             playerMoney = 10
             // print(playerExperience)
@@ -2717,6 +2751,16 @@ extension QuizView {
             default:
                 monsterHP = 30
         }
+        }
+        // Always scale the new enemy's base values, never the previous battle's snapshot.
+        if let monsterDifficulty, playerHP > 0 {
+            let stats = monsterDifficulty.stats(hp: monsterUnderHP, attack: monsterAttack,
+                experience: playerExperience, coins: playerMoney)
+            monsterHP = stats.hp
+            monsterUnderHP = stats.hp
+            monsterAttack = stats.attack
+            playerExperience = stats.experience
+            playerMoney = stats.coins
         }
     }
 }

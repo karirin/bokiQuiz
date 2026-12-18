@@ -7,12 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		22841BBAAAC5DE61508742C4 /* sound.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 6AF13B52CB8C9288776D8077 /* sound.mp3 */; };
+		BEB80E115B1AC5A1E3A1B5CE /* soundKettei.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BD0F4AB0C3AC793E113052AB /* soundKettei.mp3 */; };
 		7A1C0D010000000000000004 /* DelaGothicOne-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0D010000000000000003 /* DelaGothicOne-Regular.ttf */; };
 		7A1C0D010000000000000006 /* Cinzel-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A1C0D010000000000000005 /* Cinzel-Bold.ttf */; };
 		5B1E0B0A2F80000100000002 /* SlimeBounceSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1E0B0A2F80000100000001 /* SlimeBounceSplashView.swift */; };
 		18C0D0012F9A000100000004 /* SubscriptionLifecycleAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C0D0012F9A000100000014 /* SubscriptionLifecycleAnalytics.swift */; };
 		18AA01022F9E000000IN0002 /* IntroOfferInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18AA01012F9E000000IN0001 /* IntroOfferInfo.swift */; };
 		18C0D0012F9A000100000003 /* GrowthAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C0D0012F9A000100000013 /* GrowthAnalytics.swift */; };
+		C583305D11584AE90D914CA1 /* LaunchDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C583305D11584AE90D914CA2 /* LaunchDiagnostics.swift */; };
 		18C0D0012F9A000100000002 /* ReviewReminderOptInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C0D0012F9A000100000012 /* ReviewReminderOptInView.swift */; };
 		18C0D0042FA0000100000001 /* InitialLearningFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C0D0042FA0000100000011 /* InitialLearningFlow.swift */; };
 		18C0D0012F9A000100000001 /* DailyLearningCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C0D0012F9A000100000011 /* DailyLearningCard.swift */; };
@@ -37,6 +40,7 @@
 		181E655B2F375FD0007ECEC9 /* LoginBonusListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181E655A2F375FC9007ECEC9 /* LoginBonusListView.swift */; };
 		18209D592F5C889400BFD12A /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 18209D582F5C889400BFD12A /* FirebaseMessaging */; };
 		18209EEB2F6044BA00BFD12A /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 18209EEA2F6044BA00BFD12A /* FirebaseAnalytics */; };
+		C583305D11584AE90D914CA3 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = C583305D11584AE90D914CA4 /* FirebaseCrashlytics */; };
 		18209EED2F6044BA00BFD12A /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 18209EEC2F6044BA00BFD12A /* FirebaseAuth */; };
 		18209EEF2F6044BA00BFD12A /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 18209EEE2F6044BA00BFD12A /* FirebaseDatabase */; };
 		18209EF12F6044BA00BFD12A /* FirebaseInAppMessaging-Beta in Frameworks */ = {isa = PBXBuildFile; productRef = 18209EF02F6044BA00BFD12A /* FirebaseInAppMessaging-Beta */; };
@@ -67,6 +71,10 @@
 		182FF4DA2ED18CA0001DE74F /* SubscriptionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182FF4B52ED18CA0001DE74F /* SubscriptionView.swift */; };
 		182FF4DB2ED18CA0001DE74F /* PreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182FF4822ED18CA0001DE74F /* PreView.swift */; };
 		182FF4DC2ED18CA0001DE74F /* GachaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182FF4962ED18CA0001DE74F /* GachaView.swift */; };
+		C69E0A5DA04442A580DF3198 /* GachaFiveDrawView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794CD6CBBD2548F6B718A6FF /* GachaFiveDrawView.swift */; };
+		54299D67204546F28C3C9E12 /* LimitedGachaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E250F375966B4C659B2C71D7 /* LimitedGachaView.swift */; };
+		1D6D323BB2424C0C9488F588 /* GachaTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A183CDA7A843B387C5F6DC /* GachaTransaction.swift */; };
+		705CB632BA954E84B8529F8D /* LimitedGachaEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EFA5975DD734F37BC673CB4 /* LimitedGachaEvent.swift */; };
 		182FF4DD2ED18CA0001DE74F /* RankingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182FF4A42ED18CA0001DE74F /* RankingView.swift */; };
 		182FF4DE2ED18CA0001DE74F /* SignUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182FF4872ED18CA0001DE74F /* SignUp.swift */; };
 		182FF4DF2ED18CA0001DE74F /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182FF48C2ED18CA0001DE74F /* TimerView.swift */; };
@@ -122,15 +130,85 @@
 		26266B352B4A5802007B5964 /* Charts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26266B342B4A5802007B5964 /* Charts.framework */; };
 		262F0FF42B1ADB85004C0C47 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 262F0FF32B1ADB85004C0C47 /* StoreKit.framework */; };
 		26A25D4C2AB9613A006B368F /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26A25D4B2AB9613A006B368F /* AVKit.framework */; };
+		EF49C0001B1FB8AB0077B635 /* QuestParityRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA899CD17702AED16D943ECA /* QuestParityRuntime.swift */; };
+		D52B0C8C5DA5DE991833BDE8 /* QuestParityNameRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB048218EE96AAEB5AC60AD /* QuestParityNameRegistration.swift */; };
+		CF77043576699F046B8F0937 /* QuestParityQuestionCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49392C1E4111931C9B19F95 /* QuestParityQuestionCardView.swift */; };
+		194489FA4CD79B00CE54A5DD /* QuestParityQuestionTermText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB663545BE6EDBC661ADD74 /* QuestParityQuestionTermText.swift */; };
+		628F0E1B7B2769FD53AF9DC2 /* QuestParityQuestionTermLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0066B89ED2470A13CCD433B /* QuestParityQuestionTermLookup.swift */; };
+		6BF7F0BC1276DAFFB7FCD388 /* QuestParityQuestionTermIntroduction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A6349039F9D85321FA131C /* QuestParityQuestionTermIntroduction.swift */; };
+		D8558803BA45C3ADD1FE9CE3 /* QuestParityLearningBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9FD4C4031CBAB1EADCCA1A /* QuestParityLearningBridge.swift */; };
+		B95FA33FD8F84174715C5F98 /* LoginBonusLimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93BBF91619D1BDECA89AFFF7 /* LoginBonusLimeView.swift */; };
+		170F0BDF6C1D4BFFF5FD2BAA /* LoginBonusLimeMotions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A83BEABFD4EBA47FAFB1C76 /* LoginBonusLimeMotions.swift */; };
+		1DCB888C44915DE87FF75A31 /* LoginBonusLime.riv in Resources */ = {isa = PBXBuildFile; fileRef = 1618B63EC202387D281E0C79 /* LoginBonusLime.riv */; };
+		AF127E7DF9CC4738B1A3E56E /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 22A9739955A57DC4BD557417; };
+		C78779D5639D93EE80890089 /* QuestParityPaywallContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B658C0CC62C1E9828F49FD7 /* QuestParityPaywallContext.swift */; };
+		79E414AB75DEB17F67E6ACCB /* QuestParityReviewContinuationPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9ACD43BA2592C28C427FC2 /* QuestParityReviewContinuationPlan.swift */; };
+		70461825AB7ED4C97E184496 /* QuestParityQuizMonsterMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1D372E3A0274A22EA9CF7A /* QuestParityQuizMonsterMotion.swift */; };
+		1105D25ABFAA69C8659EDA5B /* QuestParityChapterTwoAdventureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 258BDAC8AE234E253FB1A7AE /* QuestParityChapterTwoAdventureView.swift */; };
+		172BCD4B235ABA1338A3E4C8 /* QuestParityAdventureEventSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FC771113D42F5936719A1A /* QuestParityAdventureEventSheet.swift */; };
+		79BC7E3361543BC1C5C5DE69 /* QuestParityChapterAdventureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4D1B3FD328637E0F19C4C1D /* QuestParityChapterAdventureView.swift */; };
+		769A5EEB66E9D689D21D46C6 /* QuestParityChapterMapWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9EDBA7E8F41DD57EC3A2B3 /* QuestParityChapterMapWorld.swift */; };
+		55AE4CB8668B5EB077912380 /* QuestParityOtomoSkillEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F5CCE1E68555E2431DAACA /* QuestParityOtomoSkillEffects.swift */; };
+		D0B39D816A3435A30AE6B633 /* QuestParityAdventureImageBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19B8B74391772AD60C35933 /* QuestParityAdventureImageBackground.swift */; };
+		BD9B5A185AD56A887BAE2136 /* QuestParityQuizBattleEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBE3F20333E2B5A5AA8A44B /* QuestParityQuizBattleEffects.swift */; };
+		123538C4EFFC6C275448EB86 /* QuestParityMonsterCombo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17D188F3EA34A0C91A801D0 /* QuestParityMonsterCombo.swift */; };
+		1B4D037C8A039ECA71226DD0 /* QuestParityChapterMapStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2EAD1E96FC4A6AF8895C9BE /* QuestParityChapterMapStore.swift */; };
+		05BD85CAD39ACC4E642EA736 /* QuestParityQuizFinisherPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D528F67301DFD6FC870B2CA9 /* QuestParityQuizFinisherPresentation.swift */; };
+		FAF815F1CF8F5FF8642B87F9 /* QuestParityOtomoBattle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C261B3EC6E9D6D192F16B8B /* QuestParityOtomoBattle.swift */; };
+		CAD9ADBF3BBE3503548088F8 /* QuestParityAdventureArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = E927239619DAB2A762E2F769 /* QuestParityAdventureArtwork.swift */; };
+		69676EF955FFF2E0716B20BE /* QuestParityChapterProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8F0C83EFB9B5CF8A7A6347 /* QuestParityChapterProgress.swift */; };
+		FD5C8C8F7328BE70D59AE2D7 /* QuestParityOtomoSkillDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC6D7839941BD2EF016B9C5 /* QuestParityOtomoSkillDesign.swift */; };
+		CA2993BFD352BAC45856B8A5 /* QuestParityChapterTwoProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81EBF58545E2C5458B2F4432 /* QuestParityChapterTwoProgress.swift */; };
+		ACBE8B1A9C1E7DD611727E4B /* QuestParityChapterStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5808B862902E0311C3919322 /* QuestParityChapterStory.swift */; };
+		3DA1CE4B9588109821F6589C /* QuestParityOtomoSkill.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A54E4CC4C35800C7EDC7ED /* QuestParityOtomoSkill.swift */; };
+		B4FF0CEB7D688E7AF766F83D /* QuestParityAdventureMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154DC340F2961381F64D8E1E /* QuestParityAdventureMapView.swift */; };
+		AC81C7D5FA42BD1D93CDF37A /* QuestParityAdventureProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B000BAFF40D78BC443982B /* QuestParityAdventureProgress.swift */; };
+		0D7288E0FA08212D2F6A6B57 /* QuestParityAdventureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F08D427F5FBB8D440847B4C /* QuestParityAdventureStore.swift */; };
+		4CEA5F0553649910E2B5FC73 /* QuestParityChapterTwoStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B882A7050D300C89725CB93 /* QuestParityChapterTwoStory.swift */; };
+		412DEC1BDF9A6C296A1FE7D8 /* QuestParityChapterMapSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0762ADAB5A0A516815FAE7 /* QuestParityChapterMapSheets.swift */; };
+		E5F3183632F01271736AF2B2 /* QuestParityStoryAdventureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99FF2B70780C987A6382CDD /* QuestParityStoryAdventureView.swift */; };
+		7DEF7B0B2063766AA7DF4FAD /* QuestParityAdventureMapGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0A91AB90D692EF62294D7F2 /* QuestParityAdventureMapGeometry.swift */; };
+		241C192644E331EEE4B51A49 /* QuestParityOtomoProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54E9277A357BD797B561A61 /* QuestParityOtomoProgress.swift */; };
+		254EB4EFB72201FA3EF0891A /* QuestParityAnswerSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 202FF17AC063BEFAA28B5A75 /* QuestParityAnswerSelectionView.swift */; };
+		791494786233EB33C3ABF598 /* QuestParityChapterMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7D9DA5DAD416759D2B01622 /* QuestParityChapterMapView.swift */; };
+		8D507086537A25CA37E9F7EF /* QuestParityChapterMapProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA7895AA59211D6AAD30297 /* QuestParityChapterMapProgress.swift */; };
+		B0CDAD8AA8D55E71D2526D9A /* QuestParityProgressBar3.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0182F1FAE457DB1A1243042 /* QuestParityProgressBar3.swift */; };
+		81FFAF204C2DE050465E3446 /* QuestParityOtomoSkillPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07426AB1C7397218A19A9A3 /* QuestParityOtomoSkillPresentation.swift */; };
+		67B79C01946A6E414D5C309A /* QuestParityAdventureStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7952424BFC9AD5031E8F8B /* QuestParityAdventureStory.swift */; };
+		4E498CAFD7BD324F346F631B /* QuestParityAdventureWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8ABA310768D4C3B3DC1B7FD /* QuestParityAdventureWorld.swift */; };
+		166247AEAA0172150B29BFFF /* QuestParityAdventureDialogueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E550D0F55BAFFD4CE2B0C5 /* QuestParityAdventureDialogueView.swift */; };
+		C4197A19D8C085DD63761081 /* QuestParityStoryNativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A6FC14A74615D8CFAB9F89 /* QuestParityStoryNativeBridge.swift */; };
+		50227E9A7AE1924F7C30498A /* QuestParityStoryGrowthQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9EF405A2F6DDFE0AD23FF9 /* QuestParityStoryGrowthQueue.swift */; };
+		77756BFC1F5648A2A146D37C /* QuestParityStoryPlatform.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF1B33C379A56B0E784FC035 /* QuestParityStoryPlatform.swift */; };
+		731D566CAA1CB259EEBF4A47 /* QuestParityQuizBattleLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185901E17FA768A422A3CFA2 /* QuestParityQuizBattleLayout.swift */; };
+		E0C2C3CAB27A23E2A1B12877 /* QuestParityHomeSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E32291EB89DE5B52CA1A558B /* QuestParityHomeSuggestions.swift */; };
+		DE28508D4EDC766B6E43DA48 /* QuestParityLaunchState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4FE34CE1428590626F83E1 /* QuestParityLaunchState.swift */; };
+		C179279CFC428FB86B2C4CF1 /* QuestParityResultRewards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B2FD39A9A64269151E742BD /* QuestParityResultRewards.swift */; };
+		8942DFB06B9C81E55AB76285 /* QuestParityLimeOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F2A4098FFF0122C113D017 /* QuestParityLimeOnboardingView.swift */; };
+		F3BAD06DEB97B4A14FBB699E /* QuestParityLimeOnboardingScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD64A71FD53A2CF578565589 /* QuestParityLimeOnboardingScene.swift */; };
+		DCE02B4D2800DAFB3B998FD8 /* QuestParityLimeKnockRipples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910F2E2FE2DBEAFFFFF8AC78 /* QuestParityLimeKnockRipples.swift */; };
+		7491A4ACBE258C07111A228E /* QuestParityLimeCelebrationConfetti.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42599E7D8C598290130508F /* QuestParityLimeCelebrationConfetti.swift */; };
+		F53883199900DF2C81DBD7E4 /* OnboardingLime.riv in Resources */ = {isa = PBXBuildFile; fileRef = D152906B6E4A575E6E0F3FF8 /* OnboardingLime.riv */; };
+		06397F5CAFFBC30EEDC63826 /* WelcomeLime.riv in Resources */ = {isa = PBXBuildFile; fileRef = 2B29F8BF55138E4E8448B4BE /* WelcomeLime.riv */; };
+		902C65D9CEB2370730A8D703 /* QuestParityDepartureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32277EE7371CD08BFD4F706E /* QuestParityDepartureView.swift */; };
+		A8E05A578E1481B6A94DFD61 /* QuestParityQuizMonsterDefeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965B7341D255D3B14C8BF128 /* QuestParityQuizMonsterDefeat.swift */; };
+		984DABF07615EA086FE0DF14 /* QuestParityGrowthMutation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954B458AC883A0B520AFC80D /* QuestParityGrowthMutation.swift */; };
+		34190E1D66508F34CAE52F1D /* QuestParityPracticeBookmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC49F8B8F4A01CF535B555CF /* QuestParityPracticeBookmark.swift */; };
+		25B3EA08CF8A974E43CB4F24 /* QuestParityCompanionStatusStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E7AC1AA360F4140DB9F4D5 /* QuestParityCompanionStatusStage.swift */; };
+		8362E8C813664F2531373779 /* OnboardingMascot.riv in Resources */ = {isa = PBXBuildFile; fileRef = 604B1D81E0C3C6B26D854C8E /* OnboardingMascot.riv */; };
+		8B962FBBAA484B688A33B136 /* TutorialDentakun.riv in Resources */ = {isa = PBXBuildFile; fileRef = C47814A7A3CF49E281329B7C /* TutorialDentakun.riv */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		6AF13B52CB8C9288776D8077 /* sound.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sound.mp3"; sourceTree = "<group>"; };
+		BD0F4AB0C3AC793E113052AB /* soundKettei.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "soundKettei.mp3"; sourceTree = "<group>"; };
 		7A1C0D010000000000000003 /* DelaGothicOne-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "DelaGothicOne-Regular.ttf"; sourceTree = "<group>"; };
 		7A1C0D010000000000000005 /* Cinzel-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Cinzel-Bold.ttf"; sourceTree = "<group>"; };
 		5B1E0B0A2F80000100000001 /* SlimeBounceSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlimeBounceSplashView.swift; sourceTree = "<group>"; };
 		18C0D0012F9A000100000014 /* SubscriptionLifecycleAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionLifecycleAnalytics.swift; sourceTree = "<group>"; };
 		18AA01012F9E000000IN0001 /* IntroOfferInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroOfferInfo.swift; sourceTree = "<group>"; };
 		18C0D0012F9A000100000013 /* GrowthAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrowthAnalytics.swift; sourceTree = "<group>"; };
+		C583305D11584AE90D914CA2 /* LaunchDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchDiagnostics.swift; sourceTree = "<group>"; };
 		18C0D0012F9A000100000012 /* ReviewReminderOptInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewReminderOptInView.swift; sourceTree = "<group>"; };
 		18C0D0042FA0000100000011 /* InitialLearningFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitialLearningFlow.swift; sourceTree = "<group>"; };
 		18C0D0012F9A000100000011 /* DailyLearningCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLearningCard.swift; sourceTree = "<group>"; };
@@ -180,6 +258,10 @@
 		182FF48F2ED18CA0001DE74F /* TopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopView.swift; sourceTree = "<group>"; };
 		182FF4952ED18CA0001DE74F /* GachaManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GachaManagerView.swift; sourceTree = "<group>"; };
 		182FF4962ED18CA0001DE74F /* GachaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GachaView.swift; sourceTree = "<group>"; };
+		794CD6CBBD2548F6B718A6FF /* GachaFiveDrawView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GachaFiveDrawView.swift; sourceTree = "<group>"; };
+		E250F375966B4C659B2C71D7 /* LimitedGachaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitedGachaView.swift; sourceTree = "<group>"; };
+		B3A183CDA7A843B387C5F6DC /* GachaTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GachaTransaction.swift; sourceTree = "<group>"; };
+		8EFA5975DD734F37BC673CB4 /* LimitedGachaEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitedGachaEvent.swift; sourceTree = "<group>"; };
 		182FF4972ED18CA0001DE74F /* MekaGachaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MekaGachaView.swift; sourceTree = "<group>"; };
 		182FF4982ED18CA0001DE74F /* RareGachaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RareGachaView.swift; sourceTree = "<group>"; };
 		182FF49A2ED18CA0001DE74F /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
@@ -236,6 +318,72 @@
 		26A25D4B2AB9613A006B368F /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		A2738E2826904014A3BD33F6 /* GuildBossBattleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuildBossBattleView.swift; sourceTree = "<group>"; };
 		A80AA4C2275E1F8E0BA5333C /* GuardianGachaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuardianGachaView.swift; sourceTree = "<group>"; };
+		EA899CD17702AED16D943ECA /* QuestParityRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityRuntime.swift"; sourceTree = SOURCE_ROOT; };
+		DAB048218EE96AAEB5AC60AD /* QuestParityNameRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityNameRegistration.swift"; sourceTree = SOURCE_ROOT; };
+		F49392C1E4111931C9B19F95 /* QuestParityQuestionCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityQuestionCardView.swift"; sourceTree = SOURCE_ROOT; };
+		5FB663545BE6EDBC661ADD74 /* QuestParityQuestionTermText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityQuestionTermText.swift"; sourceTree = SOURCE_ROOT; };
+		A0066B89ED2470A13CCD433B /* QuestParityQuestionTermLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityQuestionTermLookup.swift"; sourceTree = SOURCE_ROOT; };
+		67A6349039F9D85321FA131C /* QuestParityQuestionTermIntroduction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityQuestionTermIntroduction.swift"; sourceTree = SOURCE_ROOT; };
+		3F9FD4C4031CBAB1EADCCA1A /* QuestParityLearningBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityLearningBridge.swift"; sourceTree = SOURCE_ROOT; };
+		93BBF91619D1BDECA89AFFF7 /* LoginBonusLimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/LoginBonusLimeView.swift"; sourceTree = SOURCE_ROOT; };
+		7A83BEABFD4EBA47FAFB1C76 /* LoginBonusLimeMotions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/LoginBonusLimeMotions.swift"; sourceTree = SOURCE_ROOT; };
+		1618B63EC202387D281E0C79 /* LoginBonusLime.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "boki/QuestParity/LoginBonusLime.riv"; sourceTree = SOURCE_ROOT; };
+		5B658C0CC62C1E9828F49FD7 /* QuestParityPaywallContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityPaywallContext.swift"; sourceTree = SOURCE_ROOT; };
+		8F9ACD43BA2592C28C427FC2 /* QuestParityReviewContinuationPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityReviewContinuationPlan.swift"; sourceTree = SOURCE_ROOT; };
+		6B1D372E3A0274A22EA9CF7A /* QuestParityQuizMonsterMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityQuizMonsterMotion.swift"; sourceTree = SOURCE_ROOT; };
+		258BDAC8AE234E253FB1A7AE /* QuestParityChapterTwoAdventureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterTwoAdventureView.swift"; sourceTree = SOURCE_ROOT; };
+		C6FC771113D42F5936719A1A /* QuestParityAdventureEventSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureEventSheet.swift"; sourceTree = SOURCE_ROOT; };
+		F4D1B3FD328637E0F19C4C1D /* QuestParityChapterAdventureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterAdventureView.swift"; sourceTree = SOURCE_ROOT; };
+		3E9EDBA7E8F41DD57EC3A2B3 /* QuestParityChapterMapWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterMapWorld.swift"; sourceTree = SOURCE_ROOT; };
+		14F5CCE1E68555E2431DAACA /* QuestParityOtomoSkillEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityOtomoSkillEffects.swift"; sourceTree = SOURCE_ROOT; };
+		A19B8B74391772AD60C35933 /* QuestParityAdventureImageBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureImageBackground.swift"; sourceTree = SOURCE_ROOT; };
+		0FBE3F20333E2B5A5AA8A44B /* QuestParityQuizBattleEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityQuizBattleEffects.swift"; sourceTree = SOURCE_ROOT; };
+		B17D188F3EA34A0C91A801D0 /* QuestParityMonsterCombo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityMonsterCombo.swift"; sourceTree = SOURCE_ROOT; };
+		C2EAD1E96FC4A6AF8895C9BE /* QuestParityChapterMapStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterMapStore.swift"; sourceTree = SOURCE_ROOT; };
+		D528F67301DFD6FC870B2CA9 /* QuestParityQuizFinisherPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityQuizFinisherPresentation.swift"; sourceTree = SOURCE_ROOT; };
+		1C261B3EC6E9D6D192F16B8B /* QuestParityOtomoBattle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityOtomoBattle.swift"; sourceTree = SOURCE_ROOT; };
+		E927239619DAB2A762E2F769 /* QuestParityAdventureArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureArtwork.swift"; sourceTree = SOURCE_ROOT; };
+		4B8F0C83EFB9B5CF8A7A6347 /* QuestParityChapterProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterProgress.swift"; sourceTree = SOURCE_ROOT; };
+		6EC6D7839941BD2EF016B9C5 /* QuestParityOtomoSkillDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityOtomoSkillDesign.swift"; sourceTree = SOURCE_ROOT; };
+		81EBF58545E2C5458B2F4432 /* QuestParityChapterTwoProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterTwoProgress.swift"; sourceTree = SOURCE_ROOT; };
+		5808B862902E0311C3919322 /* QuestParityChapterStory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterStory.swift"; sourceTree = SOURCE_ROOT; };
+		A6A54E4CC4C35800C7EDC7ED /* QuestParityOtomoSkill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityOtomoSkill.swift"; sourceTree = SOURCE_ROOT; };
+		154DC340F2961381F64D8E1E /* QuestParityAdventureMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureMapView.swift"; sourceTree = SOURCE_ROOT; };
+		65B000BAFF40D78BC443982B /* QuestParityAdventureProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureProgress.swift"; sourceTree = SOURCE_ROOT; };
+		1F08D427F5FBB8D440847B4C /* QuestParityAdventureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureStore.swift"; sourceTree = SOURCE_ROOT; };
+		9B882A7050D300C89725CB93 /* QuestParityChapterTwoStory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterTwoStory.swift"; sourceTree = SOURCE_ROOT; };
+		EB0762ADAB5A0A516815FAE7 /* QuestParityChapterMapSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterMapSheets.swift"; sourceTree = SOURCE_ROOT; };
+		A99FF2B70780C987A6382CDD /* QuestParityStoryAdventureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityStoryAdventureView.swift"; sourceTree = SOURCE_ROOT; };
+		E0A91AB90D692EF62294D7F2 /* QuestParityAdventureMapGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureMapGeometry.swift"; sourceTree = SOURCE_ROOT; };
+		B54E9277A357BD797B561A61 /* QuestParityOtomoProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityOtomoProgress.swift"; sourceTree = SOURCE_ROOT; };
+		202FF17AC063BEFAA28B5A75 /* QuestParityAnswerSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAnswerSelectionView.swift"; sourceTree = SOURCE_ROOT; };
+		D7D9DA5DAD416759D2B01622 /* QuestParityChapterMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterMapView.swift"; sourceTree = SOURCE_ROOT; };
+		FFA7895AA59211D6AAD30297 /* QuestParityChapterMapProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityChapterMapProgress.swift"; sourceTree = SOURCE_ROOT; };
+		C0182F1FAE457DB1A1243042 /* QuestParityProgressBar3.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityProgressBar3.swift"; sourceTree = SOURCE_ROOT; };
+		E07426AB1C7397218A19A9A3 /* QuestParityOtomoSkillPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityOtomoSkillPresentation.swift"; sourceTree = SOURCE_ROOT; };
+		2C7952424BFC9AD5031E8F8B /* QuestParityAdventureStory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureStory.swift"; sourceTree = SOURCE_ROOT; };
+		B8ABA310768D4C3B3DC1B7FD /* QuestParityAdventureWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureWorld.swift"; sourceTree = SOURCE_ROOT; };
+		18E550D0F55BAFFD4CE2B0C5 /* QuestParityAdventureDialogueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityAdventureDialogueView.swift"; sourceTree = SOURCE_ROOT; };
+		72A6FC14A74615D8CFAB9F89 /* QuestParityStoryNativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityStoryNativeBridge.swift"; sourceTree = SOURCE_ROOT; };
+		8C9EF405A2F6DDFE0AD23FF9 /* QuestParityStoryGrowthQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityStoryGrowthQueue.swift"; sourceTree = SOURCE_ROOT; };
+		CF1B33C379A56B0E784FC035 /* QuestParityStoryPlatform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityStoryPlatform.swift"; sourceTree = SOURCE_ROOT; };
+		185901E17FA768A422A3CFA2 /* QuestParityQuizBattleLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityQuizBattleLayout.swift"; sourceTree = SOURCE_ROOT; };
+		E32291EB89DE5B52CA1A558B /* QuestParityHomeSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityHomeSuggestions.swift"; sourceTree = SOURCE_ROOT; };
+		0A4FE34CE1428590626F83E1 /* QuestParityLaunchState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityLaunchState.swift"; sourceTree = SOURCE_ROOT; };
+		5B2FD39A9A64269151E742BD /* QuestParityResultRewards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityResultRewards.swift"; sourceTree = SOURCE_ROOT; };
+		21F2A4098FFF0122C113D017 /* QuestParityLimeOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityLimeOnboardingView.swift"; sourceTree = SOURCE_ROOT; };
+		CD64A71FD53A2CF578565589 /* QuestParityLimeOnboardingScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityLimeOnboardingScene.swift"; sourceTree = SOURCE_ROOT; };
+		910F2E2FE2DBEAFFFFF8AC78 /* QuestParityLimeKnockRipples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityLimeKnockRipples.swift"; sourceTree = SOURCE_ROOT; };
+		D42599E7D8C598290130508F /* QuestParityLimeCelebrationConfetti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityLimeCelebrationConfetti.swift"; sourceTree = SOURCE_ROOT; };
+		D152906B6E4A575E6E0F3FF8 /* OnboardingLime.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "boki/QuestParity/OnboardingLime.riv"; sourceTree = SOURCE_ROOT; };
+		2B29F8BF55138E4E8448B4BE /* WelcomeLime.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "boki/QuestParity/WelcomeLime.riv"; sourceTree = SOURCE_ROOT; };
+		32277EE7371CD08BFD4F706E /* QuestParityDepartureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityDepartureView.swift"; sourceTree = SOURCE_ROOT; };
+		965B7341D255D3B14C8BF128 /* QuestParityQuizMonsterDefeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityQuizMonsterDefeat.swift"; sourceTree = SOURCE_ROOT; };
+		954B458AC883A0B520AFC80D /* QuestParityGrowthMutation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/Story/QuestParityGrowthMutation.swift"; sourceTree = SOURCE_ROOT; };
+		BC49F8B8F4A01CF535B555CF /* QuestParityPracticeBookmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityPracticeBookmark.swift"; sourceTree = SOURCE_ROOT; };
+		28E7AC1AA360F4140DB9F4D5 /* QuestParityCompanionStatusStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "boki/QuestParity/QuestParityCompanionStatusStage.swift"; sourceTree = SOURCE_ROOT; };
+		604B1D81E0C3C6B26D854C8E /* OnboardingMascot.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "boki/QuestParity/OnboardingMascot.riv"; sourceTree = SOURCE_ROOT; };
+		C47814A7A3CF49E281329B7C /* TutorialDentakun.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "boki/QuestParity/TutorialDentakun.riv"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -243,6 +391,7 @@
 		180BE92E2E0FF82100F92223 /* Modal */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Modal; sourceTree = "<group>"; };
 		180BE92F2E0FF92200F92223 /* ManagerList */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ManagerList; sourceTree = "<group>"; };
 		5B1E0C0A2F80000100000010 /* Loading */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Loading; sourceTree = "<group>"; };
+		AB2910000000000000000001 /* HomeH1 */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = HomeH1; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -250,9 +399,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AF127E7DF9CC4738B1A3E56E,
 				18209EF92F6045B800BFD12A /* AppVersionMonitorSwiftUI in Frameworks */,
 				18209EF62F60451B00BFD12A /* GoogleMobileAds in Frameworks */,
 				18209EEB2F6044BA00BFD12A /* FirebaseAnalytics in Frameworks */,
+				C583305D11584AE90D914CA3 /* FirebaseCrashlytics in Frameworks */,
 				18209D592F5C889400BFD12A /* FirebaseMessaging in Frameworks */,
 				262F0FF42B1ADB85004C0C47 /* StoreKit.framework in Frameworks */,
 				26A25D4C2AB9613A006B368F /* AVKit.framework in Frameworks */,
@@ -271,6 +422,7 @@
 		182FF4902ED18CA0001DE74F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				AB2910000000000000000001 /* HomeH1 */,
 				182FF4702ED18CA0001DE74F /* AnswerSelectionView.swift */,
 				182FF4712ED18CA0001DE74F /* Banner.swift */,
 				182FF4722ED18CA0001DE74F /* ChangeNameView.swift */,
@@ -324,6 +476,10 @@
 			children = (
 				182FF4952ED18CA0001DE74F /* GachaManagerView.swift */,
 				182FF4962ED18CA0001DE74F /* GachaView.swift */,
+				794CD6CBBD2548F6B718A6FF /* GachaFiveDrawView.swift */,
+				E250F375966B4C659B2C71D7 /* LimitedGachaView.swift */,
+				B3A183CDA7A843B387C5F6DC /* GachaTransaction.swift */,
+				8EFA5975DD734F37BC673CB4 /* LimitedGachaEvent.swift */,
 				182FF4972ED18CA0001DE74F /* MekaGachaView.swift */,
 				182FF4982ED18CA0001DE74F /* RareGachaView.swift */,
 				A80AA4C2275E1F8E0BA5333C /* GuardianGachaView.swift */,
@@ -337,6 +493,7 @@
 				182FF49A2ED18CA0001DE74F /* AudioManager.swift */,
 				182FF49B2ED18CA0001DE74F /* AuthManager.swift */,
 				18C0D0012F9A000100000013 /* GrowthAnalytics.swift */,
+				C583305D11584AE90D914CA2 /* LaunchDiagnostics.swift */,
 				18C0D0012F6A000100000007 /* FriendManager.swift */,
 				18C0D0012F6A00010000000B /* BattleManager.swift */,
 				18C0D0012F6A00010000000F /* GuildManager.swift */,
@@ -424,11 +581,79 @@
 		260E44062AB572DC00FBB487 = {
 			isa = PBXGroup;
 			children = (
+				604B1D81E0C3C6B26D854C8E /* OnboardingMascot.riv */,
+				C47814A7A3CF49E281329B7C /* TutorialDentakun.riv */,
+				28E7AC1AA360F4140DB9F4D5 /* QuestParityCompanionStatusStage.swift */,
+				BC49F8B8F4A01CF535B555CF /* QuestParityPracticeBookmark.swift */,
+				954B458AC883A0B520AFC80D /* QuestParityGrowthMutation.swift */,
+				965B7341D255D3B14C8BF128 /* QuestParityQuizMonsterDefeat.swift */,
+				32277EE7371CD08BFD4F706E /* QuestParityDepartureView.swift */,
+				2B29F8BF55138E4E8448B4BE /* WelcomeLime.riv */,
+				D152906B6E4A575E6E0F3FF8 /* OnboardingLime.riv */,
+				D42599E7D8C598290130508F /* QuestParityLimeCelebrationConfetti.swift */,
+				910F2E2FE2DBEAFFFFF8AC78 /* QuestParityLimeKnockRipples.swift */,
+				CD64A71FD53A2CF578565589 /* QuestParityLimeOnboardingScene.swift */,
+				21F2A4098FFF0122C113D017 /* QuestParityLimeOnboardingView.swift */,
+				5B2FD39A9A64269151E742BD /* QuestParityResultRewards.swift */,
+				0A4FE34CE1428590626F83E1 /* QuestParityLaunchState.swift */,
+				E32291EB89DE5B52CA1A558B /* QuestParityHomeSuggestions.swift */,
+				185901E17FA768A422A3CFA2 /* QuestParityQuizBattleLayout.swift */,
+				CF1B33C379A56B0E784FC035 /* QuestParityStoryPlatform.swift */,
+				8C9EF405A2F6DDFE0AD23FF9 /* QuestParityStoryGrowthQueue.swift */,
+				72A6FC14A74615D8CFAB9F89 /* QuestParityStoryNativeBridge.swift */,
+				18E550D0F55BAFFD4CE2B0C5 /* QuestParityAdventureDialogueView.swift */,
+				B8ABA310768D4C3B3DC1B7FD /* QuestParityAdventureWorld.swift */,
+				2C7952424BFC9AD5031E8F8B /* QuestParityAdventureStory.swift */,
+				E07426AB1C7397218A19A9A3 /* QuestParityOtomoSkillPresentation.swift */,
+				C0182F1FAE457DB1A1243042 /* QuestParityProgressBar3.swift */,
+				FFA7895AA59211D6AAD30297 /* QuestParityChapterMapProgress.swift */,
+				D7D9DA5DAD416759D2B01622 /* QuestParityChapterMapView.swift */,
+				202FF17AC063BEFAA28B5A75 /* QuestParityAnswerSelectionView.swift */,
+				B54E9277A357BD797B561A61 /* QuestParityOtomoProgress.swift */,
+				E0A91AB90D692EF62294D7F2 /* QuestParityAdventureMapGeometry.swift */,
+				A99FF2B70780C987A6382CDD /* QuestParityStoryAdventureView.swift */,
+				EB0762ADAB5A0A516815FAE7 /* QuestParityChapterMapSheets.swift */,
+				9B882A7050D300C89725CB93 /* QuestParityChapterTwoStory.swift */,
+				1F08D427F5FBB8D440847B4C /* QuestParityAdventureStore.swift */,
+				65B000BAFF40D78BC443982B /* QuestParityAdventureProgress.swift */,
+				154DC340F2961381F64D8E1E /* QuestParityAdventureMapView.swift */,
+				A6A54E4CC4C35800C7EDC7ED /* QuestParityOtomoSkill.swift */,
+				5808B862902E0311C3919322 /* QuestParityChapterStory.swift */,
+				81EBF58545E2C5458B2F4432 /* QuestParityChapterTwoProgress.swift */,
+				6EC6D7839941BD2EF016B9C5 /* QuestParityOtomoSkillDesign.swift */,
+				4B8F0C83EFB9B5CF8A7A6347 /* QuestParityChapterProgress.swift */,
+				E927239619DAB2A762E2F769 /* QuestParityAdventureArtwork.swift */,
+				1C261B3EC6E9D6D192F16B8B /* QuestParityOtomoBattle.swift */,
+				D528F67301DFD6FC870B2CA9 /* QuestParityQuizFinisherPresentation.swift */,
+				C2EAD1E96FC4A6AF8895C9BE /* QuestParityChapterMapStore.swift */,
+				B17D188F3EA34A0C91A801D0 /* QuestParityMonsterCombo.swift */,
+				0FBE3F20333E2B5A5AA8A44B /* QuestParityQuizBattleEffects.swift */,
+				A19B8B74391772AD60C35933 /* QuestParityAdventureImageBackground.swift */,
+				14F5CCE1E68555E2431DAACA /* QuestParityOtomoSkillEffects.swift */,
+				3E9EDBA7E8F41DD57EC3A2B3 /* QuestParityChapterMapWorld.swift */,
+				F4D1B3FD328637E0F19C4C1D /* QuestParityChapterAdventureView.swift */,
+				C6FC771113D42F5936719A1A /* QuestParityAdventureEventSheet.swift */,
+				258BDAC8AE234E253FB1A7AE /* QuestParityChapterTwoAdventureView.swift */,
+				6B1D372E3A0274A22EA9CF7A /* QuestParityQuizMonsterMotion.swift */,
+				8F9ACD43BA2592C28C427FC2 /* QuestParityReviewContinuationPlan.swift */,
+				5B658C0CC62C1E9828F49FD7 /* QuestParityPaywallContext.swift */,
+				1618B63EC202387D281E0C79 /* LoginBonusLime.riv */,
+				7A83BEABFD4EBA47FAFB1C76 /* LoginBonusLimeMotions.swift */,
+				93BBF91619D1BDECA89AFFF7 /* LoginBonusLimeView.swift */,
+				3F9FD4C4031CBAB1EADCCA1A /* QuestParityLearningBridge.swift */,
+				67A6349039F9D85321FA131C /* QuestParityQuestionTermIntroduction.swift */,
+				A0066B89ED2470A13CCD433B /* QuestParityQuestionTermLookup.swift */,
+				5FB663545BE6EDBC661ADD74 /* QuestParityQuestionTermText.swift */,
+				F49392C1E4111931C9B19F95 /* QuestParityQuestionCardView.swift */,
+				DAB048218EE96AAEB5AC60AD /* QuestParityNameRegistration.swift */,
+				EA899CD17702AED16D943ECA /* QuestParityRuntime.swift */,
 				186C39A82B70B3B7007F625E /* StoreKit.storekit */,
 				260E44112AB572DC00FBB487 /* boki */,
 				260E44102AB572DC00FBB487 /* Products */,
 				73DAD98A7E510BE078FCEB44 /* Pods */,
 				3D2C0D6B4B9B75CD0FF123E4 /* Frameworks */,
+				E9961F44FB4D4231A06925C8 /* QuestStreak */,
+				F5F712FEA52847EB81E352C7 /* PrivacyInfo.xcprivacy */,
 			);
 			sourceTree = "<group>";
 		};
@@ -436,6 +661,7 @@
 			isa = PBXGroup;
 			children = (
 				260E440F2AB572DC00FBB487 /* boki.app */,
+				F89A05047A7B42EABBB9EDF3 /* LimeStreakWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -443,6 +669,8 @@
 		260E44112AB572DC00FBB487 /* boki */ = {
 			isa = PBXGroup;
 			children = (
+				6AF13B52CB8C9288776D8077 /* sound.mp3 */,
+				BD0F4AB0C3AC793E113052AB /* soundKettei.mp3 */,
 				18B3057D2F62F388000DDE64 /* Guerrilla */,
 				181BFFA12F10FB180075C9BE /* QuizDesignSystem.swift */,
 				181BFF9F2F10F8EB0075C9BE /* UIComponentsUpdated.swift */,
@@ -519,13 +747,16 @@
 				260E440B2AB572DC00FBB487 /* Sources */,
 				260E440C2AB572DC00FBB487 /* Frameworks */,
 				260E440D2AB572DC00FBB487 /* Resources */,
-				189F82C22BA44F9D00C0247A /* ShellScript */,
+				32CFDA1499404A18AE087BB1 /* Embed App Extensions */,
+				189F82C22BA44F9D00C0247A /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FD1733BBE4D24DAD8C6B5C9B /* QuestStreak dependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				AB2910000000000000000001 /* HomeH1 */,
 				5B1E0C0A2F80000100000010 /* Loading */,
 				180BE92C2E0FF72B00F92223 /* Quiz */,
 				180BE92E2E0FF82100F92223 /* Modal */,
@@ -533,9 +764,11 @@
 			);
 			name = boki;
 			packageProductDependencies = (
+				22A9739955A57DC4BD557417,
 				18B9E2062E0FE1F8000F4B57 /* FirebaseAuth */,
 				18209D582F5C889400BFD12A /* FirebaseMessaging */,
 				18209EEA2F6044BA00BFD12A /* FirebaseAnalytics */,
+				C583305D11584AE90D914CA4 /* FirebaseCrashlytics */,
 				18209EEC2F6044BA00BFD12A /* FirebaseAuth */,
 				18209EEE2F6044BA00BFD12A /* FirebaseDatabase */,
 				18209EF02F6044BA00BFD12A /* FirebaseInAppMessaging-Beta */,
@@ -577,6 +810,7 @@
 			);
 			mainGroup = 260E44062AB572DC00FBB487;
 			packageReferences = (
+				C5BE8619E8796D3A809E0E5A,
 				18209EE92F6044BA00BFD12A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				18209EF42F60451B00BFD12A /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				18209EF72F6045B800BFD12A /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */,
@@ -586,6 +820,7 @@
 			projectRoot = "";
 			targets = (
 				260E440E2AB572DC00FBB487 /* boki */,
+				EF47A5DCD99747BE81102FA4 /* LimeStreakWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -595,6 +830,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				22841BBAAAC5DE61508742C4 /* sound.mp3 in Resources */,
+				BEB80E115B1AC5A1E3A1B5CE /* soundKettei.mp3 in Resources */,
+				8362E8C813664F2531373779 /* OnboardingMascot.riv */,
+				8B962FBBAA484B688A33B136 /* TutorialDentakun.riv */,
+				06397F5CAFFBC30EEDC63826 /* WelcomeLime.riv */,
+				F53883199900DF2C81DBD7E4 /* OnboardingLime.riv */,
+				1DCB888C44915DE87FF75A31 /* LoginBonusLime.riv */,
 				7A1C0D010000000000000004 /* DelaGothicOne-Regular.ttf in Resources */,
 				7A1C0D010000000000000006 /* Cinzel-Bold.ttf in Resources */,
 				1801FFDE2D4482F6007625A2 /* 称号.mp3 in Resources */,
@@ -613,31 +855,32 @@
 				1801FFDC2D4482F6007625A2 /* ゲームオーバー.mp3 in Resources */,
 				1801FFD82D4482F6007625A2 /* ゲームクリア.mp3 in Resources */,
 				1801FFD62D4482F6007625A2 /* 倒れる.mp3 in Resources */,
+				501AFF90B97840069E2A7BBF,
+				8DB5BF19D334482AAC9E65FD /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		189F82C22BA44F9D00C0247A /* ShellScript */ = {
+		189F82C22BA44F9D00C0247A /* Upload Crashlytics Symbols */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
-			inputFileListPaths = (
-			);
+			alwaysOutOfDate = 1;
 			inputPaths = (
-				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
-				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
 			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
+			name = "Upload Crashlytics Symbols";
+			outputPaths = ();
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "
-";
+			shellScript = "set -eu\n[ \"${BOKI_CRASHLYTICS_ENABLED}\" = \"YES\" ] || exit 0\nsdk=\"${BOKI_FIREBASE_SDK_ROOT:-${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk}\"\nif [ ! -x \"$sdk/Crashlytics/run\" ]; then\n  echo \"error: Set BOKI_FIREBASE_SDK_ROOT to the firebase-ios-sdk checkout\"\n  exit 1\nfi\nexec \"$sdk/Crashlytics/run\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -646,6 +889,67 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				25B3EA08CF8A974E43CB4F24 /* QuestParityCompanionStatusStage.swift */,
+				34190E1D66508F34CAE52F1D /* QuestParityPracticeBookmark.swift */,
+				984DABF07615EA086FE0DF14 /* QuestParityGrowthMutation.swift */,
+				A8E05A578E1481B6A94DFD61 /* QuestParityQuizMonsterDefeat.swift */,
+				902C65D9CEB2370730A8D703 /* QuestParityDepartureView.swift */,
+				7491A4ACBE258C07111A228E /* QuestParityLimeCelebrationConfetti.swift */,
+				DCE02B4D2800DAFB3B998FD8 /* QuestParityLimeKnockRipples.swift */,
+				F3BAD06DEB97B4A14FBB699E /* QuestParityLimeOnboardingScene.swift */,
+				8942DFB06B9C81E55AB76285 /* QuestParityLimeOnboardingView.swift */,
+				C179279CFC428FB86B2C4CF1 /* QuestParityResultRewards.swift */,
+				DE28508D4EDC766B6E43DA48 /* QuestParityLaunchState.swift */,
+				E0C2C3CAB27A23E2A1B12877 /* QuestParityHomeSuggestions.swift */,
+				731D566CAA1CB259EEBF4A47 /* QuestParityQuizBattleLayout.swift */,
+				77756BFC1F5648A2A146D37C /* QuestParityStoryPlatform.swift */,
+				50227E9A7AE1924F7C30498A /* QuestParityStoryGrowthQueue.swift */,
+				C4197A19D8C085DD63761081 /* QuestParityStoryNativeBridge.swift */,
+				166247AEAA0172150B29BFFF /* QuestParityAdventureDialogueView.swift */,
+				4E498CAFD7BD324F346F631B /* QuestParityAdventureWorld.swift */,
+				67B79C01946A6E414D5C309A /* QuestParityAdventureStory.swift */,
+				81FFAF204C2DE050465E3446 /* QuestParityOtomoSkillPresentation.swift */,
+				B0CDAD8AA8D55E71D2526D9A /* QuestParityProgressBar3.swift */,
+				8D507086537A25CA37E9F7EF /* QuestParityChapterMapProgress.swift */,
+				791494786233EB33C3ABF598 /* QuestParityChapterMapView.swift */,
+				254EB4EFB72201FA3EF0891A /* QuestParityAnswerSelectionView.swift */,
+				241C192644E331EEE4B51A49 /* QuestParityOtomoProgress.swift */,
+				7DEF7B0B2063766AA7DF4FAD /* QuestParityAdventureMapGeometry.swift */,
+				E5F3183632F01271736AF2B2 /* QuestParityStoryAdventureView.swift */,
+				412DEC1BDF9A6C296A1FE7D8 /* QuestParityChapterMapSheets.swift */,
+				4CEA5F0553649910E2B5FC73 /* QuestParityChapterTwoStory.swift */,
+				0D7288E0FA08212D2F6A6B57 /* QuestParityAdventureStore.swift */,
+				AC81C7D5FA42BD1D93CDF37A /* QuestParityAdventureProgress.swift */,
+				B4FF0CEB7D688E7AF766F83D /* QuestParityAdventureMapView.swift */,
+				3DA1CE4B9588109821F6589C /* QuestParityOtomoSkill.swift */,
+				ACBE8B1A9C1E7DD611727E4B /* QuestParityChapterStory.swift */,
+				CA2993BFD352BAC45856B8A5 /* QuestParityChapterTwoProgress.swift */,
+				FD5C8C8F7328BE70D59AE2D7 /* QuestParityOtomoSkillDesign.swift */,
+				69676EF955FFF2E0716B20BE /* QuestParityChapterProgress.swift */,
+				CAD9ADBF3BBE3503548088F8 /* QuestParityAdventureArtwork.swift */,
+				FAF815F1CF8F5FF8642B87F9 /* QuestParityOtomoBattle.swift */,
+				05BD85CAD39ACC4E642EA736 /* QuestParityQuizFinisherPresentation.swift */,
+				1B4D037C8A039ECA71226DD0 /* QuestParityChapterMapStore.swift */,
+				123538C4EFFC6C275448EB86 /* QuestParityMonsterCombo.swift */,
+				BD9B5A185AD56A887BAE2136 /* QuestParityQuizBattleEffects.swift */,
+				D0B39D816A3435A30AE6B633 /* QuestParityAdventureImageBackground.swift */,
+				55AE4CB8668B5EB077912380 /* QuestParityOtomoSkillEffects.swift */,
+				769A5EEB66E9D689D21D46C6 /* QuestParityChapterMapWorld.swift */,
+				79BC7E3361543BC1C5C5DE69 /* QuestParityChapterAdventureView.swift */,
+				172BCD4B235ABA1338A3E4C8 /* QuestParityAdventureEventSheet.swift */,
+				1105D25ABFAA69C8659EDA5B /* QuestParityChapterTwoAdventureView.swift */,
+				70461825AB7ED4C97E184496 /* QuestParityQuizMonsterMotion.swift */,
+				79E414AB75DEB17F67E6ACCB /* QuestParityReviewContinuationPlan.swift */,
+				C78779D5639D93EE80890089 /* QuestParityPaywallContext.swift */,
+				170F0BDF6C1D4BFFF5FD2BAA /* LoginBonusLimeMotions.swift */,
+				B95FA33FD8F84174715C5F98 /* LoginBonusLimeView.swift */,
+				D8558803BA45C3ADD1FE9CE3 /* QuestParityLearningBridge.swift */,
+				6BF7F0BC1276DAFFB7FCD388 /* QuestParityQuestionTermIntroduction.swift */,
+				628F0E1B7B2769FD53AF9DC2 /* QuestParityQuestionTermLookup.swift */,
+				194489FA4CD79B00CE54A5DD /* QuestParityQuestionTermText.swift */,
+				CF77043576699F046B8F0937 /* QuestParityQuestionCardView.swift */,
+				D52B0C8C5DA5DE991833BDE8 /* QuestParityNameRegistration.swift */,
+				EF49C0001B1FB8AB0077B635 /* QuestParityRuntime.swift */,
 				18C0D0012F6A000100000001 /* WeeklyLeagueService.swift in Sources */,
 				18C0D0012F6A000100000002 /* WeeklyLeagueView.swift in Sources */,
 				18C0D0012F6A000100000005 /* FriendManager.swift in Sources */,
@@ -690,12 +994,17 @@
 				18AA01022F9E000000IN0002 /* IntroOfferInfo.swift in Sources */,
 				182FF4DB2ED18CA0001DE74F /* PreView.swift in Sources */,
 				182FF4DC2ED18CA0001DE74F /* GachaView.swift in Sources */,
+				C69E0A5DA04442A580DF3198 /* GachaFiveDrawView.swift in Sources */,
+				54299D67204546F28C3C9E12 /* LimitedGachaView.swift in Sources */,
+				1D6D323BB2424C0C9488F588 /* GachaTransaction.swift in Sources */,
+				705CB632BA954E84B8529F8D /* LimitedGachaEvent.swift in Sources */,
 				181BFFA02F10F8ED0075C9BE /* UIComponentsUpdated.swift in Sources */,
 				182FF4DD2ED18CA0001DE74F /* RankingView.swift in Sources */,
 				182FF4DE2ED18CA0001DE74F /* SignUp.swift in Sources */,
 				182FF4DF2ED18CA0001DE74F /* TimerView.swift in Sources */,
 				182FF4E12ED18CA0001DE74F /* AuthManager.swift in Sources */,
 				18C0D0012F9A000100000003 /* GrowthAnalytics.swift in Sources */,
+				C583305D11584AE90D914CA1 /* LaunchDiagnostics.swift in Sources */,
 				182FF4E22ED18CA0001DE74F /* RewardView.swift in Sources */,
 				182FF4E32ED18CA0001DE74F /* PrivacyView.swift in Sources */,
 				182FF4E42ED18CA0001DE74F /* StoryView.swift in Sources */,
@@ -731,6 +1040,12 @@
 				182FF4FC2ED18CA0001DE74F /* InterstitialStory.swift in Sources */,
 				182FF4FD2ED18CA0001DE74F /* MekaGachaView.swift in Sources */,
 				182FF4FF2ED18CA0001DE74F /* RootView.swift in Sources */,
+				427BCE615A854843B95AE480,
+				CCB9E030AD5248139CD473EF,
+				FD8A1B83686C436094BB4791,
+				24AB165E1D664F4EBAD78543,
+				6EDFFA7D94194DA590842DE3,
+				2F426647622C4DF2BDA690A0,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -854,30 +1169,34 @@
 		260E441E2AB572DE00FBB487 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				INFOPLIST_KEY_NSSupportsLiveActivities = "YES";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = boki/boki.entitlements;
+
+				CODE_SIGN_ENTITLEMENTS = "boki/boki.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10.6;
+				CURRENT_PROJECT_VERSION = 10.12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"boki/Preview Content\"";
 				DEVELOPMENT_TEAM = F3XS565TSX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = boki/Info.plist;
+				BOKI_CRASHLYTICS_ENABLED = NO;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC",);
 				INFOPLIST_KEY_CFBundleDisplayName = "簿記クエスト";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.3;
+				MARKETING_VERSION = 10.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "Swift-Beginners-app.boki";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -890,30 +1209,35 @@
 		260E441F2AB572DE00FBB487 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				INFOPLIST_KEY_NSSupportsLiveActivities = "YES";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = boki/boki.entitlements;
+
+				CODE_SIGN_ENTITLEMENTS = "boki/boki.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10.6;
+				CURRENT_PROJECT_VERSION = 10.12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"boki/Preview Content\"";
 				DEVELOPMENT_TEAM = F3XS565TSX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = boki/Info.plist;
+				BOKI_CRASHLYTICS_ENABLED = NO;
+				"BOKI_CRASHLYTICS_ENABLED[sdk=iphoneos*]" = YES;
+				OTHER_LDFLAGS = ("$(inherited)", "-ObjC",);
 				INFOPLIST_KEY_CFBundleDisplayName = "簿記クエスト";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.3;
+				MARKETING_VERSION = 10.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "Swift-Beginners-app.boki";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -960,7 +1284,7 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 13.1.0;
+				minimumVersion = 13.11.0;
 			};
 		};
 		18209EF72F6045B800BFD12A /* XCRemoteSwiftPackageReference "AppVersionMonitorSwiftUI" */ = {
@@ -971,12 +1295,18 @@
 				minimumVersion = 0.1.1;
 			};
 		};
+		C5BE8619E8796D3A809E0E5A /* XCRemoteSwiftPackageReference "rive-ios" */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/rive-app/rive-ios"; requirement = {kind = exactVersion; version = 6.30.1; }; };
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		18209D582F5C889400BFD12A /* FirebaseMessaging */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FirebaseMessaging;
+		};
+		C583305D11584AE90D914CA4 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 18209EE92F6044BA00BFD12A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 		18209EEA2F6044BA00BFD12A /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -1017,7 +1347,49 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = FirebaseAuth;
 		};
+		22A9739955A57DC4BD557417 /* RiveRuntime */ = {isa = XCSwiftPackageProductDependency; package = C5BE8619E8796D3A809E0E5A; productName = RiveRuntime; };
 /* End XCSwiftPackageProductDependency section */
+/* Quest Streak integration */
+		62D5394F889A44FBB8C02A2C /* LimeStreakModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/LimeStreakModel.swift"; sourceTree = "<group>"; };
+		427BCE615A854843B95AE480 /* LimeStreakModel.swift in Sources */ = { isa = PBXBuildFile; fileRef = 62D5394F889A44FBB8C02A2C;  };
+		DFDB32C7DA99436F87E8E239 /* LimeStreakModel.swift in Sources */ = { isa = PBXBuildFile; fileRef = 62D5394F889A44FBB8C02A2C;  };
+		FBAEC4FD1BF2451D85197A4F /* LimeStreakAttributes.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/LimeStreakAttributes.swift"; sourceTree = "<group>"; };
+		CCB9E030AD5248139CD473EF /* LimeStreakAttributes.swift in Sources */ = { isa = PBXBuildFile; fileRef = FBAEC4FD1BF2451D85197A4F;  };
+		352AD2DC39E649DEAD6853BF /* LimeStreakAttributes.swift in Sources */ = { isa = PBXBuildFile; fileRef = FBAEC4FD1BF2451D85197A4F;  };
+		2C78E6C4222A40BDA9A87D05 /* LimeStreakViews.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/LimeStreakViews.swift"; sourceTree = "<group>"; };
+		FD8A1B83686C436094BB4791 /* LimeStreakViews.swift in Sources */ = { isa = PBXBuildFile; fileRef = 2C78E6C4222A40BDA9A87D05;  };
+		AB524C5791D447B7AEE050E4 /* LimeStreakViews.swift in Sources */ = { isa = PBXBuildFile; fileRef = 2C78E6C4222A40BDA9A87D05;  };
+		93A6D0C8D3044FF886E30F7E /* LimeStreakAssets.xcassets */ = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Shared/LimeStreakAssets.xcassets"; sourceTree = "<group>"; };
+		501AFF90B97840069E2A7BBF /* LimeStreakAssets in Resources */ = { isa = PBXBuildFile; fileRef = 93A6D0C8D3044FF886E30F7E;  };
+		F3363B4F83D14E3486DE59CC /* LimeStreakAssets in Resources */ = { isa = PBXBuildFile; fileRef = 93A6D0C8D3044FF886E30F7E;  };
+		45DFD4753F354116B8DCB096 /* LimeStreakService.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/LimeStreakService.swift"; sourceTree = "<group>"; };
+		24AB165E1D664F4EBAD78543 /* LimeStreakService.swift in Sources */ = { isa = PBXBuildFile; fileRef = 45DFD4753F354116B8DCB096;  };
+		17692A2B947043E2BCC685A0 /* LimeStreakSettingsView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/LimeStreakSettingsView.swift"; sourceTree = "<group>"; };
+		6EDFFA7D94194DA590842DE3 /* LimeStreakSettingsView.swift in Sources */ = { isa = PBXBuildFile; fileRef = 17692A2B947043E2BCC685A0;  };
+		FDC5D5C4001A4177A4308FB0 /* QuestStreakRoot.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/QuestStreakRoot.swift"; sourceTree = "<group>"; };
+		2F426647622C4DF2BDA690A0 /* QuestStreakRoot.swift in Sources */ = { isa = PBXBuildFile; fileRef = FDC5D5C4001A4177A4308FB0;  };
+		92B9328E0E564BB8902E114A /* LimeStreakWidgets.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Extension/LimeStreakWidgets.swift"; sourceTree = "<group>"; };
+		1B4470F3A9A246AFBFA8E558 /* LimeStreakWidgets.swift in Sources */ = { isa = PBXBuildFile; fileRef = 92B9328E0E564BB8902E114A;  };
+		8A8B620659D4412EAB4D8F45 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Extension/Info.plist"; sourceTree = "<group>"; };
+		BB05EC699B89462B8C926D65 /* PrivacyInfo.xcprivacy */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Extension/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		1D6F2B9069CD4E61A9664AA9 /* PrivacyInfo.xcprivacy in Resources */ = { isa = PBXBuildFile; fileRef = BB05EC699B89462B8C926D65;  };
+		E9961F44FB4D4231A06925C8 /* QuestStreak */ = { isa = PBXGroup; children = (62D5394F889A44FBB8C02A2C, FBAEC4FD1BF2451D85197A4F, 2C78E6C4222A40BDA9A87D05, 93A6D0C8D3044FF886E30F7E, 45DFD4753F354116B8DCB096, 17692A2B947043E2BCC685A0, FDC5D5C4001A4177A4308FB0, 92B9328E0E564BB8902E114A, 8A8B620659D4412EAB4D8F45, BB05EC699B89462B8C926D65,); path = QuestStreak; sourceTree = "<group>"; };
+		D4CCD6D75FE54810A0DE24DC /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (DFDB32C7DA99436F87E8E239, 352AD2DC39E649DEAD6853BF, AB524C5791D447B7AEE050E4, 1B4470F3A9A246AFBFA8E558,); runOnlyForDeploymentPostprocessing = 0; };
+		4525F361483F466881051896 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F3363B4F83D14E3486DE59CC, 1D6F2B9069CD4E61A9664AA9,); runOnlyForDeploymentPostprocessing = 0; };
+		5D4B6BDF991D4CAD98B86BEB /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5AE0162169F84DC9B4319B8B /* Debug */ = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; APPLICATION_EXTENSION_API_ONLY = "YES"; CODE_SIGN_STYLE = "Automatic"; CODE_SIGN_ENTITLEMENTS = "QuestStreak/Extension/LimeStreakWidgets.entitlements"; CURRENT_PROJECT_VERSION = "10.12"; MARKETING_VERSION = "10.9"; DEVELOPMENT_TEAM = "F3XS565TSX"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_FILE = "QuestStreak/Extension/Info.plist"; INFOPLIST_KEY_CFBundleDisplayName = "ライムの連続記録"; IPHONEOS_DEPLOYMENT_TARGET = "16.1"; PRODUCT_BUNDLE_IDENTIFIER = "Swift-Beginners-app.boki.LimeStreakWidgets"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = "YES"; SWIFT_VERSION = "5.0"; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTS_MACCATALYST = "NO"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG"; }; name = Debug; };
+		9AEC162071014971A4132D74 /* Release */ = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; APPLICATION_EXTENSION_API_ONLY = "YES"; CODE_SIGN_STYLE = "Automatic"; CODE_SIGN_ENTITLEMENTS = "QuestStreak/Extension/LimeStreakWidgets.entitlements"; CURRENT_PROJECT_VERSION = "10.12"; MARKETING_VERSION = "10.9"; DEVELOPMENT_TEAM = "F3XS565TSX"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_FILE = "QuestStreak/Extension/Info.plist"; INFOPLIST_KEY_CFBundleDisplayName = "ライムの連続記録"; IPHONEOS_DEPLOYMENT_TARGET = "16.1"; PRODUCT_BUNDLE_IDENTIFIER = "Swift-Beginners-app.boki.LimeStreakWidgets"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = "YES"; SWIFT_VERSION = "5.0"; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTS_MACCATALYST = "NO"; }; name = Release; };
+		B7FF82676EED417AB7140FD0 /* QuestStreak configuration */ = { isa = XCConfigurationList; buildConfigurations = (5AE0162169F84DC9B4319B8B, 9AEC162071014971A4132D74,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F89A05047A7B42EABBB9EDF3 /* LimeStreakWidgets.appex */ = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LimeStreakWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EF47A5DCD99747BE81102FA4 /* LimeStreakWidgets */ = { isa = PBXNativeTarget; buildConfigurationList = B7FF82676EED417AB7140FD0; buildPhases = (D4CCD6D75FE54810A0DE24DC, 4525F361483F466881051896, 5D4B6BDF991D4CAD98B86BEB,); buildRules = (); dependencies = (); name = LimeStreakWidgets; productName = LimeStreakWidgets; productReference = F89A05047A7B42EABBB9EDF3; productType = "com.apple.product-type.app-extension"; };
+		16551F48624546C3A5F77A68 /* LimeStreakWidgets.appex in Embed App Extensions */ = { isa = PBXBuildFile; fileRef = F89A05047A7B42EABBB9EDF3; settings = {ATTRIBUTES = (RemoveHeadersOnCopy,);}; };
+		32CFDA1499404A18AE087BB1 /* Embed App Extensions */ = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (16551F48624546C3A5F77A68,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		2B7F765BC5FD4D6EBF0A5E7D /* QuestStreak proxy */ = { isa = PBXContainerItemProxy; containerPortal = 260E44072AB572DC00FBB487; proxyType = 1; remoteGlobalIDString = EF47A5DCD99747BE81102FA4; remoteInfo = LimeStreakWidgets; };
+		FD1733BBE4D24DAD8C6B5C9B /* QuestStreak dependency */ = { isa = PBXTargetDependency; target = EF47A5DCD99747BE81102FA4; targetProxy = 2B7F765BC5FD4D6EBF0A5E7D; };
+
+		F5F712FEA52847EB81E352C7 /* PrivacyInfo.xcprivacy */ = { isa = PBXFileReference; lastKnownFileType = text.xml; path = "QuestStreak/App/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		8DB5BF19D334482AAC9E65FD /* PrivacyInfo.xcprivacy in Resources */ = { isa = PBXBuildFile; fileRef = F5F712FEA52847EB81E352C7; };
+
 	};
 	rootObject = 260E44072AB572DC00FBB487 /* Project object */;
 }

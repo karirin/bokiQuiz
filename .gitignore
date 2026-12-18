@@ -2,3 +2,15 @@ build/
 *.xcuserstate
 xcuserdata/
 .DS_Store
+quest-online/node_modules/
+quest-streak/node_modules/
+/quest-native-social/node_modules
+
+# Learning videos are published to Firebase Storage.
+*.mp4
+
+/learning-video-functions/node_modules/
+
+# Python bytecode from local scripts.
+__pycache__/
+*.pyc

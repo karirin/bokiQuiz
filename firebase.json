@@ -1,0 +1,56 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "functions": [
+    {
+      "source": "quest-online",
+      "codebase": "quest-online",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.log"
+      ]
+    },
+    {
+      "source": "quest-streak",
+      "codebase": "quest-streak",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.log"
+      ]
+    },
+    {
+      "source": "quest-native-social",
+      "codebase": "quest-native-social",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.log",
+        "release.inactive.json",
+        "README.md"
+      ]
+    },
+    {
+      "source": "learning-video-functions",
+      "codebase": "learning-video",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.log"
+      ]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "bucket": "bokiquiz.firebasestorage.app",
+    "rules": "storage.learning-videos.rules"
+  }
+}

@@ -90,13 +90,31 @@ enum GachaRarity: String, Codable {
     }
 }
 
-enum GachaMode {
+enum GachaMode: Equatable {
     case normal
     case rare
     case meka
     case guardian   // 四聖獣ガチャ
     case merchantGuild
     case vaultTreasure
+    case limited(LimitedGachaEvent)
+
+    var event: LimitedGachaEvent? {
+        if case let .limited(event) = self { return event }
+        return nil
+    }
+}
+
+extension LimitedGachaTier {
+    var rarity: GachaRarity {
+        switch self {
+        case .rare: return .godRare
+        case .superRare: return .godSuperRare
+        case .ultraRare: return .godUltraRare
+        case .legendRare: return .godLegendRare
+        case .highest: return .godMythicRare
+        }
+    }
 }
 
 class GachaManager {
@@ -122,6 +140,8 @@ class GachaManager {
 
     var gachaCost: Int {
         switch mode {
+        case .limited(let event):
+            return event.coinCost
         case .normal:
             return 300
         case .rare, .meka, .merchantGuild:
@@ -133,6 +153,11 @@ class GachaManager {
 
     private func setupItems() {
         switch mode {
+        case .limited(let event):
+            items = event.companions.map {
+                Item(name: $0.name, attack: $0.attack, health: $0.health,
+                     probability: $0.weight, rarity: $0.tier.rarity)
+            }
         case .normal:
             // 合計10000のウェイト。N 84%、R 15%、SR 0.9%、UR 0.1%。
             items = [
@@ -247,9 +272,14 @@ class GachaManager {
     }
 
     func drawGacha() -> Item? {
-        let totalProbability = items.map { $0.probability }.reduce(0, +)
-        let randomNumber = Int.random(in: 0..<totalProbability)
+        guard mode.event?.isActive(at: LimitedGachaEvent.now) != false else { return nil }
+        let totalProbability = items.reduce(0) { $0 + $1.probability }
+        guard totalProbability > 0 else { return nil }
+        return item(forRoll: Int.random(in: 0..<totalProbability))
+    }
 
+    func item(forRoll randomNumber: Int) -> Item? {
+        guard randomNumber >= 0 else { return nil }
         var accumulatedProbability = 0
         for item in items {
             accumulatedProbability += item.probability
@@ -258,7 +288,7 @@ class GachaManager {
             }
         }
 
-        return items.first
+        return nil
     }
 }
 
@@ -429,6 +459,8 @@ struct GachaLobbyScreen: View {
     let ticketCount: Int
     let userMoney: Int
     let cost: Int
+    var isLoadingResources: Bool = false
+    var isDrawing: Bool = false
     let isDrawEnabled: Bool
     let rewardLoaded: Bool
     let catalogItems: [GachaManager.Item]
@@ -437,6 +469,12 @@ struct GachaLobbyScreen: View {
     let onDraw: () -> Void
     let onTicketDraw: () -> Void
     let onRewardAd: () -> Void
+    var event: LimitedGachaEvent? = nil
+    var eventDate = Date()
+    var onDrawFive: (() -> Void)? = nil
+
+    @State private var ratesEvent: LimitedGachaEvent?
+    private var isOpen: Bool { event?.isActive(at: eventDate) != false }
 
     @ObservedObject private var authManager = AuthManager.shared
     @State private var showCatalogSheet = false
@@ -455,7 +493,8 @@ struct GachaLobbyScreen: View {
 
     /// 既存の各ガチャのテーマ色（召喚陣の奥にごく薄く敷く）。
     private var themeColor: Color {
-        lineupEntry?.themeColors.first ?? ticketType?.accentColor ?? GachaTheme.gold
+        if let event { return Color(hex: event.accentHex) }
+        return lineupEntry?.themeColors.first ?? ticketType?.accentColor ?? GachaTheme.gold
     }
 
     private var catalogEntries: [GachaCatalogEntry] {
@@ -478,14 +517,45 @@ struct GachaLobbyScreen: View {
                 headerView
                 titleView
                     .padding(.top, 4)
+                if let event {
+                    LimitedGachaPeriodBanner(event: event, now: eventDate)
+                }
                 stageView
                 catalogButton
-                drawButton
-                    .padding(.top, 4)
+                if let event {
+                    Button("提供割合") { ratesEvent = event }
+                        .font(.subheadline.bold())
+                        .foregroundStyle(GachaTheme.goldLight)
+                        .frame(minHeight: 44)
+                }
+                if isOpen {
+                    drawButton.padding(.top, 4)
+                    if let onDrawFive {
+                        Button(action: onDrawFive) {
+                            VStack(spacing: 3) {
+                                Text("5連召喚").font(GachaFont.display(22))
+                                Text("\((cost * 5).formatted())コイン ／ 5回")
+                                    .font(.caption.bold())
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 64)
+                            .foregroundStyle(GachaTheme.goldLight)
+                            .background(GachaTheme.surface, in: RoundedRectangle(cornerRadius: GachaTheme.cornerRadius))
+                            .overlay(RoundedRectangle(cornerRadius: GachaTheme.cornerRadius).stroke(themeColor))
+                        }
+                        .buttonStyle(ScaleButtonStyle())
+                        .disabled(!canTapDrawButton)
+                        .accessibilityIdentifier("limited-gacha-five")
+                    }
+                }
                 if let ticketType {
                     ticketButton(for: ticketType)
                 }
                 utilityButtons
+                if authManager.pendingQuizRewardCount > 0 {
+                    Text("獲得した報酬を保存待ちです。通信が戻ると残高に反映します。")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
+                }
             }
             .frame(maxWidth: 560)
             .padding(.horizontal, 16)
@@ -497,6 +567,7 @@ struct GachaLobbyScreen: View {
             // 背景だけをセーフエリア外へ広げ、ヘッダーは安全領域内に保つ。
             backgroundView
         }
+        .sheet(item: $ratesEvent) { LimitedGachaRates(event: $0) }
         .sheet(isPresented: $showCatalogSheet) {
             GachaCatalogSheet(
                 gachaTitle: gachaTitle,
@@ -745,7 +816,7 @@ struct GachaLobbyScreen: View {
 
     /// コイン不足時も押せるようにして、追加方法を案内する。
     private var canTapDrawButton: Bool {
-        isDrawEnabled || userMoney < cost
+        isOpen && !isDrawing && !isLoadingResources && (isDrawEnabled || userMoney < cost)
     }
 
     private var drawButton: some View {
@@ -758,7 +829,7 @@ struct GachaLobbyScreen: View {
             }
         }) {
             VStack(spacing: 3) {
-                Text("召喚する")
+                Text(isDrawing ? "召喚を確定中…" : (isLoadingResources ? "残高を確認中…" : "召喚する"))
                     .font(GachaFont.display(24, relativeTo: .title))
                     .tracking(24 * 0.3)
                     // tracking は末尾にも付くので、左にも同じ幅を足して中央に揃える
@@ -1497,6 +1568,9 @@ struct GachaView: View {
     @State private var gachaManager = GachaManager(mode: .normal)
 
     @State private var userMoney: Int = 0
+    @State private var isDrawing = false
+    @State private var isLoadingBalance = true
+    @State private var hasLoadedBalance = false
     @State private var isGachaButtonDisabled: Bool = false
     @State private var obtainedRareItem: GachaManager.Item?
     @State private var obtainedItem: GachaManager.Item?
@@ -1515,6 +1589,8 @@ struct GachaView: View {
     @State private var showRewardAlert: Bool = false
     @State private var showTicketErrorAlert: Bool = false
     @State private var ticketErrorMessage: String = ""
+    @State private var coinReadRequestID = UUID()
+    @State private var coinReadError: String?
 
     @ObservedObject var audioManager = AudioManager.shared
     @StateObject var reward = Reward()
@@ -1562,6 +1638,9 @@ struct GachaView: View {
                 CoinModalView(audioManager: audioManager, isPresented: $showCoinModal)
             }
         }
+        .modifier(CoinBalanceStatusModifier(error: $coinReadError, reload: refreshPlayerResources))
+        .interactiveSwipeBackEnabled(!isDrawing && !showAnimation && !showCoinModal,
+                                     onBack: { presentationMode.wrappedValue.dismiss() })
         .onAppear {
             refreshPlayerResources()
             reward.LoadReward()
@@ -1572,6 +1651,7 @@ struct GachaView: View {
                     showAnimation = false
                     obtainedItem = obtainedRareItem
                     showResult = true
+                    isDrawing = false
                     fetchUserMoney()
                 }
             }
@@ -1598,8 +1678,9 @@ struct GachaView: View {
                 refreshPlayerResources()
             }
         }
-        .alert("チケットを使えません", isPresented: $showTicketErrorAlert) {
-            Button("OK") {}
+        .alert("ガチャを引けません", isPresented: $showTicketErrorAlert) {
+            Button("残高を再取得") { refreshPlayerResources() }
+            Button("閉じる", role: .cancel) {}
         } message: {
             Text(ticketErrorMessage)
         }
@@ -1618,6 +1699,10 @@ struct GachaView: View {
         .onChange(of: showCoinModal) { _ in
             refreshPlayerResources()
         }
+        .onChange(of: authManager.money) { money in
+            userMoney = money
+            isGachaButtonDisabled = money >= gachaManager.gachaCost
+        }
     }
 
     private var gachaMainView: some View {
@@ -1629,7 +1714,9 @@ struct GachaView: View {
             ticketCount: authManager.normalGachaTicketCount,
             userMoney: userMoney,
             cost: gachaManager.gachaCost,
-            isDrawEnabled: isGachaButtonDisabled,
+            isLoadingResources: isLoadingBalance || !hasLoadedBalance,
+            isDrawing: isDrawing,
+            isDrawEnabled: isGachaButtonDisabled && !isDrawing,
             rewardLoaded: reward.rewardLoaded,
             catalogItems: gachaManager.catalogItems,
             onBack: {
@@ -1676,8 +1763,11 @@ struct GachaView: View {
         ticketType: InventoryItemType? = nil,
         resetResult: Bool = true
     ) {
+        guard !isDrawing, !isLoadingBalance, hasLoadedBalance else { return }
+        isDrawing = true
         gachaManager.shuffleItems()
         guard let item = gachaManager.drawGacha() else {
+            isDrawing = false
             ticketErrorMessage = "ガチャ結果を取得できませんでした。"
             showTicketErrorAlert = true
             return
@@ -1697,12 +1787,9 @@ struct GachaView: View {
             ticketType: ticketType
         ) { success in
             guard success else {
-                if ticketType == nil {
-                    showUnCoinModal = true
-                } else {
-                    ticketErrorMessage = "チケットの消費またはおともの保存に失敗しました。"
-                    showTicketErrorAlert = true
-                }
+                isDrawing = false
+                ticketErrorMessage = "ガチャを確定できませんでした。通信状態と残高を確認して、もう一度お試しください。"
+                showTicketErrorAlert = true
                 refreshPlayerResources()
                 return
             }
@@ -1723,11 +1810,23 @@ struct GachaView: View {
     }
 
     private func fetchUserMoney() {
-        authManager.getUserMoney { money in
-            self.userMoney = money
-            // ボタンの有効/無効を更新（コストに応じて）
-            let cost = gachaManager.gachaCost
-            isGachaButtonDisabled = money >= cost
+        let requestID = UUID()
+        coinReadRequestID = requestID
+        isLoadingBalance = true
+        authManager.loadUserMoney { result in
+            guard requestID == coinReadRequestID else { return }
+            isLoadingBalance = false
+            switch result {
+            case .success(let money):
+                hasLoadedBalance = true
+                coinReadError = nil
+                userMoney = money
+                isGachaButtonDisabled = money >= gachaManager.gachaCost
+            case .failure:
+                hasLoadedBalance = false
+                isGachaButtonDisabled = false
+                coinReadError = "コイン残高を取得できませんでした。通信状態を確認して、再読み込みしてください。"
+            }
         }
     }
 
@@ -1784,31 +1883,38 @@ struct ThemedGachaView: View {
     @ObservedObject private var audioManager = AudioManager.shared
     @StateObject private var reward = Reward()
     @State private var userMoney = 0
+    @State private var isLoadingBalance = true
+    @State private var hasLoadedBalance = false
     @State private var isDrawing = false
-    @State private var drawnItem: GachaManager.Item?
-    @State private var drawnIsNew = false
+    @StateObject private var clock = LimitedGachaClock()
+    @State private var rewards: [GachaFiveReward] = []
+    @State private var requiredCoins = 0
     @State private var showAnimation = false
     @State private var showResult = false
     @State private var showCoinModal = false
     @State private var showInsufficientCoins = false
     @State private var errorMessage: String?
+    @State private var coinReadRequestID = UUID()
+    @State private var coinReadError: String?
 
     private var manager: GachaManager { GachaManager(mode: mode) }
     private var isMerchant: Bool {
         if case .merchantGuild = mode { return true }
         return false
     }
-    private var title: String { isMerchant ? "商人ギルドガチャ" : "金庫の秘宝ガチャ" }
+    private var title: String { mode.event?.title ?? (isMerchant ? "商人ギルドガチャ" : "金庫の秘宝ガチャ") }
+    private var isOpen: Bool { mode.event?.isActive(at: clock.now) != false }
 
     var body: some View {
         ZStack {
-            if showResult {
+            if showResult, rewards.count == 5 {
+                GachaFiveResultView(rewards: rewards, onClose: closeResult, cost: manager.gachaCost * 5,
+                                    onRetry: isOpen ? drawFive : nil)
+            } else if showResult, let reward = rewards.first {
                 GachaResultView(
-                    item: drawnItem,
-                    gachaCost: manager.gachaCost,
-                    onClose: { showResult = false; drawnItem = nil },
-                    onPlayAgain: draw,
-                    isNew: drawnIsNew
+                    item: reward.item, gachaCost: manager.gachaCost,
+                    onClose: closeResult, onPlayAgain: draw,
+                    isNew: reward.isNew, canPlayAgain: isOpen
                 )
             } else {
                 GachaLobbyScreen(
@@ -1819,6 +1925,8 @@ struct ThemedGachaView: View {
                     ticketCount: 0,
                     userMoney: userMoney,
                     cost: manager.gachaCost,
+                    isLoadingResources: isLoadingBalance || !hasLoadedBalance,
+                    isDrawing: isDrawing,
                     isDrawEnabled: userMoney >= manager.gachaCost && !isDrawing,
                     rewardLoaded: reward.rewardLoaded,
                     catalogItems: manager.catalogItems,
@@ -1826,19 +1934,30 @@ struct ThemedGachaView: View {
                     onCoinTap: { showCoinModal = true },
                     onDraw: draw,
                     onTicketDraw: {},
-                    onRewardAd: { if reward.rewardLoaded { reward.ShowReward() } }
+                    onRewardAd: { if reward.rewardLoaded { reward.ShowReward() } },
+                    event: mode.event, eventDate: clock.now,
+                    onDrawFive: mode.event == nil ? nil : drawFive
                 )
+            }
+            if isDrawing {
+                Color.black.opacity(0.4).ignoresSafeArea()
+                ProgressView("召喚を確定中…").tint(.white).foregroundStyle(.white)
             }
             if showCoinModal {
                 CoinModalView(audioManager: audioManager, isPresented: $showCoinModal)
             }
         }
+        .allowsHitTesting(!isDrawing)
+        .modifier(LimitedGachaRefreshModifier(clock: clock))
+        .modifier(CoinBalanceStatusModifier(error: $coinReadError, reload: refreshMoney))
+        .interactiveSwipeBackEnabled(!showAnimation && !isDrawing, onBack: { dismiss() })
         .navigationBarBackButtonHidden(true)
         .onAppear {
             refreshMoney()
             reward.LoadReward()
         }
         .onChange(of: showCoinModal) { _ in refreshMoney() }
+        .onChange(of: authManager.money) { userMoney = $0 }
         .onChange(of: reward.rewardEarned) { earned in
             if earned {
                 refreshMoney()
@@ -1853,15 +1972,13 @@ struct ThemedGachaView: View {
             .disabled(!reward.rewardLoaded)
             Button("キャンセル", role: .cancel) {}
         } message: {
-            Text("召喚には\(manager.gachaCost.formatted())コインが必要です。あと\(max(manager.gachaCost - userMoney, 0).formatted())コイン不足しています。")
+            Text("召喚には\(requiredCoins.formatted())コインが必要です。あと\(max(requiredCoins - userMoney, 0).formatted())コイン不足しています。")
         }
         .fullScreenCover(isPresented: $showAnimation) {
-            if let rarity = drawnItem?.rarity {
-                GachaAnimationView(rarity: rarity, item: drawnItem) {
-                    showAnimation = false
-                    showResult = true
-                    refreshMoney()
-                }
+            if rewards.count == 5 {
+                GachaFiveAnimationView(rewards: rewards, onComplete: finishAnimation)
+            } else if let item = rewards.first?.item {
+                GachaAnimationView(rarity: item.rarity, item: item, onFinished: finishAnimation)
             }
         }
         .alert("ガチャを引けません", isPresented: Binding(
@@ -1875,31 +1992,70 @@ struct ThemedGachaView: View {
     }
 
     private func refreshMoney() {
-        authManager.getUserMoney { userMoney = $0 }
+        let requestID = UUID()
+        coinReadRequestID = requestID
+        isLoadingBalance = true
+        authManager.loadUserMoney { result in
+            guard requestID == coinReadRequestID else { return }
+            isLoadingBalance = false
+            switch result {
+            case .success(let money):
+                hasLoadedBalance = true
+                coinReadError = nil
+                userMoney = money
+            case .failure:
+                hasLoadedBalance = false
+                coinReadError = "コイン残高を取得できませんでした。通信状態を確認して、再読み込みしてください。"
+            }
+        }
     }
 
-    private func draw() {
-        guard !isDrawing else { return }
+    private func closeResult() {
+        showResult = false
+        rewards = []
+    }
+
+    private func finishAnimation() {
+        showAnimation = false
+        showResult = true
+        clock.refresh()
+        refreshMoney()
+    }
+
+    private func draw() { submitDraw(count: 1) }
+    private func drawFive() { submitDraw(count: 5) }
+
+    private func submitDraw(count: Int) {
+        guard !isDrawing, !showAnimation, !isLoadingBalance, hasLoadedBalance else { return }
         let gacha = manager
-        guard userMoney >= gacha.gachaCost else {
+        let cost = gacha.gachaCost * count
+        guard mode.event?.isActive(at: LimitedGachaEvent.now) != false else {
+            clock.refresh()
+            errorMessage = "開催期間が終了しました。"
+            return
+        }
+        guard userMoney >= cost else {
+            requiredCoins = cost
             showInsufficientCoins = true
             return
         }
-        guard let item = gacha.drawGacha() else { return }
+        let items = (0..<count).compactMap { _ in gacha.drawGacha() }
+        guard items.count == count else { clock.refresh(); return }
         isDrawing = true
-        let isNew = !authManager.avatars.contains { $0.name == item.name }
-        let avatar = Avatar(name: item.name, attack: item.attack, health: item.health, usedFlag: 0, count: 1)
-        authManager.commitGachaResult(avatar: avatar, coinCost: gacha.gachaCost) { success in
+        let pending = GachaFiveReward.make(items: items, ownedNames: Set(authManager.avatars.map(\.name)))
+        let avatars = items.map { Avatar(name: $0.name, attack: $0.attack, health: $0.health, usedFlag: 0, count: 1) }
+        authManager.commitGachaResults(avatars: avatars, coinCost: cost, limitedEvent: mode.event) { success in
             isDrawing = false
             refreshMoney()
             guard success else {
-                errorMessage = "コインの消費またはおともの保存に失敗しました。"
+                clock.refresh()
+                errorMessage = isOpen ? "残高と通信状態を確認して、もう一度お試しください。" : "開催期間が終了しました。"
                 return
             }
             audioManager.playSound()
-            authManager.recordGachaUsed()
-            drawnItem = item
-            drawnIsNew = isNew
+            authManager.recordGachaUsed(count: count)
+            authManager.fetchAvatars { authManager.recordAvatarObtained() }
+            rewards = pending
             showResult = false
             showAnimation = true
         }
@@ -2400,6 +2556,7 @@ struct GachaResultView: View {
     let onPlayAgain: () -> Void
     /// 初めて手に入れたおともなら true（抽選前の所持状態で呼び出し側が判定する）。
     var isNew: Bool = false
+    var canPlayAgain: Bool = true
 
     @State private var showContent: Bool = false
     @State private var raysRotation: Double = 0
@@ -2624,6 +2781,8 @@ struct GachaResultView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(ScaleButtonStyle())
+            .disabled(!canPlayAgain)
+            .opacity(canPlayAgain ? 1 : 0.45)
             .accessibilityLabel("もう一度召喚、\(gachaCost)コイン")
 
             // 確認

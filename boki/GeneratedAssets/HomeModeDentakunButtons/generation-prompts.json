@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-12",
+  "mode": "Built-in image_gen",
+  "assets": [
+    {
+      "path": "Assets.xcassets/HomeDungeonButtonLandscapeV2.imageset/HomeDungeonButtonLandscapeV2.png",
+      "prompt": "Use case: precise-object-edit. Asset type: existing Japanese iOS game home button PNG. Image 1 is the edit target. Image 2 is the exact character identity reference 電太くん (Dentakun), the friendly orange calculator mascot. Replace ONLY the green slime character on the right of image 1 with this orange calculator mascot, redrawing it in the existing polished hand-painted fantasy illustration style. Preserve its orange rounded rectangular calculator body, two huge round white eyes with dark rims, friendly smile, pink cheeks, four-by-four ivory keypad with coral-red top-left key, small orange arms and feet. Keep it in the same right-side region, fully contained above the title plaque with no overlaps on text, recognizably a calculator, no animal ears, no slime tail, no hat or beard, no new props. Preserve all other original art, scene, border shape, proportions, and text with maximal fidelity. Same 1728 by 910 landscape canvas and transparent area outside the rounded button. Actual transparent alpha outside the border; no solid background. Keep the blue crystal dungeon cave, treasure chest, coins, torches, green leaves and stone border. Keep exact Japanese title \"ダンジョン\" unchanged and sharp. Match cool blue cave lighting on the orange mascot. Output exactly one complete button."
+    },
+    {
+      "path": "Assets.xcassets/HomeTrainingButtonLandscapeV2.imageset/HomeTrainingButtonLandscapeV2.png",
+      "prompt": "Use case: precise-object-edit. Asset type: existing Japanese iOS game home button PNG. Image 1 is the edit target. Image 2 is the exact character identity reference 電太くん (Dentakun), the friendly orange calculator mascot. Replace ONLY the green slime character on the right of image 1 with this orange calculator mascot, redrawing it in the existing polished hand-painted fantasy illustration style. Preserve its orange rounded rectangular calculator body, two huge round white eyes with dark rims, friendly smile, pink cheeks, four-by-four ivory keypad with coral-red top-left key, small orange arms and feet. Keep it in the same right-side region, fully contained above the title plaque with no overlaps on text, recognizably a calculator, no animal ears, no slime tail, no hat or beard, no new props. Preserve all other original art, scene, border shape, proportions, and text with maximal fidelity. Same 1728 by 910 landscape canvas and transparent area outside the rounded button. Actual transparent alpha outside the border; no solid background. Keep the warm golden library, open book, rolled scroll, star wand, lantern, green leaves, red tablecloth and stone border. Keep exact Japanese title \"学習モード\" unchanged and sharp. Match warm lantern lighting on the orange mascot. Output exactly one complete button."
+    }
+  ]
+}

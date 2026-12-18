@@ -33,7 +33,7 @@ struct InitialLearningPreview: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "EEF4FF").ignoresSafeArea()
+            SlimeLoadingTheme.background.ignoresSafeArea()
             switch phase {
             case 0:
                 TutorialModalView(onStartPractice: { phase = 1 }, onSkip: {
@@ -70,7 +70,7 @@ struct InitialLearningPreview: View {
                 }
             case 2:
                 InitialPracticeCompletionView(correctCount: correctCount, questionCount: 3,
-                    plan: plan, onContinue: { phase = 3 }, continueTitle: "次へ進む")
+                    plan: plan, hour: $hour, onEnable: { phase = 4 }, onSkip: { phase = 5 })
             case 3:
                 ChangeNameView(
                     isPresented: Binding(get: { phase == 3 }, set: { if !$0 { phase = phaseAfterNameRegistration } }),
@@ -79,16 +79,14 @@ struct InitialLearningPreview: View {
                     saveName: { _, completion in completion(true) }
                 )
             case 4:
-                FirstLearningReminderCard(plan: plan, hour: $hour, isRequesting: false,
-                    canEnableNotifications: true, errorMessage: nil,
-                    onEnable: { phase = 5 }, onSkip: { phase = 5 })
+                InitialReminderConfirmationView(plan: plan, hour: hour, onHome: { phase = 5 })
             default:
                 VStack(spacing: 22) {
-                    Image("ネッキー").resizable().scaledToFit().frame(height: 150)
+                    Image("ReviewSageDentakun").resizable().scaledToFit().frame(height: 150)
                     Text("今日はここまで。\n明日も少しずつ学ぼう！").font(.title2.bold()).multilineTextAlignment(.center)
                     Text("確認用プレビュー：学習記録・通知は送信しません").font(.footnote).foregroundStyle(.secondary)
                     Button("最初からもう一度", action: restart)
-                        .buttonStyle(FirstLearningButtonStyle())
+                        .buttonStyle(QuestParityLimeOnboardingButtonStyle())
                         .accessibilityIdentifier("onboarding.preview.restartFromEnd")
                 }.padding(24)
             }
@@ -106,14 +104,14 @@ struct InitialLearningPreview: View {
                 }
                 .font(.subheadline)
                 .padding(.horizontal, 20).frame(minHeight: 48)
-                .background(Color(hex: "EEF4FF"))
+                .background(SlimeLoadingTheme.background)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Text("初回学習の操作プレビュー")
                 .font(.system(size: 10)).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity).padding(.vertical, 3)
-                .background(Color(hex: "EEF4FF"))
+                .background(SlimeLoadingTheme.background)
         }
         .preferredColorScheme(.light)
     }

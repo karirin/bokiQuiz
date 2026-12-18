@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import FirebaseDatabase
+import FirebaseAuth
 
 final class WeeklyLeagueViewModel: ObservableObject {
     @Published var isLoading = true
@@ -2940,3 +2941,269 @@ struct WeeklyLeague_Rules_Previews: PreviewProvider {
     }
 }
 #endif
+
+// MARK: - Existing weekly league records; loading never joins or finalizes a season
+
+struct WeeklyLeagueLegacySnapshot {
+    var membership: WeeklyLeagueMembership?
+    var results: [WeeklyLeagueResult] = []
+    var battles: [BattleSummary] = []
+    var hasExistingContent: Bool {
+        membership != nil || results.contains(where: { !$0.rewardClaimed })
+            || battles.contains(where: { $0.status == "challenger_playing" || $0.status == "waiting_opponent" })
+    }
+    var hasAnyRecords: Bool { membership != nil || !results.isEmpty || !battles.isEmpty }
+
+    static func safeKey(_ value: String) -> Bool {
+        !value.isEmpty && value.utf8.count <= 200 && !value.contains(where: { ".#$[]/".contains($0) })
+            && !value.unicodeScalars.contains(where: { $0.value <= 0x1f || $0.value == 0x7f })
+    }
+    static func membership(from profile: [String: Any]) -> WeeklyLeagueMembership? {
+        guard let season = profile["currentSeasonId"] as? String, safeKey(season),
+              let group = profile["currentGroupId"] as? String, safeKey(group),
+              let tier = WeeklyLeagueTier(rawValue: profile["currentTier"] as? String ?? "") else { return nil }
+        return .init(seasonId: season, groupId: group, tier: tier)
+    }
+    static func belongs(_ battle: BattleSummary, to uid: String) -> Bool {
+        battle.challenger.uid == uid || battle.opponent?.uid == uid
+    }
+    static func resumeSession(for battle: BattleSummary, owner: String) -> BattlePlaySession? {
+        guard belongs(battle, to: owner), let opponent = battle.opponent else { return nil }
+        let role: BattleSummary.Role
+        let player: BattlePlayerInfo
+        let rival: BattlePlayerInfo
+        if battle.challenger.uid == owner, battle.status == "challenger_playing" {
+            role = .challenger; player = battle.challenger; rival = opponent
+        } else if opponent.uid == owner, battle.status == "waiting_opponent" {
+            role = .opponent; player = opponent; rival = battle.challenger
+        } else { return nil }
+        return .init(battleId: battle.id, questions: battle.questions, role: role, player: player, opponent: rival,
+            category: BattleCategory(rawValue: battle.category)?.displayName ?? battle.category)
+    }
+}
+
+@MainActor final class WeeklyLeagueLegacyInbox: ObservableObject {
+    @Published private(set) var owner: String?
+    @Published private(set) var snapshot = WeeklyLeagueLegacySnapshot()
+    @Published private(set) var isLoading = false
+    @Published private(set) var claimingSeason: String?
+    @Published private(set) var errorMessage: String?
+    private var requestID = UUID()
+
+    var hasExistingContent: Bool {
+        guard let owner, owns(owner) else { return false }
+        return snapshot.hasExistingContent || errorMessage != nil
+    }
+    var isCurrentOwner: Bool {
+        guard let owner else { return false }
+        return owns(owner)
+    }
+    private func owns(_ uid: String) -> Bool {
+        AuthManager.shared.currentUserId == uid && Auth.auth().currentUser?.uid == uid
+    }
+    private func ownData(_ collection: String, uid: String) async throws -> DataSnapshot {
+        guard owns(uid) else { throw WeeklyLeagueLegacyError.accountChanged }
+        try Task.checkCancellation()
+        let value = try await Database.database().reference().child(collection).child(uid).getData()
+        guard owns(uid) else { throw WeeklyLeagueLegacyError.accountChanged }
+        try Task.checkCancellation()
+        return value
+    }
+    func reload(owner uid: String?) async {
+        if owner != uid {
+            requestID = UUID(); owner = uid; snapshot = .init(); claimingSeason = nil; errorMessage = nil
+            isLoading = false
+        }
+        guard let uid, owns(uid) else { return }
+        guard !isLoading else { return }
+        let attempt = UUID(); requestID = attempt; isLoading = true; errorMessage = nil
+        defer { if requestID == attempt { isLoading = false } }
+        do {
+            let profile = try await ownData("leagueProfiles", uid: uid)
+            let results = try await ownData("leagueResults", uid: uid)
+            let indexes = try await ownData("userBattles", uid: uid)
+            var next = WeeklyLeagueLegacySnapshot()
+            next.membership = WeeklyLeagueLegacySnapshot.membership(from: profile.value as? [String: Any] ?? [:])
+            next.results = results.children.compactMap { $0 as? DataSnapshot }.compactMap { item in
+                guard WeeklyLeagueLegacySnapshot.safeKey(item.key),
+                      let result = WeeklyLeagueService.shared.existingFinalizedResult(from: item, seasonId: item.key),
+                      result.rewardCoins >= 0, result.rank >= 0 else { return nil }
+                return result
+            }.sorted { lhs, rhs in
+                if lhs.rewardClaimed != rhs.rewardClaimed { return !lhs.rewardClaimed }
+                return lhs.seasonId > rhs.seasonId
+            }
+            var ids = Set(indexes.children.compactMap { ($0 as? DataSnapshot)?.key }.filter(WeeklyLeagueLegacySnapshot.safeKey))
+            if let local = BattlePlayProgressStore.load(for: uid), local.userId == uid,
+               WeeklyLeagueLegacySnapshot.safeKey(local.session.battleId) { ids.insert(local.session.battleId) }
+            for id in ids.sorted() {
+                guard owns(uid) else { throw WeeklyLeagueLegacyError.accountChanged }
+                try Task.checkCancellation()
+                let item = try await Database.database().reference().child("battles").child(id).getData()
+                guard owns(uid) else { throw WeeklyLeagueLegacyError.accountChanged }
+                guard let battle = BattleManager.shared.existingLegacyBattle(id: id, value: item.value as? [String: Any]),
+                      WeeklyLeagueLegacySnapshot.belongs(battle, to: uid),
+                      ["challenger_playing", "waiting_opponent", "finished"].contains(battle.status) else { continue }
+                next.battles.append(battle)
+            }
+            next.battles.sort { $0.createdAt > $1.createdAt }
+            guard owns(uid), requestID == attempt else { return }
+            try Task.checkCancellation()
+            snapshot = next
+        } catch is CancellationError { }
+        catch {
+            guard owns(uid), requestID == attempt else { return }
+            errorMessage = error.localizedDescription
+        }
+    }
+    func claim(_ result: WeeklyLeagueResult, completion: @escaping (Bool) -> Void) {
+        guard let uid = owner, owns(uid), claimingSeason == nil,
+              snapshot.results.contains(where: { $0 == result && !$0.rewardClaimed }) else {
+            completion(false); return
+        }
+        claimingSeason = result.seasonId; errorMessage = nil
+        WeeklyLeagueService.shared.claimReward(result, userId: uid) { outcome in
+            Task { @MainActor in
+                guard self.owner == uid, self.owns(uid) else { completion(false); return }
+                self.claimingSeason = nil
+                switch outcome {
+                case .success:
+                    if let index = self.snapshot.results.firstIndex(where: { $0.id == result.id }) {
+                        self.snapshot.results[index].rewardClaimed = true
+                    }
+                    AuthManager.shared.getUserMoney { money in
+                        guard self.owner == uid, self.owns(uid) else { return }
+                        AuthManager.shared.money = money
+                    }
+                    completion(true)
+                case .failure(let error): self.errorMessage = error.localizedDescription; completion(false)
+                }
+            }
+        }
+    }
+}
+
+enum WeeklyLeagueLegacyError: LocalizedError {
+    case accountChanged
+    var errorDescription: String? { "ログイン情報が変わりました。画面を開き直してください。" }
+}
+
+struct WeeklyLeagueLegacyResultsView: View {
+    @ObservedObject var model: WeeklyLeagueLegacyInbox
+    let notificationLaunch: WeeklyLeagueNotificationLaunch?
+    @ObservedObject private var auth = AuthManager.shared
+    @State private var selectedResult: WeeklyLeagueResult?
+    @State private var battleSession: BattlePlaySession?
+    @State private var battleResult: BattleSummary?
+    @State private var didHandleNotification = false
+    @State private var showsInvitations = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if !model.isCurrentOwner || model.isLoading && !model.snapshot.hasAnyRecords {
+                    SocialSkeletonList(count: 2)
+                } else {
+                    if let error = model.errorMessage {
+                        SocialErrorState(theme: .battle, title: "結果を読み込めませんでした", message: error) {
+                            Task { await model.reload(owner: auth.currentUserId) }
+                        }
+                    }
+                    if let membership = model.snapshot.membership {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("参加済みのシーズン").font(.headline)
+                            Text("\(membership.seasonId) · \(membership.tier.displayName)")
+                            if !model.snapshot.results.contains(where: { $0.seasonId == membership.seasonId }) {
+                                Text("このシーズンの結果はまだ確定していません").font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }.padding().background(.background, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    ForEach(model.snapshot.results) { result in
+                        Button { selectedResult = result } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(result.seasonId).font(.headline)
+                                    Text("\(result.rank)位 · \(result.score)ポイント").font(.subheadline)
+                                }
+                                Spacer()
+                                Label(result.rewardClaimed ? "受取済み" : "未受取", systemImage: result.rewardClaimed ? "checkmark.circle" : "gift")
+                                Image(systemName: "chevron.right")
+                            }.padding().background(.background, in: RoundedRectangle(cornerRadius: 14))
+                        }.buttonStyle(.plain)
+                    }
+                    ForEach(model.snapshot.battles) { battle in
+                        Button { open(battle) } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(battle.status == "finished" ? "対戦結果" : "参加済みの対戦").font(.headline)
+                                    Text(battle.challenger.name + " / " + (battle.opponent?.name ?? "—")).font(.subheadline)
+                                }
+                                Spacer()
+                                Text(battle.status == "finished" ? "結果を見る" : (WeeklyLeagueLegacySnapshot.resumeSession(for: battle, owner: auth.currentUserId ?? "") == nil ? "回答待ち" : "再開する"))
+                            }.padding().background(.background, in: RoundedRectangle(cornerRadius: 14))
+                        }.buttonStyle(.plain)
+                    }
+                    if !model.isLoading && !model.snapshot.hasAnyRecords && model.errorMessage == nil {
+                        SocialEmptyState(theme: .battle, icon: "clock.arrow.circlepath", title: "旧週間リーグの記録はありません", message: "参加済みのシーズンと受け取れる報酬を表示します")
+                    }
+                }
+            }.padding(16)
+        }
+        .socialScreen(.battle)
+        .navigationTitle("旧週間リーグの結果")
+        .navigationBarTitleDisplayMode(.inline)
+        .appNavigationBackButton()
+        .refreshable { await model.reload(owner: auth.currentUserId) }
+        .task(id: auth.currentUserId) { await model.reload(owner: auth.currentUserId); handleNotification() }
+        .onChange(of: model.isLoading) { loading in if !loading { handleNotification() } }
+        .onChange(of: auth.currentUserId) { _ in
+            selectedResult = nil
+            battleSession = nil
+            battleResult = nil
+            showsInvitations = false
+            didHandleNotification = false
+        }
+        .sheet(item: $selectedResult) { result in
+            WeeklyLeagueResultSheet(result: result, isClaiming: model.claimingSeason != nil) { result, completion in
+                model.claim(result, completion: completion)
+            }
+        }
+        .sheet(isPresented: $showsInvitations) {
+            BattleInvitationsSheet(
+                battles: model.snapshot.battles.filter { $0.status == "waiting_opponent" && $0.opponent?.uid == auth.currentUserId },
+                onAccept: { battle in showsInvitations = false; open(battle) },
+                onDecline: { battle in
+                    guard model.isCurrentOwner else { return }
+                    BattleManager.shared.declineIncomingBattle(battleId: battle.id) { _ in
+                        Task { await model.reload(owner: auth.currentUserId) }
+                    }
+                }
+            )
+        }
+        .fullScreenCover(item: $battleSession) { session in
+            BattlePlayView(session: session) { summary in
+                battleSession = nil
+                if let summary { battleResult = summary }
+            }
+        }
+        .sheet(item: $battleResult, onDismiss: { Task { await model.reload(owner: auth.currentUserId) } }) { result in
+            BattleResultView(summary: result) { battleResult = nil }
+        }
+    }
+    private func open(_ battle: BattleSummary) {
+        guard let uid = auth.currentUserId, model.owner == uid, model.isCurrentOwner, WeeklyLeagueLegacySnapshot.belongs(battle, to: uid) else { return }
+        if battle.status == "finished" { battleResult = battle }
+        else { battleSession = WeeklyLeagueLegacySnapshot.resumeSession(for: battle, owner: uid) }
+    }
+    private func handleNotification() {
+        guard !didHandleNotification, model.owner == auth.currentUserId, model.isCurrentOwner, !model.isLoading else { return }
+        didHandleNotification = true
+        switch notificationLaunch {
+        case .leagueResult: selectedResult = model.snapshot.results.first(where: { !$0.rewardClaimed }) ?? model.snapshot.results.first
+        case .battleResult(let id):
+            if let battle = model.snapshot.battles.first(where: { $0.id == id }) { open(battle) }
+        case .invitations: showsInvitations = true
+        case .none: break
+        }
+    }
+}

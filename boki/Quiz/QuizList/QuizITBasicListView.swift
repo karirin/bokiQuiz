@@ -609,7 +609,7 @@ struct QuizITBasicList: View {
          explanation: "売掛金を現金で回収した場合、現金（借方）と売掛金（貸方）の仕訳になります。"
      )
 
-    ]
+    ] + ReviewedBookkeeping2026Questions.grade3Journal + ChatGPTBookkeeping2026Questions.grade3Journal
         
     @State private var shuffledQuizList: [QuizQuestion]
     @State private var dailyQuizLoaded = false
@@ -674,8 +674,9 @@ struct QuizITBasicList: View {
     }
 
     private func prepareDailyQuizIfNeeded() {
-        guard learningContext?.activity == .quickQuiz, !dailyQuizLoaded else { return }
-        guard let userId = authManager.currentUserId else {
+        guard let context = learningContext, context.activity == .quickQuiz, !dailyQuizLoaded else { return }
+        let userId = context.usesLocalGuest ? InitialLearningPlanStore.localGuestID : authManager.currentUserId
+        guard let userId else {
             shuffledQuizList = []
             dailyQuizLoaded = true
             return
@@ -693,7 +694,7 @@ struct QuizITBasicList: View {
         guard let context = learningContext, context.activity == .quickQuiz,
               let userId = dailyQuizUserId, let dayKey = dailyQuizDayKey else { return nil }
         return { question in
-            guard authManager.currentUserId == userId else { return }
+            guard context.usesLocalGuest || authManager.currentUserId == userId else { return }
             if DailyQuickQuizStore.recordAnswer(key: question.dailyReviewKey, userId: userId, expectedDayKey: dayKey) {
                 GrowthAnalytics.logDailyLearningComplete(context: context, questionCount: dailyQuizQuestionCount)
             }

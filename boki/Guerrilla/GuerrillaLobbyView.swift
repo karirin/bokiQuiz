@@ -66,6 +66,11 @@ struct GuerrillaLobbyView: View {
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarItems(leading: backButton)
+        .interactiveSwipeBackEnabled(onBack: {
+            audioManager.playCancelSound()
+            guerrillaManager.stopObserving()
+            isPresenting = false
+        })
         .navigationTitle("ゲリラボス")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

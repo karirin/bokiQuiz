@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": "true",
+    ".write": false,
+    "$collection": {
+      ".write": "auth != null && $collection !== 'users' && $collection !== 'leagueGroups' && $collection !== 'leagueResults' && $collection !== 'weeklyLeagueW46NoticePresentations'"
+    },
+    "users": {
+      "$uid": {
+        ".write": "auth != null && ((newData.exists() && newData.child('leagueRewardClaims/2026-W46').val() === data.child('leagueRewardClaims/2026-W46').val() && newData.child('weeklyLeagueW46RecoveryCoins').val() === data.child('weeklyLeagueW46RecoveryCoins').val()) || (!newData.exists() && (auth.uid === $uid || (!data.child('leagueRewardClaims/2026-W46').exists() && !data.child('weeklyLeagueW46RecoveryCoins').exists()))))"
+      }
+    },
+    "leagueGroups": {
+      "$season": {
+        ".write": "auth != null && $season !== '2026-W46'"
+      }
+    },
+    "leagueResults": {
+      "$uid": {
+        "$season": {
+          ".write": "auth != null && $season !== '2026-W46'"
+        }
+      }
+    },
+    "weeklyLeagueW46NoticePresentations": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.isString() && newData.val().matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/) && (!data.exists() || data.val() === newData.val()) && (root.child('users').child($uid).child('weeklyLeagueW46RecoveryCoins').val() === 50 || root.child('users').child($uid).child('weeklyLeagueW46RecoveryCoins').val() === 100 || root.child('users').child($uid).child('weeklyLeagueW46RecoveryCoins').val() === 300 || root.child('users').child($uid).child('weeklyLeagueW46RecoveryCoins').val() === 500)"
+      }
+    }
+  }
+}

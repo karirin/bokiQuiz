@@ -29,26 +29,65 @@ struct CourseQuestionHistory: Codable, Equatable {
 /// A reviewed tag manifest, not runtime keyword matching. Untagged bank questions
 /// remain available in ordinary quizzes and can be added after editorial review.
 enum CourseQuestionIndex {
-    /// 簿記版では問題IDを持たないため、テーマとの対応は WeaknessCourseCatalog.sourcePrompts で行う。
-    static let tags: [String: String] = [:]
+    /// 内容を確認した問題IDだけを対応付ける。旧問題はカタログの完全一致で扱う。
+    static let tags: [String: String] = [
+        "boki-chatgpt-20261007-g3-journal-005": "journal",
+        "boki-chatgpt-20261007-g3-journal-006": "journal",
+        "boki-chatgpt-20261007-g3-journal-039": "journal",
+        "boki-chatgpt-20261007-g3-journal-019": "merchandise",
+        "boki-chatgpt-20261007-g3-journal-020": "merchandise",
+        "boki-chatgpt-20261007-g3-journal-021": "merchandise",
+        "boki-chatgpt-20261007-g3-journal-026": "merchandise",
+        "boki-chatgpt-20261007-g3-journal-028": "merchandise",
+        "boki-chatgpt-20261007-g3-journal-009": "cashShortage",
+        "boki-chatgpt-20261007-g3-journal-010": "cashShortage",
+        "boki-chatgpt-20261007-g3-journal-011": "cashShortage",
+        "boki-chatgpt-20261007-g3-journal-012": "cashShortage",
+        "boki-chatgpt-20261007-g3-closing-003": "allowance",
+        "boki-chatgpt-20261007-g3-closing-013": "allowance",
+        "boki-chatgpt-20261007-g3-closing-023": "allowance",
+        "boki-chatgpt-20261007-g3-closing-004": "depreciation",
+        "boki-chatgpt-20261007-g3-closing-014": "depreciation",
+        "boki-chatgpt-20261007-g3-closing-064": "depreciation",
+        "boki-chatgpt-20261007-g3-journal-035": "costOfSales",
+        "boki-chatgpt-20261007-g3-journal-036": "costOfSales",
+        "boki-chatgpt-20261007-g3-closing-005": "costOfSales",
+        "boki-chatgpt-20261007-g3-closing-015": "costOfSales",
+        "boki-chatgpt-20261007-g3-closing-006": "accruals",
+        "boki-chatgpt-20261007-g3-closing-008": "accruals",
+        "boki-chatgpt-20261007-g3-closing-018": "accruals",
+        "boki-chatgpt-20261007-g3-journal-053": "advances",
+        "boki-chatgpt-20261007-g3-journal-054": "advances",
+        "boki-chatgpt-20261007-g3-journal-057": "advances",
+        "boki-chatgpt-20261007-g3-journal-059": "advances",
+        "boki-chatgpt-20261007-g2-cost-foundation-023": "breakeven",
+        "boki-chatgpt-20261007-g2-cost-foundation-043": "breakeven",
+        "boki-chatgpt-20261007-g2-cost-foundation-047": "breakeven",
+        "boki-chatgpt-20261007-g2-cost-foundation-083": "breakeven"
+    ]
 
     private struct Storage {
         var byID: [String: CourseQuestion] = [:]
         var byContent: [CourseQuestionKey: String] = [:]
         var byTopic: [String: [CourseQuestion]] = [:]
+        var topicByID: [String: String] = [:]
 
         init() {
             for quiz in BookkeepingQuestionBank.all {
-                guard let id = quiz.id else { continue }
+                let legacyTopic = WeaknessCourseCatalog.topics.first { $0.sourcePrompts.contains(quiz.question) }
+                let legacyID = legacyTopic.flatMap { topic in
+                    topic.sourcePrompts.firstIndex(of: quiz.question).map { "\(topic.id).source\($0 + 1)" }
+                }
+                guard let id = quiz.id ?? legacyID else { continue }
                 let question = CourseQuestion(id: id, prompt: quiz.question, choices: quiz.choices,
                                               correctIndex: quiz.correctAnswerIndex, explanation: quiz.explanation)
                 byID[id] = question
                 byContent[CourseQuestionKey(prompt: quiz.question, choices: quiz.choices,
                                            correctIndex: quiz.correctAnswerIndex)] = id
-            }
-            for (id, topicID) in CourseQuestionIndex.tags {
-                guard let question = byID[id], question.isValid else { continue }
-                byTopic[topicID, default: []].append(question)
+                if let topicID = CourseQuestionIndex.tags[id] ?? legacyTopic?.id, question.isValid {
+                    topicByID[id] = topicID
+                    byTopic[topicID, default: []].append(question)
+                }
             }
             for topic in WeaknessCourseCatalog.topics {
                 byTopic[topic.id]?.sort { $0.id < $1.id }
@@ -71,7 +110,7 @@ enum CourseQuestionIndex {
     static func source(prompt: String, choices: [String], correctIndex: Int, explanation: String)
         -> (topicID: String, question: CourseQuestion)? {
         let key = CourseQuestionKey(prompt: prompt, choices: choices, correctIndex: correctIndex)
-        guard let id = storage.byContent[key], let topic = tags[id],
+        guard let id = storage.byContent[key], let topic = storage.topicByID[id],
               let question = storage.byID[id], question.isValid else { return nil }
         // Use the explanation attached to the actual mistake, including older saved editions.
         return (topic, CourseQuestion(id: id, prompt: prompt, choices: choices,

@@ -1,3 +1,4 @@
+import UIKit
 //
 //  AuthManager.swift
 //  BuildApp
@@ -8,6 +9,7 @@
 import SwiftUI
 import Firebase
 import FirebaseAuth
+import Combine
 
 enum InventoryItemType: String, Codable, CaseIterable {
     case normalGachaTicket
@@ -275,6 +277,7 @@ struct Avatar: Equatable {
     var health: Int
     var usedFlag: Int
     var count: Int
+    var otomoExperience: Int = 0
 }
 
 enum UserInitializationResult: Equatable {
@@ -321,8 +324,63 @@ class User: Identifiable {
     }
 }
 
+/// One calculation is shared by every reward path and committed with the coin balance.
+struct PlayerProgression {
+    let level: Int
+    let experience: Int
+    var attack: Int { 20 + (level - 1) * 2 }
+    var health: Int { 100 + (level - 1) * 10 }
+
+    static func adding(points: Int, level: Int, experience: Int) -> PlayerProgression {
+        var level = max(1, level)
+        var experience = max(0, experience) + max(0, points)
+        while experience >= level * 100 {
+            experience -= level * 100
+            level += 1
+        }
+        return PlayerProgression(level: level, experience: experience)
+    }
+}
+
+struct PendingQuizReward: Codable, Equatable {
+    let id: String
+    let experience: Int
+    let coins: Int
+}
+
+private struct DungeonBattlePlayerInfo {
+    let name: String
+    let avatars: [[String: Any]]
+    let money: Int
+    let hp: Int
+    let attack: Int
+    let tutorial: Int
+
+    init?(data: [String: Any]?) {
+        guard let data,
+              let name = data["userName"] as? String,
+              let avatars = data["avatars"] as? [String: [String: Any]],
+              let money = data["userMoney"] as? Int,
+              let hp = data["userHp"] as? Int,
+              let attack = data["userAttack"] as? Int,
+              let tutorial = data["tutorialNum"] as? Int else { return nil }
+        self.name = name
+        self.avatars = avatars.values.filter { $0["usedFlag"] as? Int == 1 }
+        self.money = money
+        self.hp = hp
+        self.attack = attack
+        self.tutorial = tutorial
+    }
+}
+
 class AuthManager: ObservableObject {
-    @Published var user: FirebaseAuth.User?
+    @Published private(set) var isDeletingAccount = false
+
+    static func coinBalanceText(_ amount: Int) -> String { amount.formatted() }
+
+    @Published var user: FirebaseAuth.User? {
+        didSet { if oldValue?.uid != user?.uid { stopDungeonBattlePlayerPreload() } }
+    }
     @Published var experience: Int = 0
     @Published var rankMatchPoint: Int = 0
     @Published var rank: Int = 0
@@ -333,9 +391,19 @@ class AuthManager: ObservableObject {
     @Published var userStoryCsFlag: Int = 0
     @Published var adminFlag: Int = 0
     @Published var avatars: [Avatar] = []
+    private var isSavingAvatarSelection = false
+    private var avatarSelectionRevision = 0
     @Published var rankUp: Bool = false
     @Published var rankDown: Bool = false
     @Published var didLevelUp: Bool = false
+    @Published var levelBeforeLastUpgrade: Int = 1
+    @Published var coinBalanceError: String?
+    @Published var pendingQuizRewardCount: Int = 0
+    private var activeQuizRewardIDs = Set<String>()
+    private var activeGachaUserIDs = Set<String>()
+    private var pendingCoinCompletions: [String: (Bool) -> Void] = [:]
+    private var rewardConnectivitySubscription: AnyCancellable?
+    private let managesPendingRewards: Bool
     @Published var userAvatars: [Avatar] = []
     @Published var rewardFlag: Int = 1
     @Published var story: Int = 0
@@ -356,25 +424,46 @@ class AuthManager: ObservableObject {
     private let rewardBoostDateKey = "rewardAcquiredDate"
     private var rewardBoostResetWorkItem: DispatchWorkItem?
     private var authStateHandle: AuthStateDidChangeListenerHandle?
+    private typealias BattlePlayerCompletion = (String?, [[String: Any]]?, Int?, Int?, Int?, Int?) -> Void
+    private var dungeonPlayerUserID: String?
+    private var dungeonPlayerReference: DatabaseReference?
+    private var dungeonPlayerHandle: DatabaseHandle?
+    private var dungeonPlayerRequestID = UUID()
+    private var dungeonPlayerInfo: DungeonBattlePlayerInfo?
+    private var hasReceivedDungeonPlayer = false
+    private var dungeonPlayerCompletions: [BattlePlayerCompletion] = []
     private var isSigningInAnonymously = false
     private var pendingSignInCompletions: [() -> Void] = []
     private static let maxAnonymousSignInAttempts = 3
     
-    init() {
+    init(managesPendingRewards: Bool = false) {
+        DispatchQueue.main.async { QuestDungeonOperations.shared.retry() }
+        self.managesPendingRewards = managesPendingRewards
         user = Auth.auth().currentUser
         authStateHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             self?.user = user
+            DispatchQueue.main.async {
+                if self?.managesPendingRewards == true { self?.retryPendingQuizRewards() }
+            }
         }
+        guard managesPendingRewards else { return }
+        rewardConnectivitySubscription = ConnectivityMonitor.shared.$isConnected
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] connected in
+                if connected { self?.retryPendingQuizRewards() }
+            }
     }
 
     deinit {
+        if let reference = dungeonPlayerReference, let handle = dungeonPlayerHandle { reference.removeObserver(withHandle: handle) }
         if let authStateHandle {
             Auth.auth().removeStateDidChangeListener(authStateHandle)
         }
     }
     
     static let shared: AuthManager = {
-        let instance = AuthManager()
+        let instance = AuthManager(managesPendingRewards: true)
         return instance
     }()
     
@@ -436,17 +525,51 @@ class AuthManager: ObservableObject {
     }
     
     func deleteUserAccount(completion: @escaping (Bool, Error?) -> Void) {
-        guard let userId = Auth.auth().currentUser?.uid else { return }
-        let userRef = Database.database().reference().child("users").child(userId)
-        userRef.removeValue { error, _ in
-            if let error = error {
-                completion(false, error)
+        Task { @MainActor in
+            guard !self.isDeletingAccount else {
+                completion(false, NSError(domain: "AccountDeletion", code: 1, userInfo: [NSLocalizedDescriptionKey: "アカウントを削除しています。完了までお待ちください。"]))
                 return
             }
-            completion(true, nil)
+            guard let user = Auth.auth().currentUser else { completion(false, NSError(domain: "AccountDeletion", code: 0, userInfo: [NSLocalizedDescriptionKey: "アカウントを確認できませんでした。画面を開き直してください。"])); return }
+            let userID = user.uid
+            self.isDeletingAccount = true
+            do {
+                try await LocalBackupREST.ensureAccountCleanupReady(owner: userID)
+                guard Auth.auth().currentUser?.uid == userID else { throw LocalBackupError.accountChanged }
+            } catch {
+                self.isDeletingAccount = false; completion(false, error); return
+            }
+            AppleAccountService.revokeIfLinked { error in
+                Task { @MainActor in
+                    if let error { self.isDeletingAccount = false; completion(false, error); return }
+                    guard Auth.auth().currentUser?.uid == userID else {
+                        self.isDeletingAccount = false; completion(false, LocalBackupError.accountChanged); return
+                    }
+                    LocalCloudBackupCoordinator.shared.pauseForAccountDeletion(userID: userID)
+                    // Auth deletion is the durable boundary. Server cleanup removes the profile and backups.
+                    // Keeping the profile until then avoids a partial deletion when recent sign-in is required.
+                    user.delete { error in
+                        Task { @MainActor in
+                            self.isDeletingAccount = false
+                            if let error {
+                                LocalCloudBackupCoordinator.shared.accountDeletionFailed(userID: userID)
+                                completion(false, error); return
+                            }
+                            if self.currentUserId == userID || Auth.auth().currentUser == nil { self.user = nil }
+                            do {
+                                try LocalCloudBackupCoordinator.shared.accountDeleted(userID: userID)
+                                if Auth.auth().currentUser == nil { self.anonymousSignIn {} }
+                                completion(true, nil)
+                            } catch {
+                                completion(false, NSError(domain: "AccountDeletion", code: 2, userInfo: [NSLocalizedDescriptionKey: "アカウントを削除しましたが、端末の復元用データを削除できませんでした。アプリを開き直してください。", NSUnderlyingErrorKey: error]))
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-    
+
     func fetchUserStory() {
         guard let userId = user?.uid else { return }
 
@@ -533,6 +656,7 @@ class AuthManager: ObservableObject {
         }, andCompletionBlock: { error, committed, snapshot in
             DispatchQueue.main.async {
                 if let error {
+                    LaunchDiagnostics.failed(.profile, error: error)
                     print("Failed to initialize user:", error.localizedDescription)
                     completion(.failed)
                 } else if committed {
@@ -541,6 +665,7 @@ class AuthManager: ObservableObject {
                 } else if snapshot?.exists() == true {
                     completion(.existing)
                 } else {
+                    LaunchDiagnostics.failed(.profile)
                     completion(.failed)
                 }
             }
@@ -577,7 +702,7 @@ class AuthManager: ObservableObject {
                        let health = avatarData["health"] as? Int,
                        let usedFlag = avatarData["usedFlag"] as? Int,
                        let count = avatarData["count"] as? Int {
-                        let avatar = Avatar(name: name, attack: attack, health: health, usedFlag: usedFlag, count: count)
+                        let avatar = Avatar(name: name, attack: attack, health: health, usedFlag: usedFlag, count: count, otomoExperience: max(0, avatarData["otomoExperience"] as? Int ?? 0))
                         usedAvatars.append(avatar)
                     }
                 }
@@ -660,6 +785,82 @@ class AuthManager: ObservableObject {
         }
     }
     
+    func startDungeonBattlePlayerPreload() {
+        guard let userID = currentUserId else {
+            stopDungeonBattlePlayerPreload()
+            return
+        }
+        if dungeonPlayerUserID == userID, dungeonPlayerReference != nil { return }
+        stopDungeonBattlePlayerPreload()
+        let requestID = UUID()
+        dungeonPlayerRequestID = requestID
+        dungeonPlayerUserID = userID
+        let reference = Database.database().reference().child("users").child(userID)
+        dungeonPlayerReference = reference
+        dungeonPlayerHandle = reference.observe(.value, with: { [weak self] snapshot in
+            DispatchQueue.main.async {
+                guard let self, self.dungeonPlayerRequestID == requestID,
+                      self.currentUserId == userID else { return }
+                self.hasReceivedDungeonPlayer = true
+                let info = DungeonBattlePlayerInfo(data: snapshot.value as? [String: Any])
+                self.dungeonPlayerInfo = info
+                let completions = self.dungeonPlayerCompletions
+                self.dungeonPlayerCompletions.removeAll()
+                for completion in completions {
+                    completion(info?.name, info?.avatars, info?.money, info?.hp, info?.attack, info?.tutorial)
+                }
+            }
+        }, withCancel: { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, self.dungeonPlayerRequestID == requestID else { return }
+                self.stopDungeonBattlePlayerPreload()
+            }
+        })
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) { [weak self] in
+            guard let self, self.dungeonPlayerRequestID == requestID,
+                  !self.hasReceivedDungeonPlayer else { return }
+            self.stopDungeonBattlePlayerPreload()
+        }
+    }
+
+    func stopDungeonBattlePlayerPreload() {
+        dungeonPlayerRequestID = UUID()
+        if let reference = dungeonPlayerReference, let handle = dungeonPlayerHandle {
+            reference.removeObserver(withHandle: handle)
+        }
+        dungeonPlayerReference = nil
+        dungeonPlayerHandle = nil
+        dungeonPlayerUserID = nil
+        dungeonPlayerInfo = nil
+        hasReceivedDungeonPlayer = false
+        let completions = dungeonPlayerCompletions
+        dungeonPlayerCompletions.removeAll()
+        for completion in completions {
+            completion(nil, nil, nil, nil, nil, nil)
+        }
+    }
+
+    func fetchDungeonBattlePlayer(completion: @escaping (String?, [[String: Any]]?, Int?, Int?, Int?, Int?) -> Void) {
+        if dungeonPlayerUserID == currentUserId, dungeonPlayerReference != nil {
+            if let info = dungeonPlayerInfo {
+                completion(info.name, info.avatars, info.money, info.hp, info.attack, info.tutorial)
+                return
+            }
+            if !hasReceivedDungeonPlayer {
+                dungeonPlayerCompletions.append(completion)
+                return
+            }
+        }
+        let userID = currentUserId
+        fetchUserInfo { [weak self] name, avatars, money, hp, attack, tutorial in
+            guard let self, self.currentUserId == userID else {
+                completion(nil, nil, nil, nil, nil, nil)
+                return
+            }
+            completion(name, avatars, money, hp, attack, tutorial)
+        }
+    }
+
     func updateUserFlag(userId: String, userFlag: Int, completion: @escaping (Bool) -> Void) {
         let userRef = Database.database().reference().child("users").child(userId)
         let updates = ["userFlag": userFlag]
@@ -810,6 +1011,7 @@ class AuthManager: ObservableObject {
             }
             return
         }
+        let selectionRevision = avatarSelectionRevision
         let userRef = Database.database().reference().child("users").child(userId).child("avatars")
         userRef.observeSingleEvent(of: .value, with: { (snapshot: DataSnapshot) in
             var newAvatars: [Avatar] = []
@@ -821,12 +1023,15 @@ class AuthManager: ObservableObject {
                    let health = avatarData["health"] as? Int,
                    let usedFlag = avatarData["usedFlag"] as? Int,
                    let count = avatarData["count"] as? Int {
-                    let avatar = Avatar(name: name, attack: attack, health: health, usedFlag: usedFlag, count: count)
+                    let avatar = Avatar(name: name, attack: attack, health: health, usedFlag: usedFlag, count: count, otomoExperience: max(0, avatarData["otomoExperience"] as? Int ?? 0))
                     newAvatars.append(avatar)
                 }
             }
             DispatchQueue.main.async {
-                self.avatars = newAvatars
+                if self.currentUserId == userId,
+                   self.avatarSelectionRevision == selectionRevision, !self.isSavingAvatarSelection {
+                    self.avatars = newAvatars
+                }
                 completion()
             }
         }, withCancel: { error in
@@ -838,66 +1043,56 @@ class AuthManager: ObservableObject {
     }
     
     func updateUsedFlag(for avatar: Avatar, to newValue: Int) -> Avatar {
-        return Avatar(name: avatar.name, attack: avatar.attack, health: avatar.health, usedFlag: newValue, count: avatar.count)
+        return Avatar(name: avatar.name, attack: avatar.attack, health: avatar.health, usedFlag: newValue, count: avatar.count, otomoExperience: avatar.otomoExperience)
     }
     
     func switchAvatar(to newAvatar: Avatar, completion: @escaping (Bool) -> Void) {
-        guard let userId = user?.uid else {
-            completion(false) // user IDがnilなので、失敗としてfalseを返します。
+        guard let userId = currentUserId, !isSavingAvatarSelection,
+              let selectedIndex = avatars.firstIndex(where: { $0.name == newAvatar.name }) else {
+            completion(false)
             return
         }
-        
-        let avatarsRef = Database.database().reference()
-            .child("users")
-            .child(userId)
-            .child("avatars")
-        
-        avatarsRef.observeSingleEvent(of: .value) { snapshot in
-            for child in snapshot.children {
-                guard let childSnapshot = child as? DataSnapshot else { continue }
-                let avatarKey = childSnapshot.key
-                let avatarRef = avatarsRef.child(avatarKey)
-                avatarRef.updateChildValues(["usedFlag": 0])
-            }
-            
-            if let avatarKey = snapshot.children.allObjects.first(where: { (child) -> Bool in
-                guard let childSnapshot = child as? DataSnapshot,
-                      let avatarData = childSnapshot.value as? [String: Any],
-                      let name = avatarData["name"] as? String else { return false }
-                return name == newAvatar.name
-            }) as? DataSnapshot {
-                let avatarRef = avatarsRef.child(avatarKey.key)
-                avatarRef.updateChildValues(["usedFlag": 1]) { (error, ref) in
-                    if let error = error {
-                        print("Failed to update avatar: \(error.localizedDescription)")
-                        completion(false) // 更新に失敗したので、falseを返します。
-                    } else {
-                        print("Successfully updated avatar.")
-                        let userRef = Database.database().reference().child("users").child(userId)
-                        let profileUpdates: [String: Any] = [
-                            "usedAvatarName": newAvatar.name,
-                            "featuredAvatar": [
-                                "name": newAvatar.name,
-                                "attack": newAvatar.attack,
-                                "health": newAvatar.health
-                            ]
-                        ]
-                        userRef.updateChildValues(profileUpdates) { profileError, _ in
-                            guard profileError == nil else {
-                                completion(false)
-                                return
-                            }
-                            GuildManager.shared.updateMyAvatarName(newAvatar.name)
-                            self.fetchAvatars {
-                                completion(true) // 更新に成功したので、trueを返します。
-                            }
-                        }
-                    }
+
+        // ホームと一覧へ即時反映し、保存中に届いた古い読み込みでは上書きしない。
+        let previousAvatars = avatars
+        isSavingAvatarSelection = true
+        avatarSelectionRevision += 1
+        avatars = avatars.enumerated().map { index, avatar in
+            updateUsedFlag(for: avatar, to: index == selectedIndex ? 1 : 0)
+        }
+
+        let finish: (Bool) -> Void = { success in
+            DispatchQueue.main.async {
+                guard self.currentUserId == userId else {
+                    self.isSavingAvatarSelection = false
+                    completion(false)
+                    return
                 }
-            } else {
-                completion(false) // 新しいアバターが見つからなかったので、falseを返します。
+                self.avatarSelectionRevision += 1
+                self.isSavingAvatarSelection = false
+                if !success { self.avatars = previousAvatars }
+                completion(success)
             }
         }
+        let userRef = Database.database().reference().child("users").child(userId)
+        userRef.child("avatars").observeSingleEvent(of: .value, with: { snapshot in
+            guard self.currentUserId == userId,
+                  let owned = snapshot.value as? [String: Any],
+                  let selectedKey = owned.keys.sorted().first(where: {
+                      (owned[$0] as? [String: Any])?["name"] as? String == newAvatar.name
+                  }) else {
+                finish(false)
+                return
+            }
+            // 全員の選択フラグを一度に保存し、未選択や複数選択の中間状態を作らない。
+            var updates: [String: Any] = [:]
+            for (key, value) in owned where value is [String: Any] {
+                updates["avatars/\(key)/usedFlag"] = key == selectedKey ? 1 : 0
+            }
+            updates["usedAvatarName"] = newAvatar.name
+            updates["featuredAvatar"] = ["name": newAvatar.name, "attack": newAvatar.attack, "health": newAvatar.health]
+            userRef.updateChildValues(updates) { error, _ in finish(error == nil) }
+        }, withCancel: { _ in finish(false) })
     }
     
     func addRankMatchPoints(for userId: String, points: Int, onSuccess: @escaping () -> Void, onFailure: @escaping (Error?) -> Void) {
@@ -971,56 +1166,143 @@ class AuthManager: ObservableObject {
 
     
     func addExperience(points: Int, onSuccess: @escaping () -> Void, onFailure: @escaping (Error?) -> Void) {
-        guard let userId = user?.uid else {
-            onFailure(nil)
+        updatePlayerProgress(experiencePoints: points, coinAmount: 0, receiptID: UUID().uuidString) { success in
+            if success { onSuccess() } else { onFailure(nil) }
+        }
+    }
+
+    /// Persist before contacting Firebase. A saved receipt prevents duplicates after a restart.
+    func awardQuizRewards(experience: Int, coins: Int, rewardID: String) {
+        guard let userID = currentUserId else { return }
+        var pending = pendingQuizRewards(for: userID)
+        guard !pending.contains(where: { $0.id == rewardID }) else {
+            retryPendingQuizRewards()
             return
         }
+        pending.append(PendingQuizReward(id: rewardID, experience: max(0, experience), coins: max(0, coins)))
+        savePendingQuizRewards(pending, for: userID)
+        retryPendingQuizRewards()
+    }
 
-        let userRef = Database.database().reference().child("users").child(userId)
-        userRef.observeSingleEvent(of: .value) { (snapshot, errorString) in
-            if let errorString = errorString {
-                onFailure(NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: errorString]))
-                return
-            }
-            if let data = snapshot.value as? [String: Any] {
-                var currentExperience = data["experience"] as? Int ?? 0
-                var currentLevel = data["level"] as? Int ?? 1
+    func hasPendingProgressionRewards(userID: String) -> Bool {
+        !pendingQuizRewards(for: userID).isEmpty
+    }
 
-                currentExperience += points
+    private func pendingQuizRewards(for userID: String) -> [PendingQuizReward] {
+        guard let data = UserDefaults.standard.data(forKey: "pendingQuizRewards." + userID) else { return [] }
+        return (try? JSONDecoder().decode([PendingQuizReward].self, from: data)) ?? []
+    }
 
-                while currentExperience >= currentLevel * 100 {
-                    currentExperience -= currentLevel * 100
-                    currentLevel += 1
-                    self.didLevelUp = true
-                    self.updateStatsUponLevelUp()
+    private func savePendingQuizRewards(_ rewards: [PendingQuizReward], for userID: String) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(rewards), forKey: "pendingQuizRewards." + userID)
+        if currentUserId == userID { pendingQuizRewardCount = rewards.count }
+    }
 
-                    if currentLevel == 3 {
-                        // レベル3に達した場合、称号を保存
-                        self.saveTitleForUser(userId: userId, title: "レベル３")
-                    } else if currentLevel == 5 {
-                        self.saveTitleForUser(userId: userId, title: "レベル５")
-                    } else if currentLevel == 10 {
-                        self.saveTitleForUser(userId: userId, title: "レベル10")
-                    }
-                }
-
-                let updatedData: [String: Any] = ["experience": currentExperience, "level": currentLevel]
-                userRef.updateChildValues(updatedData) { (error, ref) in
-                    if let error = error {
-                        onFailure(error)
-                    } else {
-                        self.experience = currentExperience
-                        self.level = currentLevel
-                        GuildManager.shared.recordExperience(points)
-                        onSuccess()
-                    }
-                }
+    func retryPendingQuizRewards() {
+        guard let userID = currentUserId else {
+            pendingQuizRewardCount = 0
+            return
+        }
+        let pending = pendingQuizRewards(for: userID)
+        pendingQuizRewardCount = pending.count
+        guard ConnectivityMonitor.shared.isConnected else { return }
+        // Serialize awards so that local UI state follows the committed order.
+        let accountKey = userID + ":quiz-rewards"
+        guard !activeQuizRewardIDs.contains(accountKey), let reward = pending.first else { return }
+        activeQuizRewardIDs.insert(accountKey)
+        updatePlayerProgress(experiencePoints: reward.experience, coinAmount: reward.coins, receiptID: reward.id) { success in
+            self.activeQuizRewardIDs.remove(accountKey)
+            let callback = self.pendingCoinCompletions.removeValue(forKey: reward.id)
+            callback?(success && self.currentUserId == userID)
+            if success {
+                self.savePendingQuizRewards(self.pendingQuizRewards(for: userID).filter { $0.id != reward.id }, for: userID)
+                if self.currentUserId == userID { self.retryPendingQuizRewards() }
             } else {
-                onFailure(nil)
+                // The durable queue also survives force-quitting while a request is in flight.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+                    if self?.currentUserId == userID { self?.retryPendingQuizRewards() }
+                }
             }
         }
     }
-    
+
+    private func updatePlayerProgress(
+        experiencePoints: Int, coinAmount: Int, receiptID: String,
+        completion: @escaping (Bool) -> Void
+    ) {
+        guard experiencePoints >= 0, coinAmount >= 0, let userID = currentUserId else {
+            completion(false)
+            return
+        }
+        let userRef = Database.database().reference().child("users").child(userID)
+        userRef.observeSingleEvent(of: .value, with: { snapshot in
+            guard let fetchedData = snapshot.value as? [String: Any] else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+            var usedFetchedData = false
+            var previousLevel = 1
+            var newlyGranted = false
+            let receiptKey = self.firebaseSafeKey(receiptID)
+            userRef.runTransactionBlock({ currentData in
+                var data: [String: Any]
+                if let cached = currentData.value as? [String: Any] {
+                    data = cached
+                } else if !usedFetchedData {
+                    data = fetchedData
+                    usedFetchedData = true
+                } else {
+                    return TransactionResult.abort()
+                }
+                var receipts = data["quizRewardReceipts"] as? [String: Any] ?? [:]
+                previousLevel = max(1, self.intValue(from: data["level"]))
+                newlyGranted = receipts[receiptKey] == nil
+                if newlyGranted {
+                    let progress = PlayerProgression.adding(
+                        points: experiencePoints, level: previousLevel,
+                        experience: self.intValue(from: data["experience"])
+                    )
+                    data["level"] = progress.level
+                    data["experience"] = progress.experience
+                    data["userAttack"] = progress.attack
+                    data["userHp"] = progress.health
+                    data["userMoney"] = self.intValue(from: data["userMoney"]) + coinAmount
+                    receipts[receiptKey] = true
+                    data["quizRewardReceipts"] = receipts
+                }
+                currentData.value = data
+                return TransactionResult.success(withValue: currentData)
+            }, andCompletionBlock: { error, committed, snapshot in
+                DispatchQueue.main.async {
+                    guard error == nil, committed, let data = snapshot?.value as? [String: Any] else {
+                        completion(false)
+                        return
+                    }
+                    let newLevel = max(1, self.intValue(from: data["level"]))
+                    if self.currentUserId == userID {
+                        self.experience = self.intValue(from: data["experience"])
+                        self.level = newLevel
+                        self.money = self.intValue(from: data["userMoney"])
+                        if newlyGranted && newLevel > previousLevel {
+                            if !self.didLevelUp { self.levelBeforeLastUpgrade = previousLevel }
+                            self.didLevelUp = true
+                        }
+                    }
+                    if newlyGranted && self.currentUserId == userID {
+                        for (threshold, title) in [(3, "レベル３"), (5, "レベル５"), (10, "レベル10")] {
+                            if previousLevel < threshold && newLevel >= threshold {
+                                self.saveTitleForUser(userId: userID, title: title)
+                            }
+                        }
+                    }
+                    completion(true)
+                }
+            }, withLocalEvents: false)
+        }, withCancel: { _ in
+            DispatchQueue.main.async { completion(false) }
+        })
+    }
+
     func calculateLevel(experience: Int) -> Int {
         return experience / 100 + 1
     }
@@ -1542,27 +1824,15 @@ class AuthManager: ObservableObject {
     }
 
 
-    func addMoney(amount: Int) {
-            guard let userId = user?.uid else { return }
-            print("addMoney")
-            let userRef = Database.database().reference().child("users").child(userId)
-            
-            // 現在の所持金を取得
-            userRef.observeSingleEvent(of: .value) { (snapshot) in
-                if let data = snapshot.value as? [String: Any] {
-                    let currentMoney = data["userMoney"] as? Int ?? 0
-                    
-                    // 新しく獲得するお金を加える
-                    let newMoney = currentMoney + amount
-                    
-                    self.money = newMoney
-                    
-                    // 更新された所持金をデータベースに保存
-                    let userData: [String: Any] = ["userMoney": self.money]
-                    userRef.updateChildValues(userData)
-                }
-            }
+    func addMoney(amount: Int, completion: ((Bool) -> Void)? = nil) {
+        guard amount >= 0, currentUserId != nil else {
+            completion?(false)
+            return
         }
+        let rewardID = UUID().uuidString
+        pendingCoinCompletions[rewardID] = completion
+        awardQuizRewards(experience: 0, coins: amount, rewardID: rewardID)
+    }
     
     func saveLastClickedDate(userId: String, completion: @escaping (Bool) -> Void) {
             let ref = Database.database().reference().child("users").child(userId)
@@ -1616,43 +1886,7 @@ class AuthManager: ObservableObject {
     }
 
     func addLoginMoney(amount: Int, completion: @escaping (Bool) -> Void) {
-        guard let userId = user?.uid else {
-            completion(false)
-            return
-        }
-
-        let userRef = Database.database().reference().child("users").child(userId)
-        
-        // 現在の所持金を取得
-        userRef.observeSingleEvent(of: .value) { (snapshot) in
-            if let data = snapshot.value as? [String: Any],
-               var currentMoney = data["userMoney"] as? Int {
-                // 新しい金額を計算
-                currentMoney += amount
-                
-                // データベースを更新
-                userRef.updateChildValues(["userMoney": currentMoney]) { error, _ in
-                    if let error = error {
-                        print("所持金の更新に失敗: \(error.localizedDescription)")
-                        completion(false)
-                    } else {
-                        print("所持金を正常に更新しました。新しい金額: \(currentMoney)")
-                        completion(true)
-                    }
-                }
-            } else {
-                // userMoney が存在しない場合、新しく設定
-                userRef.updateChildValues(["userMoney": amount]) { error, _ in
-                    if let error = error {
-                        print("所持金の初期設定に失敗: \(error.localizedDescription)")
-                        completion(false)
-                    } else {
-                        print("所持金を初期設定しました。金額: \(amount)")
-                        completion(true)
-                    }
-                }
-            }
-        }
+        addMoney(amount: amount, completion: completion)
     }
     
     /// loginCount を取得する
@@ -1906,26 +2140,48 @@ class AuthManager: ObservableObject {
     }
     
     func getUserMoney(completion: @escaping (Int) -> Void) {
-        guard let userId = currentUserId else {
-            completion(0)   // 少なくとも 0 で返しておく
-            return
+        loadUserMoney { result in
+            completion((try? result.get()) ?? 0)
         }
-        
-        let userRef = Database.database().reference().child("users").child(userId)
-        
-        userRef.observeSingleEvent(of: .value) { (snapshot) in
-            if let data = snapshot.value as? [String: Any] {
-                let currentMoney: Int
-                if let intValue = data["userMoney"] as? Int {
-                    currentMoney = intValue
-                } else if let numberValue = data["userMoney"] as? NSNumber {
-                    currentMoney = numberValue.intValue
-                } else {
-                    currentMoney = 0
+    }
+
+    /// Unlike the compatibility API, callers can distinguish a failed read from a zero balance.
+    func fetchCoinBalance(completion: @escaping (Result<Int, Error>) -> Void) {
+        guard let userID = currentUserId else {
+            completion(.failure(NSError(domain: "CoinBalance", code: 1))); return
+        }
+        var finished = false
+        func finish(_ result: Result<Int, Error>) {
+            DispatchQueue.main.async {
+                guard !finished else { return }
+                finished = true
+                switch result {
+                case .success:
+                    if self.currentUserId == userID { self.coinBalanceError = nil }
+                case .failure: self.coinBalanceError = "コインを読み込めませんでした。通信状態を確認して再読み込みしてください。"
                 }
-                completion(currentMoney)
+                completion(result)
             }
         }
+        let reference = Database.database().reference().child("users").child(userID)
+        reference.getData { error, snapshot in
+            guard self.currentUserId == userID else {
+                finish(.failure(NSError(domain: "CoinBalance", code: 2))); return
+            }
+            if let error { finish(.failure(error)); return }
+            guard let data = snapshot?.value as? [String: Any],
+                  let balance = CoinBalanceReadPolicy.balance(in: data) else {
+                finish(.failure(NSError(domain: "CoinBalance", code: 3))); return
+            }
+            finish(.success(balance))
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+            finish(.failure(NSError(domain: "CoinBalance", code: 4)))
+        }
+    }
+
+    func loadUserMoney(completion: @escaping (Result<Int, Error>) -> Void) {
+        fetchCoinBalance(completion: completion)
     }
     
     func updateUserFlag(userId: String, userFlag: Int) {
@@ -2124,6 +2380,7 @@ extension AuthManager {
 
                 print("Anonymous sign-in failed (attempt \(attempt)): \(error?.localizedDescription ?? "unknown")")
                 guard attempt < Self.maxAnonymousSignInAttempts else {
+                    LaunchDiagnostics.failed(.authentication, error: error)
                     self.finishAnonymousSignIn()
                     return
                 }
@@ -2268,17 +2525,37 @@ extension AuthManager {
         ticketType: InventoryItemType? = nil,
         completion: @escaping (Bool) -> Void
     ) {
-        guard coinCost >= 0, let userId = currentUserId else {
+        commitGachaResults(avatars: [avatar], coinCost: coinCost, ticketType: ticketType,
+                           limitedEvent: nil, completion: completion)
+    }
+
+    func commitGachaResults(
+        avatars: [Avatar],
+        coinCost: Int,
+        ticketType: InventoryItemType? = nil,
+        limitedEvent: LimitedGachaEvent?,
+        completion: @escaping (Bool) -> Void
+    ) {
+        guard ConnectivityMonitor.shared.isConnected,
+              limitedEvent?.isActive(at: LimitedGachaEvent.now) != false,
+              avatars.count == 1 || (limitedEvent != nil && avatars.count == 5),
+              coinCost >= 0, let userId = currentUserId,
+              !activeGachaUserIDs.contains(userId) else {
             completion(false)
             return
         }
 
+        activeGachaUserIDs.insert(userId)
         let userRef = Database.database().reference().child("users").child(userId)
-        let newAvatarKey = userRef.child("avatars").childByAutoId().key ?? UUID().uuidString
+        // 競合による再試行でも抽選結果と新規キーは変えない。
+        let grants = avatars.map { (avatar: $0, key: userRef.child("avatars").childByAutoId().key ?? UUID().uuidString) }
 
         userRef.observeSingleEvent(of: .value, with: { snapshot in
             guard let fetchedUserData = snapshot.value as? [String: Any] else {
-                DispatchQueue.main.async { completion(false) }
+                DispatchQueue.main.async {
+                    self.activeGachaUserIDs.remove(userId)
+                    completion(false)
+                }
                 return
             }
 
@@ -2296,42 +2573,20 @@ extension AuthManager {
                     return TransactionResult.abort()
                 }
 
-                if coinCost > 0 {
-                    let currentMoney = self.intValue(from: userData["userMoney"])
-                    guard currentMoney >= coinCost else { return TransactionResult.abort() }
-                    userData["userMoney"] = currentMoney - coinCost
+                guard GachaTransaction.apply(grants, to: &userData, coinCost: coinCost,
+                                             ticketKey: ticketType?.userFieldKey, event: limitedEvent,
+                                             now: LimitedGachaEvent.now) else {
+                    return TransactionResult.abort()
                 }
-
-                if let ticketType {
-                    let currentCount = self.intValue(from: userData[ticketType.userFieldKey])
-                    guard currentCount > 0 else { return TransactionResult.abort() }
-                    userData[ticketType.userFieldKey] = currentCount - 1
-                }
-
-                var avatars = userData["avatars"] as? [String: Any] ?? [:]
-                if let existingEntry = avatars.first(where: { _, value in
-                    (value as? [String: Any])?["name"] as? String == avatar.name
-                }), var existingAvatar = existingEntry.value as? [String: Any] {
-                    existingAvatar["count"] = self.intValue(from: existingAvatar["count"]) + 1
-                    avatars[existingEntry.key] = existingAvatar
-                } else {
-                    avatars[newAvatarKey] = [
-                        "name": avatar.name,
-                        "attack": avatar.attack,
-                        "health": avatar.health,
-                        "usedFlag": avatar.usedFlag,
-                        "count": 1
-                    ]
-                }
-
-                userData["avatars"] = avatars
                 currentData.value = userData
                 return TransactionResult.success(withValue: currentData)
             } andCompletionBlock: { error, committed, snapshot in
                 DispatchQueue.main.async {
+                    self.activeGachaUserIDs.remove(userId)
                     guard error == nil,
                           committed,
-                          let userData = snapshot?.value as? [String: Any] else {
+                          let userData = snapshot?.value as? [String: Any],
+                          self.currentUserId == userId else {
                         completion(false)
                         return
                     }
@@ -2347,7 +2602,10 @@ extension AuthManager {
                 }
             }
         }, withCancel: { _ in
-            DispatchQueue.main.async { completion(false) }
+            DispatchQueue.main.async {
+                self.activeGachaUserIDs.remove(userId)
+                completion(false)
+            }
         })
     }
 
@@ -2499,5 +2757,220 @@ extension AuthManager {
                 completion(false)
             }
         })
+    }
+}
+
+
+// A durable operation joins map progress and rewards across separate Firebase nodes.
+// Keep it until both server receipts (and local effects) have completed.
+struct QuestDungeonOperation: Codable, Equatable {
+    let id: String
+    let userID: String
+    let coins: Int
+    let experience: Int
+    let itemFields: [String: Int]
+    let expectedPosition: Int
+    let advances: Bool
+    let staminaCost: Int
+    let rivalID: String?
+    let localEffects: Data?
+    let consumesCoinBonus: Bool
+    let consumesDefeatShield: Bool
+}
+
+enum QuestDungeonMutation {
+    static func integer(_ value: Any?, fallback: Int = 0) -> Int {
+        if let n = value as? NSNumber { return n.intValue }
+        if let s = value as? String, let n = Int(s) { return n }
+        return fallback
+    }
+    /// 1 = applied, 2 = another operation already advanced this floor.
+    static func progress(_ operation: QuestDungeonOperation, data: inout [String: Any]) -> Int? {
+        var receipts = data["questSuiteReceipts"] as? [String: Any] ?? [:]
+        if let receipt = receipts[operation.id] { return integer(receipt) }
+        let position = integer(data["position"], fallback: 1)
+        guard position == operation.expectedPosition else {
+            receipts[operation.id] = 2
+            data["questSuiteReceipts"] = receipts
+            return 2
+        }
+        let stamina = integer(data["stamina"], fallback: 100)
+        guard stamina >= operation.staminaCost else { return nil }
+        data["stamina"] = stamina - operation.staminaCost
+        if operation.advances { data["position"] = position + 1 }
+        receipts[operation.id] = 1
+        data["questSuiteReceipts"] = receipts
+        return 1
+    }
+    static func reward(_ operation: QuestDungeonOperation, data: inout [String: Any]) {
+        var receipts = data["questSuiteRewardReceipts"] as? [String: Any] ?? [:]
+        guard receipts[operation.id] == nil else { return }
+        data["userMoney"] = integer(data["userMoney"]) + operation.coins
+        let previousLevel = max(1, integer(data["level"], fallback: 1))
+        if operation.experience > 0 {
+            var level = max(1, integer(data["level"], fallback: 1))
+            var experience = max(0, integer(data["experience"])) + operation.experience
+            while experience >= level * 100 { experience -= level * 100; level += 1 }
+            data["experience"] = experience
+            data["level"] = level
+            data["userHp"] = max(integer(data["userHp"], fallback: 100), 100 + (level - 1) * 10)
+            data["userAttack"] = max(integer(data["userAttack"], fallback: 20), 20 + (level - 1) * 2)
+        }
+        for (field, count) in operation.itemFields where count > 0 {
+            data[field] = integer(data[field]) + count
+        }
+        if operation.rivalID != nil { rating(operation, ownResult: true, data: &data) }
+        receipts[operation.id] = ["previousLevel": previousLevel, "level": max(1, integer(data["level"], fallback: 1))]
+        data["questSuiteRewardReceipts"] = receipts
+    }
+    static func rating(_ operation: QuestDungeonOperation, ownResult: Bool, data: inout [String: Any]) {
+        var receipts = data["questSuiteRatingReceipts"] as? [String: Any] ?? [:]
+        guard receipts[operation.id] == nil else { return }
+        let before = integer(data["rankMatchPoint"], fallback: 100)
+        let delta = (operation.advances == ownResult) ? 10 : -10
+        let after = before + delta
+        data["rankMatchPoint"] = after
+        data["rank"] = max(1, integer(data["rank"], fallback: 1) + after / 100 - before / 100)
+        receipts[operation.id] = true
+        data["questSuiteRatingReceipts"] = receipts
+    }
+}
+
+final class QuestDungeonOperations {
+    static let shared = QuestDungeonOperations()
+    private var inFlight = Set<String>()
+    private var authListener: AuthStateDidChangeListenerHandle?
+    private var foregroundObserver: NSObjectProtocol?
+    private var retryTimer: Timer?
+    private init() {
+        authListener = Auth.auth().addStateDidChangeListener { [weak self] _, _ in
+            DispatchQueue.main.async { self?.retry() }
+        }
+        foregroundObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.retry() }
+        retryTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.retry() }
+    }
+    private func key(_ userID: String) -> String { "questSuite.pendingDungeon.v1." + userID }
+    private func pending(_ userID: String) -> [QuestDungeonOperation] {
+        guard let data = UserDefaults.standard.data(forKey: key(userID)) else { return [] }
+        return (try? JSONDecoder().decode([QuestDungeonOperation].self, from: data)) ?? []
+    }
+    @discardableResult
+    func enqueue(id: String, coins: Int, experience: Int = 0, itemFields: [String: Int] = [:],
+                 expectedPosition: Int, advances: Bool = true, staminaCost: Int = 10,
+                 rivalID: String? = nil, localEffects: Data? = nil, consumesCoinBonus: Bool = false, consumesDefeatShield: Bool = false) -> Bool {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard let userID = Auth.auth().currentUser?.uid,
+              !id.isEmpty, !id.contains(where: { ".#$[]/".contains($0) }),
+              coins >= 0, experience >= 0, expectedPosition > 0, staminaCost >= 0 else { return false }
+        let operation = QuestDungeonOperation(id: id, userID: userID, coins: coins, experience: experience,
+            itemFields: itemFields, expectedPosition: expectedPosition, advances: advances,
+            staminaCost: staminaCost, rivalID: rivalID, localEffects: localEffects, consumesCoinBonus: consumesCoinBonus, consumesDefeatShield: consumesDefeatShield)
+        var operations = pending(userID)
+        if let old = operations.first(where: { $0.id == id }) {
+            guard old == operation else { return false }
+        } else {
+            operations.append(operation)
+            guard let data = try? JSONEncoder().encode(operations) else { return false }
+            UserDefaults.standard.set(data, forKey: key(userID))
+            guard pending(userID).contains(operation) else { return false }
+        }
+        retry()
+        return true
+    }
+    func hasPending(userID: String) -> Bool { !pending(userID).isEmpty }
+    func retry() {
+        guard Thread.isMainThread else { DispatchQueue.main.async { self.retry() }; return }
+        guard let userID = Auth.auth().currentUser?.uid else { return }
+        // Preserve the order of operations, including a floor followed by its next encounter.
+        guard let operation = pending(userID).first else { return }
+        let flightID = userID + ":" + operation.id
+        guard inFlight.insert(flightID).inserted else { return }
+        let story = Database.database().reference().child("storys").child(userID)
+        transact(story, userID: userID, mutation: { data in
+            _ = QuestDungeonMutation.progress(operation, data: &data)
+        }) { data in
+            guard let data, let receipts = data["questSuiteReceipts"] as? [String: Any],
+                  let receipt = receipts[operation.id] else { self.finish(operation, success: false); return }
+            if QuestDungeonMutation.integer(receipt) == 2 { self.finish(operation, success: true); return }
+            self.grant(operation)
+        }
+    }
+    private func grant(_ operation: QuestDungeonOperation) {
+        let user = Database.database().reference().child("users").child(operation.userID)
+        transact(user, userID: operation.userID, mutation: { data in
+            QuestDungeonMutation.reward(operation, data: &data)
+        }) { data in
+            guard let data, (data["questSuiteRewardReceipts"] as? [String: Any])?[operation.id] != nil else {
+                self.finish(operation, success: false); return
+            }
+            if AuthManager.shared.currentUserId == operation.userID {
+                if let receipt = (data["questSuiteRewardReceipts"] as? [String: Any])?[operation.id] as? [String: Any] {
+                    let before = QuestDungeonMutation.integer(receipt["previousLevel"], fallback: 1)
+                    let after = QuestDungeonMutation.integer(receipt["level"], fallback: 1)
+                    let displayKey = "questSuite.levelUp." + operation.userID + "." + operation.id
+                    if after > before, !UserDefaults.standard.bool(forKey: displayKey) {
+                        UserDefaults.standard.set(true, forKey: displayKey)
+                        AuthManager.shared.levelBeforeLastUpgrade = before
+                        AuthManager.shared.didLevelUp = true
+                        for (level, title) in [(3, "レベル３"), (5, "レベル５"), (10, "レベル10")]
+                            where before < level && after >= level {
+                            AuthManager.shared.saveTitleForUser(userId: operation.userID, title: title)
+                        }
+                    }
+                }
+                AuthManager.shared.money = QuestDungeonMutation.integer(data["userMoney"])
+                AuthManager.shared.experience = QuestDungeonMutation.integer(data["experience"])
+                AuthManager.shared.level = max(1, QuestDungeonMutation.integer(data["level"], fallback: 1))
+            }
+            self.grantRival(operation)
+        }
+    }
+    private func grantRival(_ operation: QuestDungeonOperation) {
+        guard let rivalID = operation.rivalID else { completeEffects(operation); return }
+        let rival = Database.database().reference().child("users").child(rivalID)
+        transact(rival, userID: operation.userID, mutation: { data in
+            QuestDungeonMutation.rating(operation, ownResult: false, data: &data)
+        }) { data in
+            guard let data, (data["questSuiteRatingReceipts"] as? [String: Any])?[operation.id] != nil else {
+                self.finish(operation, success: false); return
+            }
+            self.completeEffects(operation)
+        }
+    }
+    private func completeEffects(_ operation: QuestDungeonOperation) {
+        guard Auth.auth().currentUser?.uid == operation.userID else { finish(operation, success: false); return }
+
+        PositionViewModel.shared.fetchUserStamina(for: operation.userID)
+        finish(operation, success: true)
+    }
+    private func finish(_ operation: QuestDungeonOperation, success: Bool) {
+        inFlight.remove(operation.userID + ":" + operation.id)
+        if success {
+            let remaining = pending(operation.userID).filter { $0.id != operation.id }
+            if let data = try? JSONEncoder().encode(remaining) {
+                UserDefaults.standard.set(data, forKey: key(operation.userID))
+            }
+            NotificationCenter.default.post(name: Notification.Name("questSuite.dungeonSaved"), object: operation.userID)
+            retry()
+        }
+    }
+    /// Do not abort on an empty local cache: let Firebase obtain the authoritative server value.
+    private func transact(_ ref: DatabaseReference, userID: String,
+                          mutation: @escaping (inout [String: Any]) -> Void,
+                          completion: @escaping ([String: Any]?) -> Void) {
+        ref.runTransactionBlock({ current in
+            guard Auth.auth().currentUser?.uid == userID else { return TransactionResult.abort() }
+            guard var data = current.value as? [String: Any] else { return TransactionResult.success(withValue: current) }
+            mutation(&data)
+            current.value = data
+            return TransactionResult.success(withValue: current)
+        }, andCompletionBlock: { error, committed, snapshot in
+            DispatchQueue.main.async {
+                guard error == nil, committed, Auth.auth().currentUser?.uid == userID else { completion(nil); return }
+                completion(snapshot?.value as? [String: Any])
+            }
+        }, withLocalEvents: false)
     }
 }

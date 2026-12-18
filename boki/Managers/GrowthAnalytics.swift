@@ -93,6 +93,9 @@ enum GrowthAnalytics {
         var parameters = context.parameters
         parameters["question_count"] = questionCount
         log("daily_learning_complete", parameters: parameters)
+        if context.initialReminder != nil {
+            log("initial_reminder_learning_complete", parameters: parameters)
+        }
     }
 
     static func logNotificationSoftPrompt(action: String, hour: Int? = nil) {
@@ -108,8 +111,23 @@ enum GrowthAnalytics {
         ])
     }
 
-    static func logNotificationOpen(type: String) {
-        log("notification_open", parameters: ["notification_type": type])
+    static func logInitialReminderScheduled(_ reminder: InitialLearningReminder, hour: Int) {
+        var parameters: [String: Any] = [
+            "notification_type": InitialLearningReminder.notificationType,
+            "reminder_hour": hour
+        ]
+        parameters["reminder_id"] = reminder.id?.uuidString
+        log("initial_reminder_scheduled", parameters: parameters)
+    }
+
+    static func logNotificationTap(type: String, initialReminder: InitialLearningReminder?) {
+        var parameters: [String: Any] = ["notification_type": type]
+        if let initialReminder {
+            parameters["reminder_id"] = initialReminder.id?.uuidString
+            log("initial_reminder_tapped", parameters: parameters)
+        } else {
+            log("app_notification_tapped", parameters: parameters)
+        }
     }
 
     private static func log(_ name: String, parameters: [String: Any] = [:]) {

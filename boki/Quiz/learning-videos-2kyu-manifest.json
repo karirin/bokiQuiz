@@ -1,0 +1,1467 @@
+{
+  "exam": "日商簿記2級",
+  "topics": [
+    {
+      "id": "boki2_shokyaku",
+      "title": "満期保有目的債券と償却原価法",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_shokyaku.mp4",
+        "seconds": 93.9,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_shokyaku_preview.mp4",
+          "seconds": 26.2
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_shokyaku_short1.mp4",
+          "title": "償却原価法とは",
+          "seconds": 24.8,
+          "access": "free"
+        },
+        {
+          "file": "boki2_shokyaku_short2.mp4",
+          "title": "償却原価法の仕訳",
+          "seconds": 26,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_shokyaku_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 38.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_hasuu",
+      "title": "端数利息",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_hasuu.mp4",
+        "seconds": 87.2,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_hasuu_preview.mp4",
+          "seconds": 23
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_hasuu_short1.mp4",
+          "title": "端数利息とは",
+          "seconds": 23.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_hasuu_short2.mp4",
+          "title": "端数利息の仕訳",
+          "seconds": 25.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_hasuu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 37.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kappu",
+      "title": "固定資産の割賦購入",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_kappu.mp4",
+        "seconds": 84.2,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kappu_preview.mp4",
+          "seconds": 25.466666666666665
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kappu_short1.mp4",
+          "title": "割賦購入の仕訳",
+          "seconds": 25.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kappu_short2.mp4",
+          "title": "当期の支払利息",
+          "seconds": 16.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kappu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 40.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kenkari",
+      "title": "建設仮勘定",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_kenkari.mp4",
+        "seconds": 82.8,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kenkari_preview.mp4",
+          "seconds": 19
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kenkari_short1.mp4",
+          "title": "建設中の支払い",
+          "seconds": 19.7,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kenkari_short2.mp4",
+          "title": "完成したとき",
+          "seconds": 20.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kenkari_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 42,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_jokyaku",
+      "title": "固定資産の除却・廃棄・売却",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_jokyaku.mp4",
+        "seconds": 87.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_jokyaku_preview.mp4",
+          "seconds": 24.066666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_jokyaku_short1.mp4",
+          "title": "除却・廃棄・売却",
+          "seconds": 22.6,
+          "access": "free"
+        },
+        {
+          "file": "boki2_jokyaku_short2.mp4",
+          "title": "除却の仕訳",
+          "seconds": 24.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_jokyaku_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_teiritsu",
+      "title": "200%定率法",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_teiritsu.mp4",
+        "seconds": 83.5,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_teiritsu_preview.mp4",
+          "seconds": 25.1
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_teiritsu_short1.mp4",
+          "title": "償却率の求め方",
+          "seconds": 25.3,
+          "access": "free"
+        },
+        {
+          "file": "boki2_teiritsu_short2.mp4",
+          "title": "期中取得の月割り",
+          "seconds": 21.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_teiritsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_noren",
+      "title": "のれんと無形固定資産",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_noren.mp4",
+        "seconds": 84,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_noren_preview.mp4",
+          "seconds": 19.466666666666665
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_noren_short1.mp4",
+          "title": "のれんとは",
+          "seconds": 18.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_noren_short2.mp4",
+          "title": "のれんの計算",
+          "seconds": 23.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_noren_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_denshi",
+      "title": "電子記録債権・債務",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_denshi.mp4",
+        "seconds": 80.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_denshi_preview.mp4",
+          "seconds": 22.133333333333333
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_denshi_short1.mp4",
+          "title": "発生・譲渡・決済",
+          "seconds": 21.4,
+          "access": "free"
+        },
+        {
+          "file": "boki2_denshi_short2.mp4",
+          "title": "月末残高",
+          "seconds": 21.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_denshi_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_waribiki",
+      "title": "手形・電子記録債権の割引",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_waribiki.mp4",
+        "seconds": 84.6,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_waribiki_preview.mp4",
+          "seconds": 22.8
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_waribiki_short1.mp4",
+          "title": "割引とは",
+          "seconds": 21.4,
+          "access": "free"
+        },
+        {
+          "file": "boki2_waribiki_short2.mp4",
+          "title": "割引の仕訳",
+          "seconds": 20.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_waribiki_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 38.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_henpin",
+      "title": "売上返品と売上原価対立法",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_henpin.mp4",
+        "seconds": 81.1,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_henpin_preview.mp4",
+          "seconds": 22.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_henpin_short1.mp4",
+          "title": "販売の仕訳",
+          "seconds": 21.6,
+          "access": "free"
+        },
+        {
+          "file": "boki2_henpin_short2.mp4",
+          "title": "返品の仕訳",
+          "seconds": 20.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_henpin_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 37.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_tairitsu",
+      "title": "三分法と売上原価対立法",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_tairitsu.mp4",
+        "seconds": 85.2,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_tairitsu_preview.mp4",
+          "seconds": 25.6
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_tairitsu_short1.mp4",
+          "title": "2つの記帳方法",
+          "seconds": 24,
+          "access": "free"
+        },
+        {
+          "file": "boki2_tairitsu_short2.mp4",
+          "title": "三分法の決算整理",
+          "seconds": 20.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_tairitsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_ekimu",
+      "title": "役務収益・役務原価",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_ekimu.mp4",
+        "seconds": 76.9,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_ekimu_preview.mp4",
+          "seconds": 21.9
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_ekimu_short1.mp4",
+          "title": "役務原価",
+          "seconds": 20.9,
+          "access": "free"
+        },
+        {
+          "file": "boki2_ekimu_short2.mp4",
+          "title": "役務収益",
+          "seconds": 19.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_ekimu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 34.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_ninshiki",
+      "title": "収益認識（契約資産・契約負債）",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_ninshiki.mp4",
+        "seconds": 89,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_ninshiki_preview.mp4",
+          "seconds": 24.233333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_ninshiki_short1.mp4",
+          "title": "契約資産と契約負債",
+          "seconds": 23,
+          "access": "free"
+        },
+        {
+          "file": "boki2_ninshiki_short2.mp4",
+          "title": "進捗に応じた収益",
+          "seconds": 24.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_ninshiki_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_zoshi",
+      "title": "株式の発行と資本準備金",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_zoshi.mp4",
+        "seconds": 86.3,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_zoshi_preview.mp4",
+          "seconds": 25.333333333333332
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_zoshi_short1.mp4",
+          "title": "資本金にする額",
+          "seconds": 25,
+          "access": "free"
+        },
+        {
+          "file": "boki2_zoshi_short2.mp4",
+          "title": "設立時の仕訳",
+          "seconds": 24,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_zoshi_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_haito",
+      "title": "剰余金の配当と準備金の積立",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_haito.mp4",
+        "seconds": 90.8,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_haito_preview.mp4",
+          "seconds": 25.8
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_haito_short1.mp4",
+          "title": "積立てのルール",
+          "seconds": 25.1,
+          "access": "free"
+        },
+        {
+          "file": "boki2_haito_short2.mp4",
+          "title": "積立額の計算",
+          "seconds": 26,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_haito_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kazei",
+      "title": "課税所得と法人税等",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_kazei.mp4",
+        "seconds": 83.6,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kazei_preview.mp4",
+          "seconds": 22.733333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kazei_short1.mp4",
+          "title": "課税所得",
+          "seconds": 21.7,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kazei_short2.mp4",
+          "title": "法人税等の仕訳",
+          "seconds": 23.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kazei_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_mikessan",
+      "title": "未決算（火災と保険金）",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_mikessan.mp4",
+        "seconds": 82.9,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_mikessan_preview.mp4",
+          "seconds": 22.366666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_mikessan_short1.mp4",
+          "title": "火災が起きたとき",
+          "seconds": 21.4,
+          "access": "free"
+        },
+        {
+          "file": "boki2_mikessan_short2.mp4",
+          "title": "保険金が決まったとき",
+          "seconds": 21.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_mikessan_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 37.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_shuzen",
+      "title": "資本的支出と収益的支出",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_shuzen.mp4",
+        "seconds": 87.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_shuzen_preview.mp4",
+          "seconds": 26.533333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_shuzen_short1.mp4",
+          "title": "2つの支出",
+          "seconds": 25.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_shuzen_short2.mp4",
+          "title": "工事の仕訳",
+          "seconds": 22.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_shuzen_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 37.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_miji",
+      "title": "連結：未実現利益の消去",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_miji.mp4",
+        "seconds": 90,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_miji_preview.mp4",
+          "seconds": 23.7
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_miji_short1.mp4",
+          "title": "未実現利益とは",
+          "seconds": 23.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_miji_short2.mp4",
+          "title": "未実現利益の計算",
+          "seconds": 23.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_miji_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 41.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_sosai",
+      "title": "連結：債権債務の相殺",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_sosai.mp4",
+        "seconds": 82,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_sosai_preview.mp4",
+          "seconds": 22.333333333333332
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_sosai_short1.mp4",
+          "title": "相殺とは",
+          "seconds": 21.7,
+          "access": "free"
+        },
+        {
+          "file": "boki2_sosai_short2.mp4",
+          "title": "相殺の仕訳",
+          "seconds": 22.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_sosai_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kanjo",
+      "title": "勘定連絡（材料→仕掛品→製品）",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_kanjo.mp4",
+        "seconds": 83.8,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kanjo_preview.mp4",
+          "seconds": 21.466666666666665
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kanjo_short1.mp4",
+          "title": "原価の流れ",
+          "seconds": 21.6,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kanjo_short2.mp4",
+          "title": "仕掛品勘定",
+          "seconds": 24.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kanjo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 40.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_zairyo",
+      "title": "材料の消費単価（先入先出・平均）",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_zairyo.mp4",
+        "seconds": 103.7,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_zairyo_preview.mp4",
+          "seconds": 24.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_zairyo_short1.mp4",
+          "title": "3つの方法",
+          "seconds": 22.4,
+          "access": "free"
+        },
+        {
+          "file": "boki2_zairyo_short2.mp4",
+          "title": "先入先出法の計算",
+          "seconds": 35.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_zairyo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 41.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_zairyosa",
+      "title": "材料消費価格差異",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_zairyosa.mp4",
+        "seconds": 88.5,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_zairyosa_preview.mp4",
+          "seconds": 24.3
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_zairyosa_short1.mp4",
+          "title": "差異の計算",
+          "seconds": 23.7,
+          "access": "free"
+        },
+        {
+          "file": "boki2_zairyosa_short2.mp4",
+          "title": "差異の仕訳",
+          "seconds": 22,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_zairyosa_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 41.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_romu",
+      "title": "労務費と賃率差異",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_romu.mp4",
+        "seconds": 92.3,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_romu_preview.mp4",
+          "seconds": 27.733333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_romu_short1.mp4",
+          "title": "予定賃率で計算",
+          "seconds": 26.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_romu_short2.mp4",
+          "title": "消費の仕訳",
+          "seconds": 19.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_romu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 42.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_yotei",
+      "title": "製造間接費の予定配賦",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_yotei.mp4",
+        "seconds": 85.7,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_yotei_preview.mp4",
+          "seconds": 24.933333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_yotei_short1.mp4",
+          "title": "予定配賦と差異",
+          "seconds": 24.1,
+          "access": "free"
+        },
+        {
+          "file": "boki2_yotei_short2.mp4",
+          "title": "製造間接費勘定",
+          "seconds": 21.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_yotei_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 38.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kansetsu",
+      "title": "間接材料費・間接労務費・間接経費",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_kansetsu.mp4",
+        "seconds": 91.2,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kansetsu_preview.mp4",
+          "seconds": 26.8
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kansetsu_short1.mp4",
+          "title": "3つの間接費",
+          "seconds": 24.1,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kansetsu_short2.mp4",
+          "title": "製造間接費の集計",
+          "seconds": 24,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kansetsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 38.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_hokoku",
+      "title": "製造原価報告書",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_hokoku.mp4",
+        "seconds": 76.5,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_hokoku_preview.mp4",
+          "seconds": 22.166666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_hokoku_short1.mp4",
+          "title": "報告書の流れ",
+          "seconds": 21.4,
+          "access": "free"
+        },
+        {
+          "file": "boki2_hokoku_short2.mp4",
+          "title": "製品製造原価の計算",
+          "seconds": 20.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_hokoku_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 32,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_shikakari",
+      "title": "月末仕掛品の評価（平均法・先入先出法）",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_shikakari.mp4",
+        "seconds": 93.1,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_shikakari_preview.mp4",
+          "seconds": 27.133333333333333
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_shikakari_short1.mp4",
+          "title": "完成品換算量",
+          "seconds": 24.6,
+          "access": "free"
+        },
+        {
+          "file": "boki2_shikakari_short2.mp4",
+          "title": "平均法と先入先出法",
+          "seconds": 28.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_shikakari_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_shison",
+      "title": "仕損と減損（総合原価計算）",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_shison.mp4",
+        "seconds": 97.7,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_shison_preview.mp4",
+          "seconds": 26.4
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_shison_short1.mp4",
+          "title": "負担のルール",
+          "seconds": 23.9,
+          "access": "free"
+        },
+        {
+          "file": "boki2_shison_short2.mp4",
+          "title": "仕損の計算",
+          "seconds": 30.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_shison_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_shisonhi",
+      "title": "個別原価計算の仕損費",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_shisonhi.mp4",
+        "seconds": 84.8,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_shisonhi_preview.mp4",
+          "seconds": 25.366666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_shisonhi_short1.mp4",
+          "title": "仕損費の求め方",
+          "seconds": 24.1,
+          "access": "free"
+        },
+        {
+          "file": "boki2_shisonhi_short2.mp4",
+          "title": "作り直す場合",
+          "seconds": 21.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_shisonhi_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kumibetsu",
+      "title": "組別総合原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_kumibetsu.mp4",
+        "seconds": 93.7,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kumibetsu_preview.mp4",
+          "seconds": 24.766666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kumibetsu_short1.mp4",
+          "title": "組別とは",
+          "seconds": 23.9,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kumibetsu_short2.mp4",
+          "title": "A組の計算",
+          "seconds": 27.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kumibetsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 40,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_tokyu",
+      "title": "等級別総合原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_tokyu.mp4",
+        "seconds": 84.8,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_tokyu_preview.mp4",
+          "seconds": 24.033333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_tokyu_short1.mp4",
+          "title": "等級別とは",
+          "seconds": 22,
+          "access": "free"
+        },
+        {
+          "file": "boki2_tokyu_short2.mp4",
+          "title": "積数の計算",
+          "seconds": 23.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_tokyu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_honsha",
+      "title": "本社工場会計",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_honsha.mp4",
+        "seconds": 86.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_honsha_preview.mp4",
+          "seconds": 27.5
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_honsha_short1.mp4",
+          "title": "本社工場会計のしくみ",
+          "seconds": 26,
+          "access": "free"
+        },
+        {
+          "file": "boki2_honsha_short2.mp4",
+          "title": "工場の仕訳",
+          "seconds": 22.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_honsha_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 34.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kotei",
+      "title": "高低点法（固変分解）",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_kotei.mp4",
+        "seconds": 83.9,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kotei_preview.mp4",
+          "seconds": 23.266666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kotei_short1.mp4",
+          "title": "高低点法とは",
+          "seconds": 23.4,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kotei_short2.mp4",
+          "title": "変動費率の計算",
+          "seconds": 23.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kotei_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_genkasa",
+      "title": "原価差異の会計処理",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_genkasa.mp4",
+        "seconds": 80.2,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_genkasa_preview.mp4",
+          "seconds": 24.1
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_genkasa_short1.mp4",
+          "title": "差異を集める",
+          "seconds": 24,
+          "access": "free"
+        },
+        {
+          "file": "boki2_genkasa_short2.mp4",
+          "title": "決算の仕訳",
+          "seconds": 19.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_genkasa_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_seizosa",
+      "title": "製造間接費の差異分析",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_seizosa.mp4",
+        "seconds": 110.7,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_seizosa_preview.mp4",
+          "seconds": 28.1
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_seizosa_short1.mp4",
+          "title": "予算差異",
+          "seconds": 28.2,
+          "access": "free"
+        },
+        {
+          "file": "boki2_seizosa_short2.mp4",
+          "title": "操業度差異",
+          "seconds": 34.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_seizosa_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 46.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_shrutter",
+      "title": "標準原価の差異分析",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_shrutter.mp4",
+        "seconds": 106.2,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_shrutter_preview.mp4",
+          "seconds": 28.6
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_shrutter_short1.mp4",
+          "title": "価格差異",
+          "seconds": 30.6,
+          "access": "free"
+        },
+        {
+          "file": "boki2_shrutter_short2.mp4",
+          "title": "能率差異",
+          "seconds": 29.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_shrutter_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 47.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_koteibetsu",
+      "title": "工程別総合原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_koteibetsu.mp4",
+        "seconds": 88.8,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_koteibetsu_preview.mp4",
+          "seconds": 25.633333333333333
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_koteibetsu_short1.mp4",
+          "title": "累加法",
+          "seconds": 26.2,
+          "access": "free"
+        },
+        {
+          "file": "boki2_koteibetsu_short2.mp4",
+          "title": "前工程費",
+          "seconds": 24.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_koteibetsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_sogohaifu",
+      "title": "補助部門費の相互配賦法",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki2_sogohaifu.mp4",
+        "seconds": 110.6,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_sogohaifu_preview.mp4",
+          "seconds": 29.6
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_sogohaifu_short1.mp4",
+          "title": "第1次配賦",
+          "seconds": 29.9,
+          "access": "free"
+        },
+        {
+          "file": "boki2_sogohaifu_short2.mp4",
+          "title": "第2次配賦",
+          "seconds": 36.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_sogohaifu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 43.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_kaishi",
+      "title": "連結：開始仕訳とのれん償却",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_kaishi.mp4",
+        "seconds": 100.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_kaishi_preview.mp4",
+          "seconds": 29.7
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_kaishi_short1.mp4",
+          "title": "開始仕訳",
+          "seconds": 28,
+          "access": "free"
+        },
+        {
+          "file": "boki2_kaishi_short2.mp4",
+          "title": "非支配株主",
+          "seconds": 28.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_kaishi_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_renseisan",
+      "title": "連結精算表",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_renseisan.mp4",
+        "seconds": 89.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_renseisan_preview.mp4",
+          "seconds": 23.666666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_renseisan_short1.mp4",
+          "title": "連結精算表",
+          "seconds": 23.5,
+          "access": "free"
+        },
+        {
+          "file": "boki2_renseisan_short2.mp4",
+          "title": "非支配株主持分",
+          "seconds": 32.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_renseisan_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_sonota",
+      "title": "その他有価証券の評価",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_sonota.mp4",
+        "seconds": 94.7,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_sonota_preview.mp4",
+          "seconds": 30.8
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_sonota_short1.mp4",
+          "title": "評価差額金",
+          "seconds": 31.8,
+          "access": "free"
+        },
+        {
+          "file": "boki2_sonota_short2.mp4",
+          "title": "洗替法",
+          "seconds": 23.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_sonota_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki2_taishoku",
+      "title": "退職給付引当金",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki2_taishoku.mp4",
+        "seconds": 86.4,
+        "access": "premium",
+        "preview": {
+          "file": "boki2_taishoku_preview.mp4",
+          "seconds": 27.533333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki2_taishoku_short1.mp4",
+          "title": "退職給付費用",
+          "seconds": 27,
+          "access": "free"
+        },
+        {
+          "file": "boki2_taishoku_short2.mp4",
+          "title": "退職金の支給",
+          "seconds": 21.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki2_taishoku_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.8,
+          "access": "premium"
+        }
+      ]
+    }
+  ]
+}

@@ -298,7 +298,7 @@ struct BattleChallengeSheet: View {
                     icon: remainingChallengeCount == 0 ? "clock.fill" : "flame.fill",
                     isLoading: isStarting,
                     isDisabled: cannotStart,
-                    accessibilityHintText: "\(friend.name)さんを対戦相手に指定して、どちらかのHPがなくなるまで対戦します"
+                    accessibilityHintText: "\(friend.name)さんを対戦相手に指定して、どちらかの残りチャンスがなくなるまで対戦します"
                 ) { start() }
                 .padding(.horizontal, SocialMetrics.screenPadding)
                 .padding(.top, 12)
@@ -392,7 +392,7 @@ struct BattleChallengeSheet: View {
                 .minimumScaleFactor(0.7)
 
             HStack(spacing: 5) {
-                Text("HP \(hp.map { String($0) } ?? "--")")
+                Text("チャンス \(hp.map { String($0) } ?? "--")")
                 Text("ATK \(attack.map { String($0) } ?? "--")")
             }
             .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -406,14 +406,14 @@ struct BattleChallengeSheet: View {
         .accessibilityLabel(
             "\(isCurrentUser ? "あなた" : name)、\(levelText)、" +
             (rank.map { "週間リーグ\($0)位" } ?? "週間リーグ順位未確定") +
-            "、HP\(hp.map { String($0) } ?? "未取得")、攻撃力\(attack.map { String($0) } ?? "未取得")"
+            "、残りチャンス\(hp.map { String($0) } ?? "未取得")、正解ポイント\(attack.map { String($0) } ?? "未取得")"
         )
     }
 
     private var battleRulesCard: some View {
         VStack(alignment: .leading, spacing: 13) {
             HStack {
-                Label("HPバトル", systemImage: "heart.fill")
+                Label("クイズ対戦", systemImage: "heart.fill")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(theme.textAccent)
                 Spacer()
@@ -433,15 +433,15 @@ struct BattleChallengeSheet: View {
             )
             ruleRow(
                 icon: "checkmark.circle.fill",
-                text: "正解すると自分の攻撃力ぶん、相手のHPにダメージ"
+                text: "正解すると、自分の正解ポイント分だけ相手のチャンスが減ります"
             )
             ruleRow(
                 icon: "xmark.circle.fill",
-                text: "不正解・時間切れでは相手の攻撃力ぶん、自分のHPにダメージ"
+                text: "不正解や時間切れでは、相手の正解ポイント分だけ自分のチャンスが減ります"
             )
             ruleRow(
                 icon: "flag.checkered",
-                text: "どちらかのHPが0になるまで問題が続き、その場で勝敗が決まります"
+                text: "どちらかの残りチャンスが0になるまで問題が続き、その場で勝敗が決まります"
             )
         }
         .padding(16)
@@ -827,7 +827,7 @@ struct BattlePlayView: View {
         }
         .padding(.horizontal, 24)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(accessibilityTitle)、HP\(max(0, hp))/\(info.maxHP)、攻撃力\(info.attack)")
+        .accessibilityLabel("\(accessibilityTitle)、残りチャンス\(max(0, hp))/\(info.maxHP)、正解ポイント\(info.attack)")
     }
 
     // MARK: - ヘッダー(相手・残り時間・進み具合)
@@ -1423,7 +1423,7 @@ struct BattleResultView: View {
             HStack(spacing: 6) {
                 Image(systemName: "heart.fill")
                     .font(.caption2)
-                Text("相手より先にHPを0にした方が勝利です")
+                Text("相手の残りチャンスを先に0にした方が勝利です")
                     .font(.caption2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1445,11 +1445,11 @@ struct BattleResultView: View {
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(highlight ? SocialPalette.success : .primary)
                 .monospacedDigit()
-            Text("残りHP")
+            Text("残りチャンス")
                 .font(.caption2)
                 .foregroundColor(.secondary)
             SocialTagChip(
-                text: "攻撃力 \(info?.attack ?? 0)",
+                text: "正解ポイント \(info?.attack ?? 0)",
                 icon: "bolt.fill",
                 tone: .neutral
             )
@@ -1460,7 +1460,7 @@ struct BattleResultView: View {
         .cornerRadius(DesignTokens.Radius.md)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(title)。残りHP\(max(0, info?.remainingHP ?? info?.maxHP ?? 0))/\(info?.maxHP ?? 0)、攻撃力\(info?.attack ?? 0)"
+            "\(title)。残りチャンス\(max(0, info?.remainingHP ?? info?.maxHP ?? 0))/\(info?.maxHP ?? 0)、正解ポイント\(info?.attack ?? 0)"
         )
     }
 
@@ -1475,7 +1475,7 @@ struct BattleResultView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
                 Spacer()
-                Text("ダメージ")
+                Text("チャンスの変化")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
@@ -1504,7 +1504,7 @@ struct BattleResultView: View {
                 .foregroundColor(.secondary)
 
             Spacer(minLength: 4)
-            Text(mine?.correct == true ? "相手へ \(me?.attack ?? 0)ダメージ" : "自分へ \(rival?.attack ?? 0)ダメージ")
+            Text(mine?.correct == true ? "相手のチャンス −\(me?.attack ?? 0)" : "自分のチャンス −\(rival?.attack ?? 0)")
                 .font(.system(.caption, design: .rounded).weight(.semibold))
                 .foregroundColor(mine?.correct == true ? SocialPalette.success : SocialPalette.danger)
         }

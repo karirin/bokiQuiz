@@ -2,13 +2,13 @@
 
 ## 画面構成
 
-学習モードは、次の4コースと共通の苦手復習で構成する。
+学習モードは、次の5コースと共通の苦手復習で構成する。
 
 1. 日商簿記3級
 2. 日商簿記2級（商業簿記・工業簿記）
-3. 目的別トレーニング
-4. 発展・実務学習
-5. 苦手復習
+3. 日商簿記1級（商業簿記・会計学・工業簿記・原価計算）
+4. 目的別トレーニング
+5. 発展・実務学習
 
 「目的別トレーニング」は問題を複製せず、級別コースと同じ問題セットを再利用する。
 
@@ -34,11 +34,24 @@
 | 2級工業 / 原価管理・予算分析 | `QuizInfoManagementListView` | 173 |
 | 2級工業 / 製造間接費・原価計算 | `QuizAppliedManagementListView` | 423 |
 | 2級工業 / 直接・部門別原価計算 | `QuizSystemUnyouHoshuListView` | 167 |
+| 1級 / 商業簿記 | `Grade1CommercialQuestions` | 100 |
+| 1級 / 会計学 | `Grade1AccountingQuestions` | 100 |
+| 1級 / 工業簿記 | `Grade1IndustrialQuestions` | 100 |
+| 1級 / 原価計算 | `Grade1CostQuestions` | 100 |
 | 発展・実務 / 税務・会社法 基礎 | `QuizAppliedZeimuListView` | 250 |
 | 発展・実務 / 税務実務 | `QuizInfoZeimuListView` | 169 |
 | 発展・実務 / 法人税・会社法 演習 | `QuizSystemZeimuListView` | 290 |
 
 `QuizITZeimuListView`は`QuizITBasicList`と内容が重複するため、学習一覧には表示しない。
+
+## 1級の問題
+
+[日商簿記1級](https://www.kentei.ne.jp/bookkeeping/class1) の4科目について、[2026年度の出題区分表](https://www.kentei.ne.jp/bookkeeping/exam-list) から主な論点を選び、解説付きの4択問題を作成した。全範囲を網羅する模擬試験ではない。
+
+- 各科目100問。単独の20問と事例別の80問を収録。事例別の問題は1行目を共通の条件とし、同じ条件の設問を分散して出題する。
+- 1問90秒。科目別の正答率には `grade1Commercial`、`grade1Accounting`、`grade1Industrial`、`grade1Cost` を使う。復習では応用レベルの既存の保存先を使い、出題元の科目を保持する。
+- 追加時は問題IDを維持し、問題数と正解位置の分布を `Scripts/validate_bookkeeping_question_bank.py` で確認する。
+- 2級・3級の対戦やダンジョンの出題範囲は変更しない。
 
 ## 優先して追加する問題
 

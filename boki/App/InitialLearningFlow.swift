@@ -9,13 +9,17 @@ struct InitialLearningFlow {
         case spotlight
         case reminder
         case home
+        case departure
     }
 
     private(set) var phase: Phase
     private var phaseAfterNameRegistration: Phase = .home
+    private var phaseAfterDeparture: Phase = .home
 
-    init(hasSeenWelcome: Bool, hasPendingNameRegistration: Bool = false) {
-        phase = hasSeenWelcome ? (hasPendingNameRegistration ? .nameRegistration : .home) : .welcome
+    init(hasSeenWelcome: Bool, hasPendingNameRegistration: Bool = false, isFirstLaunchSession: Bool = true) {
+        phase = isFirstLaunchSession
+            ? (hasSeenWelcome ? (hasPendingNameRegistration ? .nameRegistration : .home) : .welcome)
+            : .home
     }
 
     var allowsHomePrompts: Bool { phase == .home }
@@ -30,9 +34,14 @@ struct InitialLearningFlow {
         phase = .practice
     }
 
-    mutating func finishPractice(completed: Bool, canOfferReminder: Bool, canOfferSpotlight: Bool = false, canOfferNameRegistration: Bool = false) {
+    mutating func finishPractice(completed: Bool, canOfferReminder: Bool, canOfferSpotlight: Bool = false, canOfferNameRegistration: Bool = false, showsDeparture: Bool = false) {
         guard phase == .practice else { return }
-        let nextPhase: Phase = completed && canOfferSpotlight ? .spotlight : (completed && canOfferReminder ? .reminder : .home)
+        let destination: Phase = completed && canOfferSpotlight ? .spotlight : (completed && canOfferReminder ? .reminder : .home)
+        let nextPhase: Phase
+        if completed && showsDeparture {
+            phaseAfterDeparture = destination
+            nextPhase = .departure
+        } else { nextPhase = destination }
         if canOfferNameRegistration {
             phaseAfterNameRegistration = nextPhase
             phase = .nameRegistration
@@ -44,6 +53,11 @@ struct InitialLearningFlow {
     mutating func finishNameRegistration() {
         guard phase == .nameRegistration else { return }
         phase = phaseAfterNameRegistration
+    }
+
+    mutating func finishDeparture() {
+        guard phase == .departure else { return }
+        phase = phaseAfterDeparture
     }
 
     mutating func resumeSpotlight() {
@@ -93,6 +107,7 @@ struct InitialLearningTourProgress {
 struct InitialLearningPlan: Codable, Equatable {
     let completedAt: Date
     let incorrectCount: Int
+    var incorrectTopics: [String]? = nil
 
     var nextLearningTitle: String {
         incorrectCount > 0 ? "今日の問題を、もう一度" : "簿記の新しい3問"
@@ -121,13 +136,95 @@ enum InitialLearningPlanStore {
         return try? JSONDecoder().decode(InitialLearningPlan.self, from: data)
     }
 
+    static func clearGuestPlan(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key(localGuestID))
+    }
+
     @discardableResult
-    static func recordCompletion(userID: String, incorrectCount: Int, now: Date = Date(), defaults: UserDefaults = .standard) -> InitialLearningPlan? {
+    static func recordCompletion(userID: String, incorrectCount: Int, incorrectTopics: [String]? = nil, now: Date = Date(), defaults: UserDefaults = .standard) -> InitialLearningPlan? {
         guard !userID.isEmpty else { return nil }
         if let existing = load(userID: userID, defaults: defaults) { return existing }
-        let plan = InitialLearningPlan(completedAt: now, incorrectCount: min(max(incorrectCount, 0), 3))
+        let plan = InitialLearningPlan(completedAt: now, incorrectCount: min(max(incorrectCount, 0), 3), incorrectTopics: incorrectTopics)
         guard let data = try? JSONEncoder().encode(plan) else { return nil }
         defaults.set(data, forKey: key(userID))
         return plan
+    }
+}
+
+struct InitialLearningReminder: Equatable {
+    static let notificationType = "initial_learning"
+
+    enum RoutingStatus: Equatable { case waitingForUser, differentUser, ready }
+
+    let id: UUID?
+    private let userID: String?
+
+    init(userID: String?) {
+        id = UUID()
+        self.userID = userID ?? InitialLearningPlanStore.localGuestID
+    }
+
+    init?(userInfo: [AnyHashable: Any]) {
+        guard userInfo["type"] as? String == Self.notificationType else { return nil }
+        id = (userInfo["reminder_id"] as? String).flatMap(UUID.init(uuidString:))
+        userID = userInfo["userID"] as? String
+    }
+
+    var userInfo: [String: String] {
+        var payload = ["type": Self.notificationType]
+        payload["userID"] = userID
+        payload["reminder_id"] = id?.uuidString
+        return payload
+    }
+
+    func routingStatus(for currentUserID: String?) -> RoutingStatus {
+        // ゲストの通知は学習履歴を持たず、現在のアカウントでも開ける。
+        guard let userID, userID != InitialLearningPlanStore.localGuestID else { return .ready }
+        guard let currentUserID else { return .waitingForUser }
+        return currentUserID == userID ? .ready : .differentUser
+    }
+}
+
+/// 保存の確認待ちと画面の待機を分け、閉じた画面への遅い応答を無視する。
+struct NameRegistrationSaveState {
+    enum Status: Equatable {
+        case idle, saving, awaitingConfirmation, succeeded, failed
+    }
+
+    static let confirmationTimeoutNanoseconds: UInt64 = 8_000_000_000
+
+    private(set) var status: Status = .idle
+    private(set) var requestID: UUID?
+    private(set) var submittedName: String?
+
+    var isSaving: Bool { status == .saving }
+    var isAwaitingCompletion: Bool { status == .saving || status == .awaitingConfirmation }
+
+    mutating func begin(name: String) -> UUID? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, !isAwaitingCompletion, status != .succeeded else { return nil }
+        let id = UUID()
+        requestID = id
+        submittedName = name
+        status = .saving
+        return id
+    }
+
+    mutating func timeOut(requestID: UUID) {
+        guard self.requestID == requestID, isSaving else { return }
+        // Firebase の書き込みは継続中。重複送信せず、画面を閉じて学習を続けられる。
+        status = .awaitingConfirmation
+    }
+
+    @discardableResult
+    mutating func finish(requestID: UUID, success: Bool) -> Bool {
+        guard self.requestID == requestID, isAwaitingCompletion else { return false }
+        self.requestID = nil
+        status = success ? .succeeded : .failed
+        return true
+    }
+
+    mutating func invalidate() {
+        self = Self()
     }
 }

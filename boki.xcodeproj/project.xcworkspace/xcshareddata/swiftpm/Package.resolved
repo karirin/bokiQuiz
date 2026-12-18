@@ -1,5 +1,5 @@
 {
-  "originHash" : "c372447b7790b7573f88b1e1d84feeac10600945dc4906ab37ee1b338a411842",
+  "originHash" : "93ae8cbea6e945e4f21cf55f1b5f03a8ffba01ed145518ed3f65525865f08543",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -128,12 +128,21 @@
       }
     },
     {
+      "identity" : "rive-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rive-app/rive-ios",
+      "state" : {
+        "revision" : "504153fc55c848c01bab2c40499c62834e6714d0",
+        "version" : "6.30.1"
+      }
+    },
+    {
       "identity" : "swift-package-manager-google-mobile-ads",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/swift-package-manager-google-mobile-ads",
       "state" : {
-        "revision" : "4458cfaeb502801c779dbb7fbd0121d198628f52",
-        "version" : "13.1.0"
+        "revision" : "d1fa1f5c1dfe3b43d56c73f4de388ad3316618bc",
+        "version" : "13.11.0"
       }
     },
     {

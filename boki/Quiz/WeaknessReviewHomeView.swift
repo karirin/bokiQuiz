@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum ReviewHomeRoute: Hashable {
-    case topics, focusedTraining
+    case topics, focusedTraining, bookmarks, glossary
 }
 
 enum ReviewHomeAction {
-    case startReview, openTopic(String), openPremium, openMastered, openGuide, close
+    case startReview, openTopic(String), openVideos(topicID: String? = nil), openPremium, openMastered, openGuide, close
 }
 
 /// Values the cards display besides the plan itself.
@@ -310,7 +310,7 @@ struct WeaknessReviewHomeContent: View {
                     .font(.subheadline).foregroundStyle(RecoveryStyle.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: 6) {
-                    ForEach(["仕訳のルール", "貸倒引当金", "売上原価の算定", "損益分岐点", "ほか6テーマ"], id: \.self) {
+                    ForEach(["仕訳のルール", "貸倒引当金", "売上原価", "損益分岐点", "ほか6テーマ"], id: \.self) {
                         Text($0).font(.caption.weight(.semibold)).foregroundStyle(RecoveryStyle.text)
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(Color(hex: "F1F5FB"), in: RoundedRectangle(cornerRadius: 8))
@@ -322,9 +322,10 @@ struct WeaknessReviewHomeContent: View {
                 }
                 .buttonStyle(RecoveryPrimaryButtonStyle(tint: .theme))
                 if !context.subscribed {
-                    RecoveryNote(icon: "info.circle", text: "最初に始めた1テーマは、後日のおさらいまで無料です。")
+                    RecoveryNote(icon: "info.circle", text: "最初に説明を開いた1テーマは、おさらいまで無料です。ほかのテーマは説明からプレミアム限定です。")
                 }
             }
+            videoEntry
             RecoveryCard {
                 RecoveryTagRow(tags: [.review])
                 Text("まちがえた問題は、ここに届きます").font(.title3.bold()).foregroundStyle(RecoveryStyle.text)
@@ -406,6 +407,8 @@ struct WeaknessReviewHomeContent: View {
         VStack(alignment: .leading, spacing: 12) {
             RecoverySectionHeader(title: "自分で選んで練習")
             VStack(spacing: 0) {
+                videoEntry
+                Divider().padding(.leading, 68)
                 NavigationLink(value: ReviewHomeRoute.topics) {
                     selfSelectRow(icon: "book", tint: .theme, title: "テーマを選んで学ぶ",
                                   detail: "説明を読んで3問練習。全10テーマ", premium: false)
@@ -415,11 +418,31 @@ struct WeaknessReviewHomeContent: View {
                     selfSelectRow(icon: "scope", tint: .premium, title: "分野を選んで集中特訓",
                                   detail: "正解率の低い分野の問題だけを解き直し", premium: true)
                 }
+                Divider().padding(.leading, 68)
+                NavigationLink(value: ReviewHomeRoute.bookmarks) {
+                    selfSelectRow(icon: "bookmark", tint: .gold, title: "ブックマークした問題",
+                                  detail: "解説画面で保存した問題を見直し・解き直し", premium: false)
+                }
+                Divider().padding(.leading, 68)
+                NavigationLink(value: ReviewHomeRoute.glossary) {
+                    selfSelectRow(icon: "character.book.closed", tint: .theme, title: "用語集",
+                                  detail: "簿記の用語を分野別に調べる", premium: false)
+                }
             }
             .buttonStyle(.plain)
             .background(.white, in: RoundedRectangle(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(RecoveryStyle.cardBorder))
         }
+    }
+
+    private var videoEntry: some View {
+        Button { onAction(.openVideos()) } label: {
+            selfSelectRow(icon: "play.rectangle", tint: .theme, title: "動画で見る",
+                          detail: "簿記のテーマを動画で復習", premium: false)
+        }
+        .buttonStyle(.plain)
+        .background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityIdentifier("weakness.openVideos")
     }
 
     private func selfSelectRow(icon: String, tint: RecoveryTint, title: String, detail: String, premium: Bool) -> some View {

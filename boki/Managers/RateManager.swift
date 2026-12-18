@@ -46,6 +46,10 @@ extension QuizLevel {
             .infoManagement,
             .appliedManagement,
             .unyouhoshu,
+            .grade1Commercial,
+            .grade1Accounting,
+            .grade1Industrial,
+            .grade1Cost,
             .appliedZeimu,
             .infoZeimu,
             .zeimu
@@ -73,6 +77,10 @@ extension QuizLevel {
         case .unyouhoshu: return "2級工業 直接・部門別"
         case .appliedZeimu: return "発展 税務・会社法"
         case .infoZeimu: return "発展 税務実務"
+        case .grade1Commercial: return "1級 商業簿記"
+        case .grade1Accounting: return "1級 会計学"
+        case .grade1Industrial: return "1級 工業簿記"
+        case .grade1Cost: return "1級 原価計算"
         case .zeimu: return "発展 法人税・会社法"
         case .network: return "ネットワーク"
         case .security: return "セキュリティ"
@@ -108,6 +116,19 @@ class RateManager {
     static let shared = RateManager()
 
     private let db = Database.database().reference()
+
+    /// A quiz is saved locally before its view can disappear. Network delivery is
+    /// retried independently and deduplicated by this stable session ID.
+    @discardableResult
+    func recordQuizSession(userId: String, quizType: QuizLevel, sessionId: String,
+                           correctAnswers: Int, totalAnswers: Int, completedAt: Date = Date()) -> Bool {
+        guard let event = LearningStatsEvent(id: sessionId, userID: userId, quizType: quizType.description,
+                                             answers: totalAnswers, correct: correctAnswers, completedAt: completedAt),
+              LearningStatsOutbox.enqueue(event) else { return false }
+        PushNotificationService.shared.recordLearningActivity(userId: userId)
+        Task { @MainActor in LearningSyncCoordinator.shared.flush() }
+        return true
+    }
 
     /// One snapshot supplies every exam, so the chart and list always agree.
     func fetchAccuracyData(userId: String) async throws -> [String: QuizData] {

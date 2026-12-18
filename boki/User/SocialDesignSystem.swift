@@ -360,6 +360,7 @@ struct SocialCompactHeader<Trailing: View>: View {
                 .frame(height: 0.5)
         }
         .accessibilityElement(children: .contain)
+        .interactiveSwipeBackEnabled(showsBackButton)
     }
 }
 

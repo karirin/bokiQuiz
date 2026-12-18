@@ -6,6 +6,10 @@
 //
 
 import Foundation
+import CoreFoundation
+import Combine
+import FirebaseCore
+import FirebaseAuth
 import FirebaseDatabase
 
 struct FriendSummary: Identifiable, Equatable {
@@ -95,7 +99,7 @@ enum FriendLimitPolicy {
 
 enum FriendReferralPolicy {
     static let rewardCoins = 5_000
-    static let appStoreURL = "https://apps.apple.com/jp/app/id6469339499"
+    static let appStoreURL = "https://apps.apple.com/jp/app/id6740277636"
 }
 
 enum FriendError: LocalizedError, Equatable {
@@ -333,13 +337,15 @@ final class FriendManager: ObservableObject {
         currentFriendCount: Int,
         completion: @escaping (Bool) -> Void
     ) {
-        guard currentFriendCount == 0 else {
+        guard currentFriendCount == 0, NativeReferralAvailability.shared.isAvailable,
+              currentUserId == inviteeUid, Auth.auth().currentUser?.uid == inviteeUid else {
             completion(false)
             return
         }
 
         let referralRef = db.child("referralInvites").child(inviteeUid)
         referralRef.runTransactionBlock { mutableData in
+            guard NativeReferralAvailability.shared.isAvailable, self.currentUserId == inviteeUid, Auth.auth().currentUser?.uid == inviteeUid else { return TransactionResult.abort() }
             if let existing = mutableData.value as? [String: Any] {
                 let existingInviter = existing["inviterUid"] as? String
                 let status = existing["status"] as? String ?? "pending"
@@ -353,10 +359,11 @@ final class FriendManager: ObservableObject {
                 "inviterUid": inviterUid,
                 "status": "pending",
                 "rewardCoins": FriendReferralPolicy.rewardCoins,
-                "createdAt": Int(Date().timeIntervalSince1970 * 1_000)
+                "createdAt": ServerValue.timestamp()
             ]
             return TransactionResult.success(withValue: mutableData)
         } andCompletionBlock: { error, committed, snapshot in
+            guard self.currentUserId == inviteeUid, Auth.auth().currentUser?.uid == inviteeUid else { completion(false); return }
             let value = snapshot?.value as? [String: Any]
             let matchesInviter = value?["inviterUid"] as? String == inviterUid
             let isPending = value?["status"] as? String == "pending"
@@ -365,8 +372,11 @@ final class FriendManager: ObservableObject {
     }
 
     private func clearPendingReferral(inviteeUid: String, inviterUid: String) {
+        guard let actor = currentUserId, actor == Auth.auth().currentUser?.uid,
+              actor == inviteeUid || actor == inviterUid else { return }
         let referralRef = db.child("referralInvites").child(inviteeUid)
         referralRef.runTransactionBlock { mutableData in
+            guard self.currentUserId == actor, Auth.auth().currentUser?.uid == actor else { return TransactionResult.abort() }
             guard let value = mutableData.value as? [String: Any],
                   value["inviterUid"] as? String == inviterUid,
                   (value["status"] as? String ?? "pending") == "pending" else {
@@ -1097,5 +1107,69 @@ final class FriendManager: ObservableObject {
         formatter.dateFormat = "yyyyMMdd"
         formatter.timeZone = Calendar.current.timeZone
         completion(formatter.string(from: Date()))
+    }
+}
+
+enum NativeReferralAvailabilityResponse {
+    static func isAvailable(_ data: Data) -> Bool {
+        guard let envelope = try? JSONSerialization.jsonObject(with: data) as? [String:Any],
+              let result = (envelope["result"] ?? envelope["data"]) as? [String:Any] else { return false }
+        func integer(_ key: String, equals expected: Int) -> Bool {
+            guard let value = result[key] as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID() else { return false }
+            return value.doubleValue == Double(expected)
+        }
+        func enabled(_ key: String) -> Bool {
+            guard let value = result[key] as? NSNumber, CFGetTypeID(value) == CFBooleanGetTypeID() else { return false }
+            return value.boolValue
+        }
+        return integer("protocolVersion",equals:1) && integer("rewardCoins",equals:5000) &&
+            enabled("available") && enabled("requiresApple") && enabled("oncePerApple")
+    }
+}
+
+/// Availability is fail closed; the synchronized getter is also safe inside Firebase transaction callbacks.
+final class NativeReferralAvailability: ObservableObject {
+    static let shared = NativeReferralAvailability()
+    let objectWillChange = ObservableObjectPublisher()
+    private let lock = NSLock()
+    private var enabled = false
+    private var ownerID: String?
+    private var generation = UUID()
+    var isAvailable: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return enabled && ownerID != nil && ownerID == Auth.auth().currentUser?.uid
+    }
+    private func begin(owner: String?) -> UUID {
+        lock.lock(); defer { lock.unlock() }
+        let value = UUID(); generation = value; ownerID = owner; enabled = false
+        return value
+    }
+    private func publish(_ available: Bool, owner: String?, generation expected: UUID) {
+        lock.lock()
+        let matches = generation == expected && ownerID == owner && Auth.auth().currentUser?.uid == owner
+        if matches { enabled = available }
+        lock.unlock()
+        DispatchQueue.main.async { self.objectWillChange.send() }
+    }
+    func refresh(owner: String?) async {
+        let requestID = begin(owner: owner)
+        await MainActor.run { self.objectWillChange.send() }
+        guard let owner, let user = Auth.auth().currentUser, user.uid == owner,
+              let project = FirebaseApp.app()?.options.projectID,
+              !project.isEmpty, project.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }),
+              let url = URL(string: "https://us-central1-\(project).cloudfunctions.net/nativeReferralAvailability") else { return }
+        do {
+            let token = try await user.getIDToken()
+            guard Auth.auth().currentUser?.uid == owner else { return }
+            var request = URLRequest(url: url); request.httpMethod = "POST"; request.timeoutInterval = 20
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = Data("{\"data\":{}}".utf8)
+            let (data,response) = try await URLSession.shared.data(for: request)
+            guard Auth.auth().currentUser?.uid == owner,
+                  let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
+            let ready = NativeReferralAvailabilityResponse.isAvailable(data)
+            publish(ready, owner: owner, generation: requestID)
+        } catch { publish(false, owner: owner, generation: requestID) }
     }
 }

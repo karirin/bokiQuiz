@@ -19,23 +19,26 @@ struct AnswerSelectionView: View {
     var action: (Int) -> Void
     var correctAnswerIndex: Int?
     var preservesDisabledAppearance: Bool
+    var visibleChoiceIndices: [Int]?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tappedIndex: Int? = nil
     @State private var resultPulse = false
     @State private var resultSequence = 0
     @State private var appearAnimation: [Bool] = []
 
-    init(choices: [String], correctAnswerIndex: Int?, preservesDisabledAppearance: Bool = false, action: @escaping (Int) -> Void) {
+    init(choices: [String], correctAnswerIndex: Int?, preservesDisabledAppearance: Bool = false,
+         visibleChoiceIndices: [Int]? = nil, action: @escaping (Int) -> Void) {
         self.choices = choices
         self.correctAnswerIndex = correctAnswerIndex
         self.preservesDisabledAppearance = preservesDisabledAppearance
+        self.visibleChoiceIndices = visibleChoiceIndices
         self.action = action
         self._appearAnimation = State(initialValue: Array(repeating: false, count: choices.count))
     }
 
     var body: some View {
         VStack(spacing: isIPad() ? 16 : 12) {
-            ForEach(0..<choices.count, id: \.self) { index in
+            ForEach(choices.indices.filter { visibleChoiceIndices?.contains($0) ?? true }, id: \.self) { index in
                 AnswerButton(
                     text: choices[index],
                     isCorrect: index == correctAnswerIndex,
@@ -53,6 +56,7 @@ struct AnswerSelectionView: View {
                     }
                     self.action(index)
                 }
+                .accessibilityIdentifier("quiz.answer.\(index)")
             }
         }
         .padding(.horizontal, 16)

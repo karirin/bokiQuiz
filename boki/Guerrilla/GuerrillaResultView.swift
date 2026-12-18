@@ -99,6 +99,11 @@ struct GuerrillaResultView: View {
                 .padding(.bottom, 16)
             }
         }
+        .interactiveSwipeBackEnabled(onBack: {
+            audioManager.playCancelSound()
+            guerrillaManager.stopObserving()
+            isPresenting = false
+        })
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 showContent = true
@@ -109,10 +114,6 @@ struct GuerrillaResultView: View {
                 // ゲリラ参加のミッション進捗
                 authManager.recordGuerrillaParticipation()
                 if isVictory {
-                    GuildManager.shared.recordGuerrillaResult(
-                        isVictory: true,
-                        isFirstPlace: guerrillaManager.myRank == 1
-                    )
                     // ゲリラ1位勝利のミッション進捗
                     if guerrillaManager.myRank == 1 {
                         authManager.recordGuerrillaWin()

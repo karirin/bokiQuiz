@@ -1,0 +1,787 @@
+{
+  "scope": "学習モード24カテゴリ・48体",
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "name": "itBasicMonster1",
+      "state": "attack",
+      "tool": "built-in image_gen",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-65fa86e3-7650-4c1b-b0df-1ee21be82f02.png",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for bookkeeping quiz iOS game. Input image is the EDIT TARGET, the existing parchment ghost holding a feather quill. Preserve exact character identity, cream paper, brown-gold eyes, layered curling parchment, quill, linework, colors, shading and cute chibi illustration style. One full-body character only, transparent alpha background, centered square canvas, generous 8 percent clear margins, no text, no floor, no shadows or border. Create its ATTACK pose: determined narrowed eyes, lively open mouth, parchment arms thrusting forward with the feather quill as if casting a small attack, body leaning forward, curled paper streaming back. Keep the silhouette compact and the same facing direction. No added particles or props.",
+      "assetPath": "Assets.xcassets/モンスター/itBasicMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itBasicMonster1",
+      "state": "damage",
+      "tool": "built-in image_gen",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1440d754-d8a2-445d-813c-7653e6fb149e.png",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for bookkeeping quiz iOS game. Input image is the EDIT TARGET, the existing parchment ghost holding a feather quill. Preserve exact character identity, cream paper, brown-gold eyes, layered curling parchment, quill, linework, colors, shading and cute chibi illustration style. One full-body character only, transparent alpha background, centered square canvas, generous 8 percent clear margins, no text, no floor, no shadows or border. Create its TAKING DAMAGE pose: eyes squeezed closed, mouth startled, head and body recoiling backwards, parchment arms drawn inward defensively, curled paper ruffled. The same quill stays attached. No wounds, no blood, no added effects or objects.",
+      "assetPath": "Assets.xcassets/モンスター/itBasicMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itBasicMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-e3b49e80-b5aa-47fe-b565-156d681cc4be.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itBasicMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itBasicMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1d666b36-ac58-43e3-8fd7-d962ef5be603.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itBasicMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itStrategyMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-72ad9175-bafd-4c9d-8e0a-177560f4256a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itStrategyMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itStrategyMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-45be156b-9b50-45c7-a853-7eec076843c6.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itStrategyMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itStrategyMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-fffe329e-ed69-4aa1-a34f-cb4352e57302.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itStrategyMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itStrategyMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-793efdb6-b439-4664-aed2-8368194719a7.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itStrategyMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itTechnologyMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-305b309f-31f8-4c92-bae9-713983503107.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itTechnologyMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itTechnologyMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-b0662e73-46a8-4af7-9d1a-3db0abb31ef0.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itTechnologyMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itTechnologyMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-5dbe4f5f-1b4c-4447-8790-3653092f5695.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itTechnologyMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itTechnologyMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-944e3a12-4607-49da-84af-7dfb1afa437e.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itTechnologyMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itManagementMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-7618b7b0-f699-49b3-ae6b-e37f90832ae2.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itManagementMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itManagementMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-68bc75f5-2d7f-48bf-adb3-301b09727240.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itManagementMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itManagementMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-0be40c03-434f-4d14-9e5f-ea025bf3df91.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itManagementMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itManagementMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-26421994-d8ad-4c9d-8593-89b612122825.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itManagementMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoBasicMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Edit target: this exact attacking white paper-wing bird sprite with blue scarf. Change ONLY these two issues: (1) remove the gold coin from its beak, keeping the attacking determined expression and open beak; (2) fit the ENTIRE bird and every paper wing feather comfortably INSIDE the square canvas with at least 10 percent transparent margin on ALL four sides. Reduce the entire bird uniformly to occupy at most 80 percent of canvas width and height. In particular the right wing must not touch or cross the right edge. Preserve the exact existing attack pose, original illustration style, colors, white bird, two paper wings, blue scarf, anatomy, feathers and linework. One character, actual transparent alpha, no coin, no added equipment, no floor, no scene, no effects, no text.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-41da2adb-68e3-4cc3-ae1e-73d71bcec05d.png",
+      "tool": "built-in image_gen",
+      "revisionReason": "Wing margin and removal of extra coin",
+      "assetPath": "Assets.xcassets/モンスター/infoBasicMonster1-attack.imageset/sprite.png",
+      "referenceImagePath": "GeneratedAssets/MonsterBattlePoses/rejected/infoBasicMonster1-attack-v1.png"
+    },
+    {
+      "name": "infoBasicMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-43fed04f-02d8-4262-b379-d00adbf2adee.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoBasicMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoBasicMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-5272148b-004b-45c3-8879-24f90994b874.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoBasicMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoBasicMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-feaa814c-1559-45a0-a1d7-fb83feb435f1.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoBasicMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoStrategyMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-69efced9-35c8-4a0f-a60f-6ed0b2fb130a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoStrategyMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoStrategyMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-d5583bec-0cf4-4e9e-9c4a-fd23f570f486.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoStrategyMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoStrategyMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-44271d67-4dc9-47b2-9d97-101ffb948fa4.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoStrategyMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoStrategyMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-71619b88-d7bf-4f91-9fe5-427b8968a636.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoStrategyMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoTechnologyMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-881c0bde-9a6c-4022-889d-34cc151ed855.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoTechnologyMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoTechnologyMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-ceda38b5-7a91-4edf-93d6-89cb704eb2b7.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoTechnologyMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoTechnologyMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-5b0fc3fc-af16-4c26-9e53-456a9a74113b.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoTechnologyMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoTechnologyMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-c81d9889-02d7-49b5-b5e4-5bb45d647de9.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoTechnologyMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoManagementMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-825e18eb-c44f-4906-8da7-cc8dee4fc21f.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoManagementMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoManagementMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-e418a09a-b5c8-46fa-9aba-8aa10b73e0b2.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoManagementMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoManagementMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-a4f72dbf-31c7-4ff1-875d-58499f7e85cb.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoManagementMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoManagementMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-372d4803-38b2-4391-a3cb-04b7cb15208a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoManagementMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedBasicMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-fdf934bb-5547-4c80-bb10-826d6a137044.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedBasicMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedBasicMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-8061c049-2381-4910-b16b-b7e2559171bb.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedBasicMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedBasicMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-205a797b-1017-424b-a2ee-69696d88cbf8.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedBasicMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedBasicMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-7df0b1ca-fec0-469e-8895-2b9d6b3c292d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedBasicMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedStrategyMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1ba0b297-f62c-4ea9-bcf4-88874c808c29.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedStrategyMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedStrategyMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-26fd4489-c6bb-40fd-aa0d-ebd8c5c77e5c.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedStrategyMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedStrategyMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-3266a35c-7203-4665-a590-cfa117eaa583.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedStrategyMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedStrategyMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-b84adc56-0120-44f9-8df9-55cf19005573.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedStrategyMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedTechnologyMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-c4a5c253-043e-4508-86ed-63564d12dc16.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedTechnologyMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedTechnologyMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1292d6a8-3229-481c-99bf-6772e6e7bd6d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedTechnologyMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedTechnologyMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-bcf18201-99b2-418d-8fce-d3495644333d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedTechnologyMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedTechnologyMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-53246ceb-c4f0-4f84-b872-befb7763004c.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedTechnologyMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedManagementMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-cd7c7383-8358-422b-a249-3dafcefaa09b.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedManagementMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedManagementMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-8949ea79-c5ed-4e3a-a313-9f6514bdf060.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedManagementMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedManagementMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-3857155d-3c1a-4361-9cbe-705a170ef575.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedManagementMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedManagementMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-81784fe8-a485-4f99-8beb-095898d47dfc.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedManagementMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "kikakuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-c425e57a-ae74-4aa9-9bfd-22eb1b38c855.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kikakuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "kikakuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-5b34c1ee-10a8-414e-b5f8-1e3706ee5d3d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kikakuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "kikakuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-94ea636d-000e-4f2b-b764-286bcb53a876.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kikakuMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "kikakuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-4bb1e18a-6b3f-4b28-8cb6-e0cede882dca.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kikakuMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "sekkeiMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-50c0ad0a-3746-4cef-a556-a6b0310d42c4.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/sekkeiMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "sekkeiMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-f8aebcca-d926-404e-81df-40c6e8484303.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/sekkeiMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "sekkeiMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-4d7d617c-4657-4915-9863-4f509604d29d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/sekkeiMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "sekkeiMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-faed15e4-7c33-49f1-ae4c-0fcc763449b0.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/sekkeiMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "kaihatuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-3d019731-f3fb-497d-bb73-1ca31b3de308.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kaihatuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "kaihatuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-9bd8b677-b6aa-4bfe-af0c-87d0fd9ad52b.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kaihatuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "kaihatuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Edit target: this exact attacking red ogre blacksmith sprite. Fix the framing only. Render the COMPLETE ogre, its complete fiery hammer, BOTH complete pans of its balance scale including every coin/ingot, both feet, hair and bandana INSIDE the frame. Zoom OUT substantially: the entire character and all its equipment together must occupy at most the CENTRAL 65 percent of the square canvas width and height. Leave at least 17 percent completely TRANSPARENT padding on ALL FOUR sides. Nothing may touch the canvas edge. Keep this EXACT attack pose, determined face, anatomy, costume, hammer, scale, coins, ingots, colors, outline, shading and cute chibi illustration style unchanged. Do not redesign or add anything. No text, no floor, no background, no drop shadow, no extra flame particles. Actual transparent alpha background.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1c9a59db-81db-477e-9956-79d6ff3913ce.png",
+      "tool": "built-in image_gen",
+      "revisionReason": "Keep full hammer and both scale pans inside transparent margins",
+      "assetPath": "Assets.xcassets/モンスター/kaihatuMonster2-attack.imageset/sprite.png",
+      "referenceImagePath": "GeneratedAssets/MonsterBattlePoses/rejected/kaihatuMonster2-attack-v1.png"
+    },
+    {
+      "name": "kaihatuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-95c877a0-a004-4798-8a28-8c8fc68b4951.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/kaihatuMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "unyouhoshuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-3428e986-933b-4b84-a6af-dc9f12b3cc73.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/unyouhoshuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "unyouhoshuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-d54f7018-6f30-491d-916d-256a918f6627.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/unyouhoshuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "unyouhoshuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-a9e2df3e-a317-444f-be52-0c76ef5edb84.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/unyouhoshuMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "unyouhoshuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-90d57caa-4c52-42bc-8a40-afc5e11806f5.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/unyouhoshuMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "computerSystemMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-d2e5b3c0-3ae3-4f7e-aa77-c38a4727685f.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/computerSystemMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "computerSystemMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-57f6e689-7d47-4a87-8518-9f93e143c968.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/computerSystemMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "computerSystemMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-1ef3b57d-77e4-40ea-a7d7-53007b2e3156.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/computerSystemMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "computerSystemMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-d6da10a8-6b41-454a-957f-802926d5a523.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/computerSystemMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "softHardMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-2e896781-9bc0-4ccb-bc12-6568a66b0a07.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/softHardMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "softHardMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-96d85563-8863-4d6e-ba21-3c743dad17e3.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/softHardMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "softHardMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-977b1dce-f019-46ba-a9f2-4bd79758da59.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/softHardMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "softHardMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-2f982dab-b933-43cd-a562-8e9aa2f4604a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/softHardMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "netwarkTusinMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-e2e812dc-34d1-4eed-ae4c-0122013d6c61.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/netwarkTusinMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "netwarkTusinMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-b2b56830-4a1c-4495-9bcd-14cdcf84aa85.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/netwarkTusinMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "netwarkTusinMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-8587766d-345d-49f0-ae17-bf2b97b47f0d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/netwarkTusinMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "netwarkTusinMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-b3c1d35b-0b49-4161-a55d-ac6cee486361.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/netwarkTusinMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "ESsecurityMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-3baacc93-fbbf-498f-8102-3f1b1e656c87.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/ESsecurityMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "ESsecurityMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-a854d837-357a-48d6-9a95-e0058c1b9e56.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/ESsecurityMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "ESsecurityMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-5b3c406e-4173-448b-99db-17f9666bd345.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/ESsecurityMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "ESsecurityMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-9bcd8216-80bb-4791-935b-ff3480705e78.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/ESsecurityMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itZeimuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-e3d215f3-0416-4b0f-a86c-6cc3b515b001.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itZeimuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itZeimuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-0ea1ea3a-2974-489b-988e-3c465e210a00.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itZeimuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "itZeimuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-d3fffb2e-8800-435a-b1a1-8daf36133214.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itZeimuMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "itZeimuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-a2a5f466-6894-4b24-ae79-a1c4a897297a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/itZeimuMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoZeimuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-46b85885-f404-4ca9-8558-a011bad97520.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoZeimuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoZeimuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-06262e82-8d4b-473f-9a82-ed7760a2adf1.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoZeimuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "infoZeimuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-40b0f2f9-07d9-498e-8304-8d8eb32a5e21.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoZeimuMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "infoZeimuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-7dc8cc60-74cc-448e-be9e-4a402d34e168.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/infoZeimuMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedZeimuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-5917ab45-0a52-43ef-84ab-9958c6ad01e2.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedZeimuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedZeimuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-e70270da-cc03-41d4-8324-0102e9e27e0a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedZeimuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "appliedZeimuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-f3b1d83a-5115-4c17-b2cd-31ed06a25c2a.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedZeimuMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "appliedZeimuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-daa7026a-05af-435d-a527-92b94ed453bf.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/appliedZeimuMonster2-damage.imageset/sprite.png"
+    },
+    {
+      "name": "zeimuMonster1",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-e1a9dda1-a3da-4b89-9c62-e5296bfaa169.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/zeimuMonster1-attack.imageset/sprite.png"
+    },
+    {
+      "name": "zeimuMonster1",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-aa41428d-1845-4802-871b-90113dc2a60d.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/zeimuMonster1-damage.imageset/sprite.png"
+    },
+    {
+      "name": "zeimuMonster2",
+      "state": "attack",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: ATTACK pose: an assertive dynamic forward lunge, determined expression, existing arms/wings/body reaching or striking forward using only its existing equipment. Make a clearly different readable battle silhouette while keeping the original facing direction. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-8ab772b8-7cb5-4028-a02d-1e9f71985fc6.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/zeimuMonster2-attack.imageset/sprite.png"
+    },
+    {
+      "name": "zeimuMonster2",
+      "state": "damage",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent square RPG enemy sprite for Japanese bookkeeping quiz. Input image 1 is the EDIT TARGET and exact character identity reference. Change ONLY its pose and facial expression to the following state: TAKING DAMAGE pose: recoil backwards, eyes squeezed shut or startled, mouth reacting, arms/wings drawn inward defensively, existing equipment pulled back. Clearly readable compact hurt pose. No blood, wounds or injuries. Preserve this exact species, anatomy, number of heads/limbs, clothing, all equipment and accessories, colors, texture, line weight and ORIGINAL artistic style (including pixel art if input is pixel art). Do not redesign, add props or effects, change costume, change style or add characters. Entire body and every accessory fully visible in a square canvas, centered at about the same scale as the reference with 8 percent clear margins on ALL sides. Actual transparent alpha background. No floor, no cast shadow, no labels, text, border or scenery.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a14aeb-1476-7483-a2ef-6695cd496b4e/exec-bf027c97-abde-4860-9074-1fee6c7cd0cd.png",
+      "tool": "built-in image_gen",
+      "assetPath": "Assets.xcassets/モンスター/zeimuMonster2-damage.imageset/sprite.png"
+    }
+  ],
+  "validation": {
+    "imageCount": 96,
+    "monsterCount": 48,
+    "imageSetsTransparencyAndCanvasEdges": "passed",
+    "artworkStateTests": "passed: idle, attack, damage priority, pause, missing artwork, recovery",
+    "swiftTypecheck": "passed for arm64 iOS 16 Simulator: QuizMonsterMotion.swift and MonsterCombo.swift",
+    "assetCatalogCompiler": "Simulator compiler did not respond; iOS device compiler timed out after 180 seconds",
+    "fullAppBuild": "not completed; no runtime validation"
+  }
+}

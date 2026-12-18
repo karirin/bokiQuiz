@@ -8,9 +8,10 @@ private struct FirstBookkeepingLessonFrameKey: PreferenceKey {
     }
 }
 
-enum BookkeepingLearningCourse: String, Identifiable {
+enum BookkeepingLearningCourse: String, CaseIterable, Identifiable {
     case grade3
     case grade2
+    case grade1
     case training
     case advanced
 
@@ -22,6 +23,8 @@ enum BookkeepingLearningCourse: String, Identifiable {
             return "日商簿記3級"
         case .grade2:
             return "日商簿記2級"
+        case .grade1:
+            return "日商簿記1級"
         case .training:
             return "目的別トレーニング"
         case .advanced:
@@ -35,6 +38,8 @@ enum BookkeepingLearningCourse: String, Identifiable {
             return "商業簿記の基礎を順番に学ぶ"
         case .grade2:
             return "商業簿記と工業簿記を分けて学ぶ"
+        case .grade1:
+            return "商業簿記・会計学・工業簿記・原価計算を学ぶ"
         case .training:
             return "仕訳・帳簿・決算・原価計算を集中演習"
         case .advanced:
@@ -48,6 +53,8 @@ enum BookkeepingLearningCourse: String, Identifiable {
             return "3.circle.fill"
         case .grade2:
             return "2.circle.fill"
+        case .grade1:
+            return "1.circle.fill"
         case .training:
             return "scope"
         case .advanced:
@@ -61,6 +68,8 @@ enum BookkeepingLearningCourse: String, Identifiable {
             return [Color(hex: "0f766e"), Color(hex: "22c55e")]
         case .grade2:
             return [Color(hex: "075985"), Color(hex: "0ea5e9")]
+        case .grade1:
+            return [Color(hex: "6d28d9"), Color(hex: "a78bfa")]
         case .training:
             return [Color(hex: "9a3412"), Color(hex: "f59e0b")]
         case .advanced:
@@ -118,11 +127,30 @@ enum BookkeepingLearningCourse: String, Identifiable {
                     ]
                 )
             ]
+        case .grade1:
+            return [
+                BookkeepingLessonSection(
+                    title: "商業簿記・会計学",
+                    subtitle: "企業の取引と財務報告",
+                    lessons: [
+                        .init(route: .grade1Commercial, title: "商業簿記", subtitle: "連結会計・持分法・税効果会計", icon: "building.2.fill", questionCount: grade1CommercialQuestions.count),
+                        .init(route: .grade1Accounting, title: "会計学", subtitle: "収益認識・減損・退職給付", icon: "book.closed.fill", questionCount: grade1AccountingQuestions.count)
+                    ]
+                ),
+                BookkeepingLessonSection(
+                    title: "工業簿記・原価計算",
+                    subtitle: "製造原価の計算と経営判断",
+                    lessons: [
+                        .init(route: .grade1Industrial, title: "工業簿記", subtitle: "部門別計算・連産品・標準原価差異", icon: "gearshape.2.fill", questionCount: grade1IndustrialQuestions.count),
+                        .init(route: .grade1Cost, title: "原価計算", subtitle: "予算管理・意思決定・設備投資", icon: "chart.line.uptrend.xyaxis", questionCount: grade1CostQuestions.count)
+                    ]
+                )
+            ]
         case .training:
             return [
                 BookkeepingLessonSection(
                     title: "目的から選ぶ",
-                    subtitle: "級別コースの問題を重複登録せずに再利用します",
+                    subtitle: "練習したい分野を選べます",
                     lessons: [
                         .init(route: .grade3Journal, title: "3級 仕訳特訓", subtitle: "基本取引の仕訳を集中演習", icon: "bolt.fill", questionCount: 162),
                         .init(route: .grade2CommercialJournal, title: "2級 商業仕訳特訓", subtitle: "2級商業簿記の仕訳を集中演習", icon: "bolt.circle.fill", questionCount: 197),
@@ -136,7 +164,7 @@ enum BookkeepingLearningCourse: String, Identifiable {
             return [
                 BookkeepingLessonSection(
                     title: "税務・会社実務",
-                    subtitle: "日商簿記2級・3級の試験範囲外を含みます",
+                    subtitle: "日商簿記の試験範囲外を含みます",
                     lessons: [
                         .init(route: .practicalTaxFoundation, title: "税務・会社法 基礎", subtitle: "法人税と会社制度の基礎知識", icon: "building.2.fill", questionCount: 250),
                         .init(route: .practicalTax, title: "税務実務", subtitle: "所得税・法人税・消費税", icon: "percent", questionCount: 169),
@@ -185,6 +213,10 @@ fileprivate enum BookkeepingQuizRoute: String, Identifiable {
     case grade2CostManagement
     case grade2CostOverhead
     case grade2CostDirect
+    case grade1Commercial
+    case grade1Accounting
+    case grade1Industrial
+    case grade1Cost
     case practicalTaxFoundation
     case practicalTax
     case practicalCorporate
@@ -194,6 +226,15 @@ fileprivate enum BookkeepingQuizRoute: String, Identifiable {
 
 struct BookkeepingLearningView: View {
     let course: BookkeepingLearningCourse
+    var onOpenReview: (() -> Void)? = nil
+    var onOpenWeakness: (() -> Void)? = nil
+    var tutorialStep: Binding<Int>? = nil
+    var isActive = true
+    private var isEmbedded: Bool { onOpenWeakness != nil }
+    @EnvironmentObject private var connectivity: ConnectivityMonitor
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @StateObject private var accuracy = LearningModeAccuracyStore()
 
     @Environment(\.presentationMode) private var presentationMode
     @ObservedObject private var audioManager = AudioManager.shared
@@ -207,30 +248,32 @@ struct BookkeepingLearningView: View {
 
     var body: some View {
         ZStack {
-            background
+            if !isEmbedded { LearningModeGlassBackground() }
 
             VStack(spacing: 0) {
-                navigationBar
+                if !isEmbedded { navigationBar }
 
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: 24) {
-                        hero
-
-                        if course == .advanced {
-                            scopeNotice
+                    LazyVStack(spacing: 16) {
+                        if let onOpenReview, let onOpenWeakness {
+                            BookkeepingReviewActions(
+                                reviewSubtitle: "全コースの問題", reviewEnabled: true,
+                                reviewIdentifier: "learning.bookkeeping.review",
+                                onReview: onOpenReview, onWeakness: onOpenWeakness
+                            )
                         }
 
                         ForEach(course.sections) { section in
                             lessonSection(section)
                         }
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 18)
-                    .padding(.bottom, 40)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, isEmbedded ? 130 : 40)
                 }
             }
 
-            if course == .grade3 && tutorialNum == 3 && !learningTour.isActive {
+            if course == .grade3 && (tutorialStep?.wrappedValue ?? tutorialNum) == 3 && !learningTour.isActive && !firstLessonRect.isEmpty {
                 TutorialSpotlight(
                     spotlight: firstLessonRect,
                     cornerRadius: 18,
@@ -245,17 +288,24 @@ struct BookkeepingLearningView: View {
                 )
             }
         }
-        .navigationBarHidden(true)
+        .background {
+            if !isEmbedded {
+                Color.clear.interactiveSwipeBackEnabled(tutorialNum == 0, onBack: { presentationMode.wrappedValue.dismiss() })
+            }
+        }
         .onPreferenceChange(FirstBookkeepingLessonFrameKey.self) { rect in
             if rect != .zero {
                 firstLessonRect = rect
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.82)) {
                 didAppear = true
             }
-            loadTutorialState()
+            if !isEmbedded { loadTutorialState() }
+        }
+        .task(id: "\(authManager.currentUserId ?? "")-\(connectivity.isConnected)-\(selectedQuiz?.rawValue ?? "")-\(isActive)") {
+            await accuracy.refresh(userID: authManager.currentUserId, isConnected: connectivity.isConnected, isShowingQuiz: selectedQuiz != nil || !isActive)
         }
         .fullScreenCover(item: $selectedQuiz, onDismiss: finishGuidedQuizDismissal) { route in
             quizDestination(for: route, isPresenting: quizPresentationBinding)
@@ -277,29 +327,6 @@ struct BookkeepingLearningView: View {
         } else if learningTour.exit == .continueLearning {
             selectedQuiz = .grade3Journal
         }
-    }
-
-    private var background: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(hex: "f8fafc"), course.colors.last?.opacity(0.08) ?? Color.white],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            GeometryReader { proxy in
-                Circle()
-                    .fill(course.colors[0].opacity(0.07))
-                    .frame(width: 280, height: 280)
-                    .offset(x: proxy.size.width - 150, y: -120)
-
-                Circle()
-                    .fill(course.colors[1].opacity(0.06))
-                    .frame(width: 220, height: 220)
-                    .offset(x: -110, y: proxy.size.height - 100)
-            }
-        }
-        .ignoresSafeArea()
     }
 
     private var navigationBar: some View {
@@ -330,70 +357,20 @@ struct BookkeepingLearningView: View {
         .background(.ultraThinMaterial)
     }
 
-    private var hero: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 18)
-                    .fill(.white.opacity(0.18))
-                    .frame(width: 62, height: 62)
-
-                Image(systemName: course.icon)
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(.white)
-            }
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text(course.title)
-                    .font(.system(size: 24, weight: .heavy))
-                    .foregroundColor(.white)
-
-                Text(course.subtitle)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.white.opacity(0.88))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(20)
-        .background(
-            LinearGradient(colors: course.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .shadow(color: course.colors[0].opacity(0.24), radius: 16, y: 8)
-        .opacity(didAppear ? 1 : 0)
-        .offset(y: didAppear ? 0 : 18)
-    }
-
-    private var scopeNotice: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "info.circle.fill")
-                .foregroundColor(Color(hex: "9f1239"))
-
-            Text("ここには税務申告や会社法など、日商簿記2級・3級の出題範囲外の問題も含まれます。検定対策は級別コースを優先してください。")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(Color(hex: "881337"))
-        }
-        .padding(15)
-        .background(Color(hex: "fff1f2"))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(hex: "fda4af").opacity(0.7), lineWidth: 1)
-        )
-    }
-
     private func lessonSection(_ section: BookkeepingLessonSection) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(course.gradient)
+                    .frame(width: 4, height: 20)
                 Text(section.title)
-                    .font(.system(size: 19, weight: .bold))
-                    .foregroundColor(Color(hex: "172033"))
-
-                Text(section.subtitle)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
             }
+            Text(section.subtitle)
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             ForEach(Array(section.lessons.enumerated()), id: \.element.id) { index, lesson in
                 lessonButton(lesson, index: index)
@@ -414,6 +391,7 @@ struct BookkeepingLearningView: View {
 
     private func lessonButtonBase(_ lesson: BookkeepingLesson, index: Int) -> some View {
         Button {
+            generateHapticFeedback()
             audioManager.playKetteiSound()
             if isLearningTourLesson(lesson) {
                 isPresentingLearningTourQuiz = learningTour.step == .category
@@ -421,56 +399,20 @@ struct BookkeepingLearningView: View {
             }
             selectedQuiz = lesson.route
         } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(
-                            LinearGradient(
-                                colors: [course.colors[0].opacity(0.14), course.colors[1].opacity(0.2)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: 50, height: 50)
-
-                    Image(systemName: lesson.icon)
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundColor(course.colors[0])
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(lesson.title)
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(Color(hex: "172033"))
-                        .multilineTextAlignment(.leading)
-
-                    Text(lesson.subtitle)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.secondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 8)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.secondary)
-            }
-            .padding(14)
-            .background(Color.white.opacity(0.94))
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18)
-                    .stroke(course.colors[0].opacity(0.08), lineWidth: 1)
+            LearningModeGlassCard(
+                title: lesson.title, subtitle: lesson.subtitle,
+                count: accuracy.count(for: lesson.route.quizLevel, userID: authManager.currentUserId),
+                status: accuracy.status(userID: authManager.currentUserId, isConnected: connectivity.isConnected),
+                accuracyTitle: lesson.route.accuracyTitle,
+                showsPreviousAccuracy: accuracy.showsPreviousAccuracy(userID: authManager.currentUserId, isConnected: connectivity.isConnected),
+                icon: lesson.icon, isCompact: true, gradient: lessonGradient(at: index)
             )
-            .shadow(color: Color.black.opacity(0.06), radius: 9, y: 4)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(lesson.title)を開く")
+        .accessibilityIdentifier("learning.bookkeeping.\(lesson.route.rawValue)")
         .opacity(didAppear ? 1 : 0)
         .offset(y: didAppear ? 0 : 14)
-        .animation(.spring(response: 0.5, dampingFraction: 0.85).delay(Double(index) * 0.035), value: didAppear)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85).delay(Double(index) * 0.035), value: didAppear)
         .background {
             if course == .grade3 && lesson.route == .grade3Foundation {
                 GeometryReader { geometry in
@@ -480,6 +422,15 @@ struct BookkeepingLearningView: View {
                     )
                 }
             }
+        }
+    }
+
+    private func lessonGradient(at index: Int) -> LinearGradient {
+        switch index % 4 {
+        case 0: return QuizColors.itPassport
+        case 1: return QuizColors.basicInfo
+        case 2: return QuizColors.strategy
+        default: return QuizColors.appliedInfo
         }
     }
 
@@ -493,6 +444,7 @@ struct BookkeepingLearningView: View {
     private func skipTutorial() {
         generateHapticFeedback()
         tutorialNum = 0
+        tutorialStep?.wrappedValue = 0
         authManager.updateTutorialNum(
             userId: authManager.currentUserId ?? "",
             tutorialNum: 0
@@ -503,6 +455,7 @@ struct BookkeepingLearningView: View {
         guard selectedQuiz == nil else { return }
         audioManager.playKetteiSound()
         tutorialNum = 4
+        tutorialStep?.wrappedValue = 4
         authManager.updateTutorialNum(
             userId: authManager.currentUserId ?? "",
             tutorialNum: 4
@@ -563,6 +516,14 @@ struct BookkeepingLearningView: View {
             QuizAppliedManagementListView(isPresenting: isPresenting)
         case .grade2CostDirect:
             QuizSystemUnyouHoshuListView(isPresenting: isPresenting)
+        case .grade1Commercial:
+            Grade1QuizView(questions: grade1CommercialQuestions, level: route.quizLevel, isPresenting: isPresenting)
+        case .grade1Accounting:
+            Grade1QuizView(questions: grade1AccountingQuestions, level: route.quizLevel, isPresenting: isPresenting)
+        case .grade1Industrial:
+            Grade1QuizView(questions: grade1IndustrialQuestions, level: route.quizLevel, isPresenting: isPresenting)
+        case .grade1Cost:
+            Grade1QuizView(questions: grade1CostQuestions, level: route.quizLevel, isPresenting: isPresenting)
         case .practicalTaxFoundation:
             QuizAppliedZeimuListView(isPresenting: isPresenting)
         case .practicalTax:
@@ -575,8 +536,220 @@ struct BookkeepingLearningView: View {
 
 #Preview("簿記3級") {
     BookkeepingLearningView(course: .grade3)
+        .environmentObject(ConnectivityMonitor.shared)
+}
+
+#Preview("簿記1級") {
+    BookkeepingLearningView(course: .grade1)
+        .environmentObject(ConnectivityMonitor.shared)
 }
 
 #Preview("簿記2級") {
     BookkeepingLearningView(course: .grade2)
+        .environmentObject(ConnectivityMonitor.shared)
+}
+
+struct BookkeepingCourseTabs: View {
+    let selection: BookkeepingLearningCourse
+    let onSelect: (BookkeepingLearningCourse) -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            ScrollView(.horizontal, showsIndicators: false) {
+                tabs
+                    .padding(.horizontal, 1)
+                    .padding(.vertical, 5)
+            }
+            .onAppear { scroll.scrollTo(selection, anchor: .center) }
+            .onChange(of: selection) { qualification in
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                    scroll.scrollTo(qualification, anchor: .center)
+                }
+            }
+        }
+    }
+
+    private var tabs: some View {
+        HStack(spacing: 8) {
+            ForEach(BookkeepingLearningCourse.allCases, id: \.self) { qualification in
+                if qualification == .grade3 {
+                    tab(qualification)
+                        .learningTourTarget(.qualification)
+                        .accessibilityIdentifier("learningTour.selectGrade3")
+                        .background {
+                            GeometryReader { geometry in
+                                Color.clear.preference(
+                                    key: ManagerListPositionKey.self,
+                                    value: geometry.frame(in: .global)
+                                )
+                            }
+                        }
+                } else {
+                    tab(qualification)
+                        .accessibilityIdentifier("learning.mode.\(qualification.rawValue)")
+                }
+            }
+        }
+    }
+
+    private func tab(_ qualification: BookkeepingLearningCourse) -> some View {
+        let isSelected = selection == qualification
+        return Button {
+            onSelect(qualification)
+        } label: {
+            Text(qualification.tabTitle)
+                .font(.footnote.weight(isSelected ? .bold : .semibold))
+                .fixedSize(horizontal: true, vertical: true)
+                .foregroundStyle(isSelected ? qualification.foreground(for: colorScheme) : Color.secondary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .frame(minHeight: 44)
+                .learningModeGlassSurface(gradient: qualification.gradient, cornerRadius: 24)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(qualification.foreground(for: colorScheme).opacity(isSelected ? 0.55 : 0), lineWidth: 1)
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(qualification.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .id(qualification)
+    }
+}
+
+struct BookkeepingReviewActions: View {
+    let reviewSubtitle: String
+    let reviewEnabled: Bool
+    let reviewIdentifier: String
+    let onReview: () -> Void
+    let onWeakness: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .subheadline) private var buttonHeight = 64.0
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+
+        layout {
+            actionButton(
+                title: "復習問題", subtitle: reviewSubtitle,
+                icon: "arrow.counterclockwise", tint: Color(hex: colorScheme == .dark ? "ffb9da" : "8f3e69"),
+                gradient: QuizColors.review, action: onReview
+            )
+            .disabled(!reviewEnabled)
+            .opacity(reviewEnabled ? 1 : 0.65)
+            .accessibilityIdentifier(reviewIdentifier)
+
+            actionButton(
+                title: "苦手克服", subtitle: "全コースのテーマ",
+                icon: "scope", tint: BookkeepingLearningCourse.grade2.foreground(for: colorScheme),
+                gradient: QuizColors.basicInfo, action: onWeakness
+            )
+            .accessibilityIdentifier("learning.mode.weakness")
+        }
+    }
+
+    private func actionButton(
+        title: String, subtitle: String, icon: String, tint: Color, gradient: LinearGradient,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 26, height: 26)
+                    .background(gradient.opacity(0.16), in: Circle())
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.subheadline.bold())
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: buttonHeight)
+            .learningModeGlassSurface(gradient: gradient, cornerRadius: 16)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(subtitle)
+    }
+}
+
+
+extension BookkeepingLearningCourse {
+    var tabTitle: String {
+        switch self {
+        case .grade3: return "簿記3級"
+        case .grade2: return "簿記2級"
+        case .grade1: return "簿記1級"
+        case .training: return "目的別"
+        case .advanced: return "発展・実務"
+        }
+    }
+
+    var gradient: LinearGradient {
+        LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    func foreground(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? colors[1] : colors[0]
+    }
+}
+
+private extension BookkeepingQuizRoute {
+    var accuracyTitle: String {
+        switch self {
+        case .grade2CommercialJournal, .grade2CommercialAssets, .grade2CommercialConsolidation:
+            return "仕訳・資産・連結の正答率"
+        default: return "正答率"
+        }
+    }
+
+    var quizLevel: QuizLevel {
+        switch self {
+        case .grade3Foundation: return .kikaku
+        case .grade3Journal: return .itBasic
+        case .grade3Books: return .itStrategy
+        case .grade3BooksPractice: return .kaihatu
+        case .grade3Closing: return .itTechnology
+        case .grade3ClosingPractice: return .sekkei
+        case .grade2CommercialJournal, .grade2CommercialAssets, .grade2CommercialConsolidation: return .infoBasic
+        case .grade2CommercialJournalPractice: return .appliedBasic
+        case .grade2CommercialBooks: return .infoStrategy
+        case .grade2CommercialBooksPractice: return .appliedStrategy
+        case .grade2CommercialClosing: return .infoTechnology
+        case .grade2CommercialComprehensive: return .appliedTechnology
+        case .grade2CostFoundation: return .itManagement
+        case .grade2CostManagement: return .infoManagement
+        case .grade2CostOverhead: return .appliedManagement
+        case .grade2CostDirect: return .unyouhoshu
+        case .grade1Commercial: return .grade1Commercial
+        case .grade1Accounting: return .grade1Accounting
+        case .grade1Industrial: return .grade1Industrial
+        case .grade1Cost: return .grade1Cost
+        case .practicalTaxFoundation: return .appliedZeimu
+        case .practicalTax: return .infoZeimu
+        case .practicalCorporate: return .zeimu
+        }
+    }
 }

@@ -1,0 +1,242 @@
+[
+  {
+    "name": "itBasicMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itBasicMonster1.imageset/itBasicMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itBasicMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itBasicMonster2.imageset/itBasicMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itStrategyMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itStrategyMonster1.imageset/itStrategyMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itStrategyMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itStrategyMonster2.imageset/itStrategyMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itTechnologyMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itTechnologyMonster1.imageset/itTechnologyMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itTechnologyMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itTechnologyMonster2.imageset/itTechnologyMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itManagementMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itManagementMonster1.imageset/itManagementMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itManagementMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itManagementMonster2.imageset/itManagementMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoBasicMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoBasicMonster1.imageset/infoBasicMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoBasicMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoBasicMonster2.imageset/infoBasicMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoStrategyMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoStrategyMonster1.imageset/infoStrategyMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoStrategyMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoStrategyMonster2.imageset/infoStrategyMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoTechnologyMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoTechnologyMonster1.imageset/infoTechnologyMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoTechnologyMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoTechnologyMonster2.imageset/infoTechnologyMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoManagementMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoManagementMonster1.imageset/infoManagementMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoManagementMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoManagementMonster2.imageset/infoManagementMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedBasicMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedBasicMonster1.imageset/appliedBasicMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedBasicMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedBasicMonster2.imageset/appliedBasicMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedStrategyMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedStrategyMonster1.imageset/appliedStrategyMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedStrategyMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedStrategyMonster2.imageset/appliedStrategyMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedTechnologyMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedTechnologyMonster1.imageset/appliedTechnologyMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedTechnologyMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedTechnologyMonster2.imageset/appliedTechnologyMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedManagementMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedManagementMonster1.imageset/appliedManagementMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedManagementMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedManagementMonster2.imageset/appliedManagementMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "kikakuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/kikakuMonster1.imageset/kikakuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "kikakuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/kikakuMonster2.imageset/kikakuMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "sekkeiMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/sekkeiMonster1.imageset/sekkeiMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "sekkeiMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/sekkeiMonster2.imageset/sekkeiMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "kaihatuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/kaihatuMonster1.imageset/kaihatuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "kaihatuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/kaihatuMonster2.imageset/kaihatuMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "unyouhoshuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/unyouhoshuMonster1.imageset/unyouhoshuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "unyouhoshuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/unyouhoshuMonster2.imageset/unyouhoshuMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "computerSystemMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/computerSystemMonster1.imageset/computerSystemMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "computerSystemMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/computerSystemMonster2.imageset/computerSystemMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "softHardMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/softHardMonster1.imageset/softHardMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "softHardMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/softHardMonster2.imageset/softHardMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "netwarkTusinMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/netwarkTusinMonster1.imageset/netwarkTusinMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "netwarkTusinMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/netwarkTusinMonster2.imageset/netwarkTusinMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "ESsecurityMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/ESsecurityMonster1.imageset/ESsecurityMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "ESsecurityMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/ESsecurityMonster2.imageset/ESsecurityMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itZeimuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itZeimuMonster1.imageset/itZeimuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "itZeimuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/itZeimuMonster2.imageset/itZeimuMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoZeimuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoZeimuMonster1.imageset/infoZeimuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "infoZeimuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/infoZeimuMonster2.imageset/infoZeimuMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedZeimuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedZeimuMonster1.imageset/appliedZeimuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "appliedZeimuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/appliedZeimuMonster2.imageset/appliedZeimuMonster2.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "zeimuMonster1",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/zeimuMonster1.imageset/zeimuMonster1.png",
+    "sameITQuiz": false
+  },
+  {
+    "name": "zeimuMonster2",
+    "path": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/\u30e2\u30f3\u30b9\u30bf\u30fc/zeimuMonster2.imageset/zeimuMonster2.png",
+    "sameITQuiz": false
+  }
+]

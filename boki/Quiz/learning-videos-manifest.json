@@ -1,0 +1,1790 @@
+{
+  "exam": "日商簿記",
+  "topics": [
+    {
+      "id": "boki_basics",
+      "title": "簿記とは",
+      "category": "基礎",
+      "main": {
+        "file": "boki_basics.mp4",
+        "seconds": 76.4,
+        "title": "【簿記3級】借方と貸方、どっちが左？簿記の基本を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_basics_preview.mp4",
+          "seconds": 20.533333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_basics_short1.mp4",
+          "title": "簿記とは",
+          "seconds": 22,
+          "access": "free"
+        },
+        {
+          "file": "boki_basics_short2.mp4",
+          "title": "借方と貸方",
+          "seconds": 33.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki_basics_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 27.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_groups",
+      "title": "勘定科目の5つのグループ",
+      "category": "基礎",
+      "main": {
+        "file": "boki_groups.mp4",
+        "seconds": 75.3,
+        "title": "【簿記3級】勘定科目の5グループ、言える？資産・負債・純資産・収益・費用を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_groups_preview.mp4",
+          "seconds": 18.7
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_groups_short1.mp4",
+          "title": "5つのグループ",
+          "seconds": 20.7,
+          "access": "free"
+        },
+        {
+          "file": "boki_groups_short2.mp4",
+          "title": "増えたらどっち？",
+          "seconds": 28.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki_groups_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 26.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_posting",
+      "title": "仕訳→転記→試算表",
+      "category": "基礎",
+      "main": {
+        "file": "boki_posting.mp4",
+        "seconds": 85,
+        "title": "【簿記3級】転記ってどう書く？仕訳・転記・試算表を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_posting_preview.mp4",
+          "seconds": 18.733333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_posting_short1.mp4",
+          "title": "帳簿づけの流れ",
+          "seconds": 28.6,
+          "access": "free"
+        },
+        {
+          "file": "boki_posting_short2.mp4",
+          "title": "転記のしかた",
+          "seconds": 29.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_posting_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 27.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_cash",
+      "title": "現金・現金過不足",
+      "category": "取引",
+      "main": {
+        "file": "boki_cash.mp4",
+        "seconds": 87.5,
+        "title": "【簿記3級】現金が合わないとき、どう処理する？現金過不足を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_cash_preview.mp4",
+          "seconds": 20.3
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_cash_short1.mp4",
+          "title": "簿記の現金",
+          "seconds": 21.5,
+          "access": "free"
+        },
+        {
+          "file": "boki_cash_short2.mp4",
+          "title": "現金過不足",
+          "seconds": 33.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki_cash_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_current",
+      "title": "当座預金と当座借越",
+      "category": "取引",
+      "main": {
+        "file": "boki_current.mp4",
+        "seconds": 81.4,
+        "title": "【簿記3級】当座預金の貸方残高、どうする？当座借越を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_current_preview.mp4",
+          "seconds": 19.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_current_short1.mp4",
+          "title": "当座預金",
+          "seconds": 20.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_current_short2.mp4",
+          "title": "当座借越",
+          "seconds": 32.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_current_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 27.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_petty",
+      "title": "小口現金",
+      "category": "取引",
+      "main": {
+        "file": "boki_petty.mp4",
+        "seconds": 84,
+        "title": "【簿記3級】小口現金、仕訳できる？定額資金前渡法を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_petty_preview.mp4",
+          "seconds": 29.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_petty_short1.mp4",
+          "title": "小口現金",
+          "seconds": 31,
+          "access": "free"
+        },
+        {
+          "file": "boki_petty_short2.mp4",
+          "title": "報告と補給",
+          "seconds": 23.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki_petty_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_deposit",
+      "title": "普通預金・定期預金",
+      "category": "取引",
+      "main": {
+        "file": "boki_deposit.mp4",
+        "seconds": 73.7,
+        "title": "【簿記3級】定期預金へ預け替えたら？普通預金・定期預金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_deposit_preview.mp4",
+          "seconds": 25.066666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_deposit_short1.mp4",
+          "title": "普通預金と定期預金",
+          "seconds": 26.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_deposit_short2.mp4",
+          "title": "預け替え",
+          "seconds": 19.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki_deposit_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 28.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_merch",
+      "title": "商品売買（三分法）",
+      "category": "取引",
+      "main": {
+        "file": "boki_merch.mp4",
+        "seconds": 77.8,
+        "title": "【簿記3級】三分法の3つの勘定、言える？商品売買を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_merch_preview.mp4",
+          "seconds": 18.533333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_merch_short1.mp4",
+          "title": "三分法",
+          "seconds": 27.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_merch_short2.mp4",
+          "title": "引取運賃",
+          "seconds": 23.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_merch_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kake",
+      "title": "売掛金・買掛金",
+      "category": "取引",
+      "main": {
+        "file": "boki_kake.mp4",
+        "seconds": 78.8,
+        "title": "【簿記3級】売掛金と買掛金、どっちが資産？掛け取引を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kake_preview.mp4",
+          "seconds": 27.433333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kake_short1.mp4",
+          "title": "掛け取引",
+          "seconds": 28.2,
+          "access": "free"
+        },
+        {
+          "file": "boki_kake_short2.mp4",
+          "title": "回収と支払い",
+          "seconds": 22.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kake_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 27.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_credit",
+      "title": "クレジット売掛金・受取商品券",
+      "category": "取引",
+      "main": {
+        "file": "boki_credit.mp4",
+        "seconds": 89.4,
+        "title": "【簿記3級】カード払いで売ったら？クレジット売掛金・受取商品券を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_credit_preview.mp4",
+          "seconds": 33.1
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_credit_short1.mp4",
+          "title": "クレジット売掛金",
+          "seconds": 31.9,
+          "access": "free"
+        },
+        {
+          "file": "boki_credit_short2.mp4",
+          "title": "受取商品券",
+          "seconds": 22.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_credit_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_advance",
+      "title": "前払金・前受金",
+      "category": "取引",
+      "main": {
+        "file": "boki_advance.mp4",
+        "seconds": 80.9,
+        "title": "【簿記3級】前払金と前受金、違いわかる？内金・手付金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_advance_preview.mp4",
+          "seconds": 28.7
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_advance_short1.mp4",
+          "title": "前払金",
+          "seconds": 29.1,
+          "access": "free"
+        },
+        {
+          "file": "boki_advance_short2.mp4",
+          "title": "前受金",
+          "seconds": 20.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki_advance_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_mishu",
+      "title": "未収入金・未払金",
+      "category": "取引",
+      "main": {
+        "file": "boki_mishu.mp4",
+        "seconds": 83.4,
+        "title": "【簿記3級】未払金と買掛金、違いわかる？未収入金・未払金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_mishu_preview.mp4",
+          "seconds": 20.9
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_mishu_short1.mp4",
+          "title": "未払金と買掛金",
+          "seconds": 22.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_mishu_short2.mp4",
+          "title": "備品を後払い",
+          "seconds": 31.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_mishu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_karibarai",
+      "title": "仮払金・仮受金",
+      "category": "取引",
+      "main": {
+        "file": "boki_karibarai.mp4",
+        "seconds": 100.1,
+        "title": "【簿記3級】仮払金と仮受金、使い分けできる？仮払金・仮受金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_karibarai_preview.mp4",
+          "seconds": 22.433333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_karibarai_short1.mp4",
+          "title": "仮払金",
+          "seconds": 23.1,
+          "access": "free"
+        },
+        {
+          "file": "boki_karibarai_short2.mp4",
+          "title": "精算と仮受金",
+          "seconds": 41.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki_karibarai_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 32.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_tatekae",
+      "title": "立替金・預り金",
+      "category": "取引",
+      "main": {
+        "file": "boki_tatekae.mp4",
+        "seconds": 95.7,
+        "title": "【簿記3級】立替金と預り金、どっちが負債？立替金・預り金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_tatekae_preview.mp4",
+          "seconds": 19.3
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_tatekae_short1.mp4",
+          "title": "立替金",
+          "seconds": 20.6,
+          "access": "free"
+        },
+        {
+          "file": "boki_tatekae_short2.mp4",
+          "title": "預り金",
+          "seconds": 43.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki_tatekae_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 27.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_tegata",
+      "title": "手形と電子記録債権",
+      "category": "取引",
+      "main": {
+        "file": "boki_tegata.mp4",
+        "seconds": 97.8,
+        "title": "【簿記3級】約束手形を振り出したら？手形と電子記録債権を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_tegata_preview.mp4",
+          "seconds": 19.7
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_tegata_short1.mp4",
+          "title": "受取手形",
+          "seconds": 21.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_tegata_short2.mp4",
+          "title": "支払手形と電子記録",
+          "seconds": 42.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_tegata_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kashitsuke",
+      "title": "貸付金・借入金",
+      "category": "取引",
+      "main": {
+        "file": "boki_kashitsuke.mp4",
+        "seconds": 95.6,
+        "title": "【簿記3級】借入金の利息、どう書く？貸付金・借入金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kashitsuke_preview.mp4",
+          "seconds": 17.733333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kashitsuke_short1.mp4",
+          "title": "借入金",
+          "seconds": 18.7,
+          "access": "free"
+        },
+        {
+          "file": "boki_kashitsuke_short2.mp4",
+          "title": "利息の処理",
+          "seconds": 43,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kashitsuke_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kotei",
+      "title": "固定資産の購入と売却",
+      "category": "取引",
+      "main": {
+        "file": "boki_kotei.mp4",
+        "seconds": 105.9,
+        "title": "【簿記3級】備品を売ったら損？益？固定資産の購入と売却を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kotei_preview.mp4",
+          "seconds": 24.233333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kotei_short1.mp4",
+          "title": "取得原価",
+          "seconds": 25,
+          "access": "free"
+        },
+        {
+          "file": "boki_kotei_short2.mp4",
+          "title": "固定資産の売却",
+          "seconds": 44.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kotei_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 33.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_genka",
+      "title": "減価償却（定額法）",
+      "category": "取引",
+      "main": {
+        "file": "boki_genka.mp4",
+        "seconds": 97,
+        "title": "【簿記3級】減価償却、計算できる？定額法と間接法を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_genka_preview.mp4",
+          "seconds": 19.7
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_genka_short1.mp4",
+          "title": "減価償却とは",
+          "seconds": 20.9,
+          "access": "free"
+        },
+        {
+          "file": "boki_genka_short2.mp4",
+          "title": "定額法と間接法",
+          "seconds": 40.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_genka_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 32.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kashidaore",
+      "title": "貸倒れと貸倒引当金",
+      "category": "取引",
+      "main": {
+        "file": "boki_kashidaore.mp4",
+        "seconds": 107.7,
+        "title": "【簿記3級】貸倒引当金、いくら繰り入れる？貸倒れと貸倒引当金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kashidaore_preview.mp4",
+          "seconds": 22.566666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kashidaore_short1.mp4",
+          "title": "貸倒れ",
+          "seconds": 23.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_kashidaore_short2.mp4",
+          "title": "貸倒引当金",
+          "seconds": 49.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kashidaore_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_shohizei",
+      "title": "消費税（税抜方式）",
+      "category": "取引",
+      "main": {
+        "file": "boki_shohizei.mp4",
+        "seconds": 101.6,
+        "title": "【簿記3級】仮払消費税と仮受消費税って？消費税(税抜方式)を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_shohizei_preview.mp4",
+          "seconds": 23.9
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_shohizei_short1.mp4",
+          "title": "仮払消費税",
+          "seconds": 26,
+          "access": "free"
+        },
+        {
+          "file": "boki_shohizei_short2.mp4",
+          "title": "仮受消費税と決算",
+          "seconds": 44.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki_shohizei_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 31.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_hojinzei",
+      "title": "法人税等",
+      "category": "取引",
+      "main": {
+        "file": "boki_hojinzei.mp4",
+        "seconds": 97.7,
+        "title": "【簿記3級】中間納付した法人税はどうなる？法人税等を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_hojinzei_preview.mp4",
+          "seconds": 25.033333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_hojinzei_short1.mp4",
+          "title": "中間納付",
+          "seconds": 26.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_hojinzei_short2.mp4",
+          "title": "決算と納付",
+          "seconds": 38.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki_hojinzei_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 31.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kabushiki",
+      "title": "株式の発行と配当",
+      "category": "取引",
+      "main": {
+        "file": "boki_kabushiki.mp4",
+        "seconds": 98.1,
+        "title": "【簿記3級】株式を発行したら何が増える？株式の発行と配当を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kabushiki_preview.mp4",
+          "seconds": 22.933333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kabushiki_short1.mp4",
+          "title": "株式の発行",
+          "seconds": 23,
+          "access": "free"
+        },
+        {
+          "file": "boki_kabushiki_short2.mp4",
+          "title": "利益と配当",
+          "seconds": 41.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kabushiki_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_denpyo",
+      "title": "伝票と補助簿",
+      "category": "帳簿",
+      "main": {
+        "file": "boki_denpyo.mp4",
+        "seconds": 99.7,
+        "title": "【簿記3級】3つの伝票、使い分けできる？伝票と補助簿を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_denpyo_preview.mp4",
+          "seconds": 21.133333333333333
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_denpyo_short1.mp4",
+          "title": "3伝票制",
+          "seconds": 23,
+          "access": "free"
+        },
+        {
+          "file": "boki_denpyo_short2.mp4",
+          "title": "伝票の書き方と補助簿",
+          "seconds": 44.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki_denpyo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_uriagegenka",
+      "title": "売上原価（しーくりくりしー）",
+      "category": "決算",
+      "main": {
+        "file": "boki_uriagegenka.mp4",
+        "seconds": 93.9,
+        "title": "【簿記3級】売上原価、しーくりくりしーで解ける？売上原価の算定を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_uriagegenka_preview.mp4",
+          "seconds": 18.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_uriagegenka_short1.mp4",
+          "title": "売上原価とは",
+          "seconds": 20.1,
+          "access": "free"
+        },
+        {
+          "file": "boki_uriagegenka_short2.mp4",
+          "title": "しーくりくりしー",
+          "seconds": 42.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki_uriagegenka_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.6,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_keika",
+      "title": "経過勘定",
+      "category": "決算",
+      "main": {
+        "file": "boki_keika.mp4",
+        "seconds": 92.5,
+        "title": "【簿記3級】前払・未払・前受・未収、区別できる？経過勘定を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_keika_preview.mp4",
+          "seconds": 22.533333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_keika_short1.mp4",
+          "title": "前払費用",
+          "seconds": 24.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_keika_short2.mp4",
+          "title": "未払・前受・未収",
+          "seconds": 35.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_keika_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_chozo",
+      "title": "貯蔵品・訂正仕訳",
+      "category": "決算",
+      "main": {
+        "file": "boki_chozo.mp4",
+        "seconds": 93,
+        "title": "【簿記3級】残った切手、どう仕訳する？貯蔵品・訂正仕訳を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_chozo_preview.mp4",
+          "seconds": 24.166666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_chozo_short1.mp4",
+          "title": "貯蔵品",
+          "seconds": 24.5,
+          "access": "free"
+        },
+        {
+          "file": "boki_chozo_short2.mp4",
+          "title": "再振替と訂正仕訳",
+          "seconds": 39.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_chozo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 26.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_arinaka",
+      "title": "商品有高帳",
+      "category": "決算",
+      "main": {
+        "file": "boki_arinaka.mp4",
+        "seconds": 99.4,
+        "title": "【簿記3級】移動平均法の単価、出せる？商品有高帳を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_arinaka_preview.mp4",
+          "seconds": 21.533333333333335
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_arinaka_short1.mp4",
+          "title": "商品有高帳",
+          "seconds": 21.2,
+          "access": "free"
+        },
+        {
+          "file": "boki_arinaka_short2.mp4",
+          "title": "先入先出法と移動平均法",
+          "seconds": 45.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki_arinaka_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_seisan",
+      "title": "精算表",
+      "category": "決算",
+      "main": {
+        "file": "boki_seisan.mp4",
+        "seconds": 103.1,
+        "title": "【簿記3級】8桁精算表、どの欄に書く？精算表を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_seisan_preview.mp4",
+          "seconds": 22.933333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_seisan_short1.mp4",
+          "title": "精算表とは",
+          "seconds": 25.1,
+          "access": "free"
+        },
+        {
+          "file": "boki_seisan_short2.mp4",
+          "title": "修正記入と各欄",
+          "seconds": 47.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki_seisan_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_zaimu",
+      "title": "貸借対照表と損益計算書",
+      "category": "決算",
+      "main": {
+        "file": "boki_zaimu.mp4",
+        "seconds": 104.1,
+        "title": "【簿記3級】表示の名前に注意！貸借対照表と損益計算書を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_zaimu_preview.mp4",
+          "seconds": 24.666666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_zaimu_short1.mp4",
+          "title": "2つの財務諸表",
+          "seconds": 27.1,
+          "access": "free"
+        },
+        {
+          "file": "boki_zaimu_short2.mp4",
+          "title": "表示の名前",
+          "seconds": 38.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_zaimu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_shimekiri",
+      "title": "帳簿の締め切り",
+      "category": "決算",
+      "main": {
+        "file": "boki_shimekiri.mp4",
+        "seconds": 95,
+        "title": "【簿記3級】次期に繰り越す勘定はどれ？帳簿の締め切りを解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_shimekiri_preview.mp4",
+          "seconds": 22.8
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_shimekiri_short1.mp4",
+          "title": "締め切りの流れ",
+          "seconds": 24,
+          "access": "free"
+        },
+        {
+          "file": "boki_shimekiri_short2.mp4",
+          "title": "損益勘定",
+          "seconds": 38.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki_shimekiri_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 30.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_ginko",
+      "title": "銀行勘定調整表",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_ginko.mp4",
+        "seconds": 109,
+        "title": "【簿記2級】残高が合わない！銀行勘定調整表を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_ginko_preview.mp4",
+          "seconds": 23.666666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_ginko_short1.mp4",
+          "title": "銀行勘定調整表",
+          "seconds": 25.7,
+          "access": "free"
+        },
+        {
+          "file": "boki_ginko_short2.mp4",
+          "title": "直すもの・直さないもの",
+          "seconds": 44,
+          "access": "premium"
+        },
+        {
+          "file": "boki_ginko_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 36.1,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_yuka",
+      "title": "有価証券",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_yuka.mp4",
+        "seconds": 101.6,
+        "title": "【簿記2級】売買目的有価証券の時価評価、できる？有価証券を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_yuka_preview.mp4",
+          "seconds": 23.333333333333332
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_yuka_short1.mp4",
+          "title": "有価証券の区分",
+          "seconds": 25.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_yuka_short2.mp4",
+          "title": "取得と時価評価",
+          "seconds": 47,
+          "access": "premium"
+        },
+        {
+          "file": "boki_yuka_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 28.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_lease",
+      "title": "リース取引",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_lease.mp4",
+        "seconds": 95.7,
+        "title": "【簿記2級】利子抜き法の支払利息、出せる？リース取引を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_lease_preview.mp4",
+          "seconds": 19.666666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_lease_short1.mp4",
+          "title": "リース取引とは",
+          "seconds": 20.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_lease_short2.mp4",
+          "title": "リースの仕訳",
+          "seconds": 40.5,
+          "access": "premium"
+        },
+        {
+          "file": "boki_lease_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 31.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_gaika",
+      "title": "外貨建取引",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_gaika.mp4",
+        "seconds": 91.6,
+        "title": "【簿記2級】ドルの取引、何円で書く？外貨建取引を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_gaika_preview.mp4",
+          "seconds": 19.3
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_gaika_short1.mp4",
+          "title": "円に換算する",
+          "seconds": 21.8,
+          "access": "free"
+        },
+        {
+          "file": "boki_gaika_short2.mp4",
+          "title": "為替差損益",
+          "seconds": 38.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki_gaika_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_asshuku",
+      "title": "圧縮記帳",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_asshuku.mp4",
+        "seconds": 101.5,
+        "title": "【簿記2級】圧縮記帳のあとの減価償却費は？圧縮記帳を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_asshuku_preview.mp4",
+          "seconds": 21.4
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_asshuku_short1.mp4",
+          "title": "国庫補助金",
+          "seconds": 22.8,
+          "access": "free"
+        },
+        {
+          "file": "boki_asshuku_short2.mp4",
+          "title": "圧縮と減価償却",
+          "seconds": 43.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki_asshuku_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 33,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_zeikoka",
+      "title": "税効果会計",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_zeikoka.mp4",
+        "seconds": 102.4,
+        "title": "【簿記2級】繰延税金資産、いくら計上する？税効果会計を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_zeikoka_preview.mp4",
+          "seconds": 22.166666666666668
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_zeikoka_short1.mp4",
+          "title": "会計と税金のずれ",
+          "seconds": 24.5,
+          "access": "free"
+        },
+        {
+          "file": "boki_zeikoka_short2.mp4",
+          "title": "繰延税金資産",
+          "seconds": 41.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_zeikoka_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 33.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_hikiate",
+      "title": "引当金",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_hikiate.mp4",
+        "seconds": 94.9,
+        "title": "【簿記2級】賞与引当金、いくら計上する？引当金を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_hikiate_preview.mp4",
+          "seconds": 23.066666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_hikiate_short1.mp4",
+          "title": "引当金とは",
+          "seconds": 23,
+          "access": "free"
+        },
+        {
+          "file": "boki_hikiate_short2.mp4",
+          "title": "2級の引当金",
+          "seconds": 36.8,
+          "access": "premium"
+        },
+        {
+          "file": "boki_hikiate_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 31.5,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kabunushi",
+      "title": "株主資本等変動計算書",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_kabunushi.mp4",
+        "seconds": 96.2,
+        "title": "【簿記2級】資本金の欄が動くのはどれ？株主資本等変動計算書を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kabunushi_preview.mp4",
+          "seconds": 24.5
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kabunushi_short1.mp4",
+          "title": "株主資本の内訳",
+          "seconds": 25.6,
+          "access": "free"
+        },
+        {
+          "file": "boki_kabunushi_short2.mp4",
+          "title": "表の形と配当",
+          "seconds": 41.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kabunushi_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 28.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_honshiten",
+      "title": "本支店会計",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_honshiten.mp4",
+        "seconds": 91.9,
+        "title": "【簿記2級】支店勘定と本店勘定の関係は？本支店会計を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_honshiten_preview.mp4",
+          "seconds": 21.933333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_honshiten_short1.mp4",
+          "title": "本店と支店の帳簿",
+          "seconds": 23.5,
+          "access": "free"
+        },
+        {
+          "file": "boki_honshiten_short2.mp4",
+          "title": "本店と支店の仕訳",
+          "seconds": 34.6,
+          "access": "premium"
+        },
+        {
+          "file": "boki_honshiten_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 32.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_renketsu",
+      "title": "連結会計",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_renketsu.mp4",
+        "seconds": 106.1,
+        "title": "【簿記2級】連結の資本金はいくら？連結会計を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_renketsu_preview.mp4",
+          "seconds": 22.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_renketsu_short1.mp4",
+          "title": "連結とは",
+          "seconds": 24,
+          "access": "free"
+        },
+        {
+          "file": "boki_renketsu_short2.mp4",
+          "title": "相殺消去",
+          "seconds": 44.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_renketsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 33.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kogyo",
+      "title": "工業簿記の基礎",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki_kogyo.mp4",
+        "seconds": 92.7,
+        "title": "【簿記2級】原価の6つの分類、言える？工業簿記の基礎を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kogyo_preview.mp4",
+          "seconds": 23.566666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kogyo_short1.mp4",
+          "title": "原価の3つの要素",
+          "seconds": 24.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_kogyo_short2.mp4",
+          "title": "直接費と勘定の流れ",
+          "seconds": 37.1,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kogyo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29.8,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kobetsu",
+      "title": "個別原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki_kobetsu.mp4",
+        "seconds": 98.1,
+        "title": "【簿記2級】予定配賦の仕訳、書ける？個別原価計算を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kobetsu_preview.mp4",
+          "seconds": 22.766666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kobetsu_short1.mp4",
+          "title": "個別原価計算とは",
+          "seconds": 24.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_kobetsu_short2.mp4",
+          "title": "直課と予定配賦",
+          "seconds": 42.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kobetsu_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 29.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_sogo",
+      "title": "総合原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki_sogo.mp4",
+        "seconds": 106.5,
+        "title": "【簿記2級】平均法と先入先出法、区別できる？総合原価計算を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_sogo_preview.mp4",
+          "seconds": 23
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_sogo_short1.mp4",
+          "title": "総合原価計算とは",
+          "seconds": 24.3,
+          "access": "free"
+        },
+        {
+          "file": "boki_sogo_short2.mp4",
+          "title": "換算量と配り方",
+          "seconds": 44.9,
+          "access": "premium"
+        },
+        {
+          "file": "boki_sogo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 31.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_hyojun",
+      "title": "標準原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki_hyojun.mp4",
+        "seconds": 100.8,
+        "title": "【簿記2級】価格差異と数量差異、出せる？標準原価計算を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_hyojun_preview.mp4",
+          "seconds": 21.833333333333332
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_hyojun_short1.mp4",
+          "title": "標準原価計算とは",
+          "seconds": 22,
+          "access": "free"
+        },
+        {
+          "file": "boki_hyojun_short2.mp4",
+          "title": "価格差異と数量差異",
+          "seconds": 41.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_hyojun_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 32.9,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_cvp",
+      "title": "CVP分析・直接原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki_cvp.mp4",
+        "seconds": 104,
+        "title": "【簿記2級】損益分岐点売上高、求められる？CVP分析・直接原価計算を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_cvp_preview.mp4",
+          "seconds": 25.233333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_cvp_short1.mp4",
+          "title": "直接原価計算",
+          "seconds": 26.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_cvp_short2.mp4",
+          "title": "損益分岐点",
+          "seconds": 41.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_cvp_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 34.4,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_tanaoroshi",
+      "title": "棚卸減耗と商品評価損",
+      "category": "決算",
+      "main": {
+        "file": "boki_tanaoroshi.mp4",
+        "seconds": 113.9,
+        "title": "【簿記2級】棚卸減耗損と商品評価損、計算できる？期末商品の評価を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_tanaoroshi_preview.mp4",
+          "seconds": 25.466666666666665
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_tanaoroshi_short1.mp4",
+          "title": "棚卸減耗",
+          "seconds": 25,
+          "access": "free"
+        },
+        {
+          "file": "boki_tanaoroshi_short2.mp4",
+          "title": "商品評価損",
+          "seconds": 43.2,
+          "access": "premium"
+        },
+        {
+          "file": "boki_tanaoroshi_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39.7,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_bumon",
+      "title": "部門別原価計算",
+      "category": "工業簿記",
+      "main": {
+        "file": "boki_bumon.mp4",
+        "seconds": 120.2,
+        "title": "【簿記2級】補助部門費、どう配る？部門別原価計算を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_bumon_preview.mp4",
+          "seconds": 28.066666666666666
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_bumon_short1.mp4",
+          "title": "部門別計算の流れ",
+          "seconds": 27.6,
+          "access": "free"
+        },
+        {
+          "file": "boki_bumon_short2.mp4",
+          "title": "直接配賦法",
+          "seconds": 30.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki_bumon_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 38.3,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_henpin",
+      "title": "返品と諸掛",
+      "category": "取引",
+      "main": {
+        "file": "boki_henpin.mp4",
+        "seconds": 103.4,
+        "title": "【簿記3級】発送運賃は何で仕訳する？返品と諸掛を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_henpin_preview.mp4",
+          "seconds": 23.866666666666667
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_henpin_short1.mp4",
+          "title": "返品の仕訳",
+          "seconds": 24.5,
+          "access": "free"
+        },
+        {
+          "file": "boki_henpin_short2.mp4",
+          "title": "仕入諸掛と売上諸掛",
+          "seconds": 40.7,
+          "access": "premium"
+        },
+        {
+          "file": "boki_henpin_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 38.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_software",
+      "title": "ソフトウェア・研究開発費・合併",
+      "category": "商業簿記",
+      "main": {
+        "file": "boki_software.mp4",
+        "seconds": 108.3,
+        "title": "【簿記2級】ソフトウェアの償却、できる？研究開発費・合併とのれんを解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_software_preview.mp4",
+          "seconds": 25.1
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_software_short1.mp4",
+          "title": "ソフトウェアの償却",
+          "seconds": 24.4,
+          "access": "free"
+        },
+        {
+          "file": "boki_software_short2.mp4",
+          "title": "研究開発費とのれん",
+          "seconds": 44.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki_software_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 35,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kessan",
+      "title": "決算整理のまとめ",
+      "category": "決算",
+      "main": {
+        "file": "boki_kessan.mp4",
+        "seconds": 105.1,
+        "title": "【簿記3級】前払家賃は費用になる？決算整理のまとめを解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kessan_preview.mp4",
+          "seconds": 29.466666666666665
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kessan_short1.mp4",
+          "title": "決算整理",
+          "seconds": 28,
+          "access": "free"
+        },
+        {
+          "file": "boki_kessan_short2.mp4",
+          "title": "前払と未払",
+          "seconds": 30.3,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kessan_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 45.2,
+          "access": "premium"
+        }
+      ]
+    },
+    {
+      "id": "boki_kyuryo",
+      "title": "給料と法定福利費",
+      "category": "取引",
+      "main": {
+        "file": "boki_kyuryo.mp4",
+        "seconds": 92.3,
+        "title": "【簿記3級】社会保険料の会社負担分は？給料と法定福利費を解説",
+        "access": "premium",
+        "preview": {
+          "file": "boki_kyuryo_preview.mp4",
+          "seconds": 27.233333333333334
+        }
+      },
+      "shorts": [
+        {
+          "file": "boki_kyuryo_short1.mp4",
+          "title": "預り金",
+          "seconds": 26.8,
+          "access": "free"
+        },
+        {
+          "file": "boki_kyuryo_short2.mp4",
+          "title": "法定福利費",
+          "seconds": 26.4,
+          "access": "premium"
+        },
+        {
+          "file": "boki_kyuryo_short3.mp4",
+          "title": "この問題わかる？",
+          "seconds": 39.7,
+          "access": "premium"
+        }
+      ]
+    }
+  ]
+}

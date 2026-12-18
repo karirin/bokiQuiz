@@ -12,6 +12,8 @@ class InterstitialStory: NSObject, FullScreenContentDelegate, ObservableObject {
     @Published var interstitialAdLoaded: Bool = false
     @Published var flag: Bool = false
     @Published var wasAdDismissed = false
+    @Published private(set) var isLoading = false
+    @Published private(set) var isPresenting = false
     
     var interstitialAd: InterstitialAd?
     
@@ -23,8 +25,10 @@ class InterstitialStory: NSObject, FullScreenContentDelegate, ObservableObject {
             return
         }
 
+        isLoading = true
 //      GADInterstitialAd.load(withAdUnitID: "ca-app-pub-3940256099942544/4411468910", request: GADRequest()) { (ad, error) in //テスト
         InterstitialAd.load(with: "ca-app-pub-4898800212808837/6544639347", request: Request()) { (ad, error) in
+        self.isLoading = false
         if let _ = error {
           print("loadInterstitial 😭: 読み込みに失敗しました　ストーリー")
           print("loadInterstitial 広告の読み込みに失敗しました　ストーリー: \(error!.localizedDescription)")
@@ -45,6 +49,7 @@ class InterstitialStory: NSObject, FullScreenContentDelegate, ObservableObject {
         return print("Ad wasn't ready　ストーリー")
       }
 
+        isPresenting = true
         fullScreenAd.present(from: viewController)
     }
     
@@ -58,6 +63,7 @@ class InterstitialStory: NSObject, FullScreenContentDelegate, ObservableObject {
     
     // 失敗通知
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+        isPresenting = false
         print("インタースティシャル広告の表示に失敗しました　ストーリー")
         self.interstitialAdLoaded = false
         self.loadInterstitial()
@@ -65,11 +71,13 @@ class InterstitialStory: NSObject, FullScreenContentDelegate, ObservableObject {
 
     // 表示通知
     func adWillPresentFullScreenContent(_ ad: FullScreenPresentingAd) {
+        isPresenting = true
         print("インタースティシャル広告を表示しました　ストーリー")
 //        self.interstitialAdLoaded = false // 広告表示時に false に設定
     }
 
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        isPresenting = false
         print("インタースティシャル広告を閉じました")
         self.interstitialAdLoaded = false
         self.wasAdDismissed = true

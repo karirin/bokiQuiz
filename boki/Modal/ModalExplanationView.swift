@@ -29,6 +29,10 @@ struct ModalExplanationView: View {
         var continueTitle = "次の問題へ"
         var onContinue: (() -> Void)? = nil
         var onHideExplanation: (() -> Void)? = nil
+        /// 渡すと「正解/不正解」の横にブックマークボタンを出す。
+        var bookmarkQuestion: QuizQuestion? = nil
+        var onReviewVideo: (() -> Void)? = nil
+        @ObservedObject var bookmarkStore = QuestionBookmarkStore.shared
         
         var body: some View {
             ZStack {
@@ -106,6 +110,12 @@ struct ModalExplanationView: View {
                                     .foregroundColor(Color("fontGray"))
                             }
                         }
+                        .frame(maxWidth: .infinity)
+                        .overlay(alignment: .trailing) {
+                            if let bookmarkQuestion {
+                                bookmarkButton(for: bookmarkQuestion)
+                            }
+                        }
                         ScrollView {
                           VStack(spacing: 10) {
                         HStack{
@@ -169,6 +179,13 @@ struct ModalExplanationView: View {
                           }
                         }
                         
+                        if let onReviewVideo {
+                            Button(action: onReviewVideo) {
+                                Label("動画で見直す", systemImage: "play.circle")
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .accessibilityIdentifier("videoPractice.reviewVideo")
+                        }
                         HStack{
                             Spacer()
                             Button(action: { 
@@ -241,7 +258,14 @@ struct ModalExplanationView: View {
             }
             .onAppear {
                 pauseTimer()  // モーダルが表示されたときにタイマーを一時停止
+                bookmarkStore.reloadIfUserChanged()
             }
+        }
+
+        private func bookmarkButton(for question: QuizQuestion) -> some View {
+            QuestionBookmarkButton(question: question, store: bookmarkStore,
+                                   unselectedColor: Color("fontGray"))
+            .accessibilityIdentifier("quiz.explanation.bookmark")
         }
     }
 

@@ -181,12 +181,15 @@ struct ReviewExerciseContent: View {
     let answersDisabled: Bool
     var preservesDisabledAnswerAppearance = false
     var showsTimer = true
+    var showsStudyTools = true
+    var onStudyToolsPresentation: (Bool) -> Void = { _ in }
     @Binding var remainingSeconds: Int
     var isFinalStage = false
     var attackImpact: QuizAttackImpact? = nil
     var comboCount = 0
     var comboPulse = false
     var showsMonsterDown = false
+    var monsterName: String? = nil
     var leadingButtonSymbol = "gearshape.fill"
     var leadingButtonLabel = "設定"
     var leadingButtonIdentifier = "review.settings"
@@ -211,52 +214,54 @@ struct ReviewExerciseContent: View {
                     }
                     .accessibilityLabel(leadingButtonLabel)
                     .accessibilityIdentifier(leadingButtonIdentifier)
+                    if showsStudyTools {
+                        QuizStudyTools(question: question, index: questionIndex, onPresentation: onStudyToolsPresentation)
+                            .disabled(answersDisabled || hasAnswered)
+                    }
                     Spacer()
+                    if let monsterName {
+                        Text(monsterName).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.75)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .foregroundStyle(.white).background(.black.opacity(0.65), in: Capsule())
+                        Spacer()
+                    }
                     if showsTimer {
                         TimerView(remainingSeconds: $remainingSeconds, totalSeconds: question.recommendedTimeLimit)
                     }
                 }
                 .padding(.horizontal, 16)
                 .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 8) {
-                    QuizBattleStageLayout(
-                        monsterHeight: layout.monsterSize,
-                        monsterMinimumHeight: layout.monsterMinimumSize
-                    ) {
-                        VStack(spacing: 8) {
-                            if isFinalStage { ReviewFinalStageBadge() }
-                            QuestionCardView(
-                                question: question.question, selectedAnswerIndex: selectedAnswerIndex,
-                                correctAnswerIndex: question.correctAnswerIndex,
-                                maximumHeight: layout.questionExpandedMaximumHeight
+                QuizBattleReadingLayout(metrics: layout) {
+                    if isFinalStage { ReviewFinalStageBadge() }
+                    QuestionCardView(
+                        question: question.question, selectedAnswerIndex: selectedAnswerIndex,
+                        correctAnswerIndex: question.correctAnswerIndex,
+                        maximumHeight: .infinity
+                    )
+                    .padding(.horizontal, 16)
+                    .layoutValue(key: QuizReadingRoleKey.self, value: .question)
+                    .accessibilityIdentifier("review.question")
+                    QuizReadingMonsterView(maximumSize: layout.monsterSize) { monsterSize in
+                        ZStack {
+                            QuizMonsterImpactView(
+                                imageName: "ReviewSageDentakun", width: monsterSize,
+                                impact: attackImpact,
+                                isIdleEnabled: !showsMonsterDown && !answersDisabled,
+                                showsAnswerBadge: false
                             )
-                            .padding(.horizontal, 16)
-                            .accessibilityIdentifier("review.question")
-                        }
-                        QuizMonsterStage(height: layout.monsterSize) {
-                            ZStack {
-                                QuizMonsterImpactView(
-                                    imageName: "ReviewWhiteBeardMonster", width: layout.monsterSize,
-                                    impact: attackImpact
+                            if comboCount >= 2 {
+                                MonsterComboBadgeView(
+                                    comboCount: comboCount,
+                                    multiplier: MonsterComboSystem.multiplier(for: comboCount),
+                                    isPulsing: comboPulse
                                 )
-                                if showsMonsterDown {
-                                    Image("倒す").resizable().scaledToFit().frame(height: 80)
-                                }
-                                if comboCount >= 2 {
-                                    MonsterComboBadgeView(
-                                        comboCount: comboCount,
-                                        multiplier: MonsterComboSystem.multiplier(for: comboCount),
-                                        isPulsing: comboPulse
-                                    )
-                                    .scaleEffect(min(1, layout.monsterSize / 72))
-                                    .offset(x: isSmallDevice() ? 65 : 90)
-                                    .transition(.scale.combined(with: .opacity))
-                                    .animation(.spring(response: 0.3, dampingFraction: 0.6), value: comboCount)
-                                }
+                                .scaleEffect(min(1, monsterSize / 72))
+                                .offset(x: isSmallDevice() ? 65 : 90)
+                                .transition(.scale.combined(with: .opacity))
+                                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: comboCount)
                             }
                         }
                     }
-                    .frame(maxHeight: .infinity)
                     ReviewQuestionProgressView(questionIndex: questionIndex, questionCount: questionCount)
                         .padding(.horizontal, 16)
                 }
@@ -286,7 +291,7 @@ struct ReviewExerciseContent: View {
                 .buttonStyle(.plain)
                 .disabled(answersDisabled)
                 .accessibilityIdentifier("review.dontKnow")
-                .accessibilityHint("未習得として記録し、この問題の正解と解説を表示します")
+                .accessibilityHint("この問題の正解と解説を表示します")
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
             }
@@ -295,12 +300,13 @@ struct ReviewExerciseContent: View {
 }
 
 struct ReviewGardenBackground: View {
+    var isMotionEnabled = true
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             let hour = Calendar.current.component(.hour, from: context.date)
-            Image(ReviewGardenPeriod(hour: hour).backgroundImageName)
-                .resizable()
-                .ignoresSafeArea()
+            QuizBackgroundView(imageName: ReviewGardenPeriod(hour: hour).backgroundImageName,
+                               isMotionEnabled: isMotionEnabled)
         }
     }
 }

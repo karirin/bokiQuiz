@@ -19,6 +19,19 @@ enum LocalReviewCategory: String, Codable {
     case general
 }
 
+extension LocalReviewCategory {
+    var revisionExam: String? {
+        switch self {
+        case .itPassport: return "it"
+        case .fundamentalInformation: return "info"
+        case .appliedInformation: return "applied"
+        case .general: return nil
+        case .itStrategist: return "practice"
+        case .embeddedSystems: return "advanced"
+        }
+    }
+}
+
 extension QuizLevel {
     var localReviewCategory: LocalReviewCategory {
         switch self {
@@ -26,7 +39,8 @@ extension QuizLevel {
             return .itPassport
         case .infoBasic, .infoStrategy, .infoTechnology, .infoManagement, .incorrectInfoAnswer:
             return .fundamentalInformation
-        case .appliedBasic, .appliedStrategy, .appliedTechnology, .appliedManagement, .incorrectAppliedAnswer:
+        case .grade1Commercial, .grade1Accounting, .grade1Industrial, .grade1Cost,
+             .appliedBasic, .appliedStrategy, .appliedTechnology, .appliedManagement, .incorrectAppliedAnswer:
             return .appliedInformation
         case .computerSystem, .softHard, .netwarkTusin, .ESsecurity, .incorrectESAnswer:
             return .embeddedSystems
@@ -53,12 +67,12 @@ struct LocalIncorrectAnswerSaveResult {
     let recordCount: Int
 }
 
-private struct LocalIncorrectAnswerRecord: Codable {
+private struct LocalIncorrectAnswerRecord: Codable, Equatable {
     let id: String
-    let quizQuestion: String
-    let choices: [String]
-    let correctAnswerIndex: Int
-    let explanation: String
+    var quizQuestion: String
+    var choices: [String]
+    var correctAnswerIndex: Int
+    var explanation: String
     let category: LocalReviewCategory
     var sourceQuizLevel: String?
     var incorrectCount: Int
@@ -93,13 +107,32 @@ private struct LocalIncorrectAnswerRecord: Codable {
 enum LocalIncorrectAnswerStore {
     private static let lock = NSLock()
 
-    static func save(
+    static func validateBackup(_ data: Data) throws {
+        let records = try JSONDecoder().decode([LocalIncorrectAnswerRecord].self, from: data)
+        guard Set(records.map(\.id)).count == records.count,
+              records.allSatisfy({ $0.quizQuestionValue.hasValidAnswer && $0.incorrectCount > 0 }) else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+    }
+
+    @MainActor static func save(
         _ answer: IncorrectAnswer,
         quizLevel: QuizLevel
     ) -> LocalIncorrectAnswerSaveResult {
+        var answer = answer
+        let current = ReviewQuestionContent.updated(QuizQuestion(question: answer.quizQuestion,
+            choices: answer.choices, correctAnswerIndex: answer.correctAnswerIndex,
+            explanation: answer.explanation, sourceQuizLevel: answer.sourceQuizLevel),
+            exam: quizLevel.localReviewCategory.revisionExam)
+        answer.quizQuestion = current.question
+        answer.choices = current.choices
+        answer.correctAnswerIndex = current.correctAnswerIndex
+        answer.explanation = current.explanation
+        answer.sourceQuizLevel = current.sourceQuizLevel
         LocalReviewScheduleStore.saveMistake(QuizQuestion(question: answer.quizQuestion,
             choices: answer.choices, correctAnswerIndex: answer.correctAnswerIndex,
-            explanation: answer.explanation, sourceQuizLevel: answer.sourceQuizLevel), userID: answer.userId)
+            explanation: answer.explanation, sourceQuizLevel: answer.sourceQuizLevel), userID: answer.userId,
+            subscribed: AppState.shared.isSubscribed)
         return withLock {
             var records = loadUnlocked(userId: answer.userId)
             let category = quizLevel.localReviewCategory
@@ -142,6 +175,7 @@ enum LocalIncorrectAnswerStore {
                 .filter { $0.category == category }
                 .sorted { $0.lastIncorrectAt > $1.lastIncorrectAt }
                 .map(\.quizQuestionValue)
+                .filter(\.hasValidAnswer)
         }
         return LocalReviewScheduleStore.excludingMastered(questions, userID: userId)
     }
@@ -151,6 +185,7 @@ enum LocalIncorrectAnswerStore {
     }
 
     static func remove(userId: String, category: LocalReviewCategory, matching question: QuizQuestion) {
+        let question = ReviewQuestionContent.updated(question, exam: category.revisionExam)
         withLock {
             var records = loadUnlocked(userId: userId)
             records.removeAll { $0.category == category && $0.matches(question) }
@@ -159,8 +194,8 @@ enum LocalIncorrectAnswerStore {
     }
 
     static func merged(local: [QuizQuestion], remote: [QuizQuestion]) -> [QuizQuestion] {
-        var result = remote
-        for question in local where !result.contains(where: { sameQuestion($0, question) }) {
+        var result = remote.map { ReviewQuestionContent.updated($0) }
+        for question in local.map({ ReviewQuestionContent.updated($0) }) where !result.contains(where: { sameQuestion($0, question) }) {
             result.append(question)
         }
         return result
@@ -180,9 +215,20 @@ enum LocalIncorrectAnswerStore {
 
     private static func loadUnlocked(userId: String) -> [LocalIncorrectAnswerRecord] {
         guard let data = try? Data(contentsOf: fileURL(userId: userId)),
-              let records = try? JSONDecoder().decode([LocalIncorrectAnswerRecord].self, from: data) else {
+              var records = try? JSONDecoder().decode([LocalIncorrectAnswerRecord].self, from: data) else {
             return []
         }
+        let original = records
+        for index in records.indices {
+            let current = ReviewQuestionContent.updated(records[index].quizQuestionValue,
+                exam: records[index].category.revisionExam)
+            records[index].quizQuestion = current.question
+            records[index].choices = current.choices
+            records[index].correctAnswerIndex = current.correctAnswerIndex
+            records[index].explanation = current.explanation
+            records[index].sourceQuizLevel = current.sourceQuizLevel
+        }
+        if records != original { _ = saveUnlocked(records, userId: userId) }
         return records
     }
 
@@ -261,7 +307,10 @@ struct QuizIncorrectAnswerListView: View {
     @State private var isRunningQuiz = false
     @State private var isFocusedReview = false
     @State private var freeRemaining = ReviewAccessPolicy.dailyFreeLimit
+    @State private var premiumReviewContinuation: QuestParityReviewContinuationPlan?
     @State private var presentedSheet: ReviewHomeSheet?
+    @State private var isPresentingLearningVideos = false
+    @State private var initialVideoTopicID: String?
     @State private var selectedTopic: WeaknessCourseTopic?
     @State private var pendingTopic: WeaknessCourseTopic?
     @State private var now = Date()
@@ -275,19 +324,24 @@ struct QuizIncorrectAnswerListView: View {
     private let questionIdPrefix: String?
     private let learningContext: LearningEntryContext?
     private let previewSnapshot: WeaknessReviewSnapshot?
+    private let isTabRoot: Bool
 
     init(
         isPresenting: Binding<Bool>,
         questionIdPrefix: String? = nil,
         learningContext: LearningEntryContext? = nil,
         courseStore: WeaknessCourseStore? = nil,
-        previewSnapshot: WeaknessReviewSnapshot? = nil
+        previewSnapshot: WeaknessReviewSnapshot? = nil,
+        isTabRoot: Bool = false,
+        initialRoute: ReviewHomeRoute? = nil
     ) {
         self._isPresenting = isPresenting
         self.questionIdPrefix = questionIdPrefix
         self.learningContext = learningContext
         self.courseStore = courseStore ?? .shared
         self.previewSnapshot = previewSnapshot
+        self.isTabRoot = isTabRoot
+        _navigationPath = State(initialValue: initialRoute.map { [$0] } ?? [])
     }
 
     var body: some View {
@@ -314,6 +368,7 @@ struct QuizIncorrectAnswerListView: View {
                 }
             }
         }
+        .interactiveSwipeBackEnabled(!isTabRoot && !isRunningQuiz && navigationPath.isEmpty, onBack: { isPresenting = false })
         .task(id: authManager.currentUserId) { prepareRecovery() }
 #if DEBUG
         .onAppear {
@@ -322,6 +377,8 @@ struct QuizIncorrectAnswerListView: View {
             switch UserDefaults.standard.string(forKey: "ReviewHomeOpen") {
             case "topics": navigationPath = [.topics]
             case "focus": navigationPath = [.focusedTraining]
+            case "bookmarks": navigationPath = [.bookmarks]
+            case "glossary": navigationPath = [.glossary]
             case "guide": presentedSheet = .guide
             case "mastered": presentedSheet = .mastered
             default: break
@@ -339,15 +396,24 @@ struct QuizIncorrectAnswerListView: View {
                 }
             }
         }
-        .sheet(item: $presentedSheet, onDismiss: loadReviews) { sheet in
+        .sheet(item: $presentedSheet, onDismiss: handleSheetDismiss) { sheet in
             switch sheet {
             case .mastered:
                 MasteredAnswersView(store: courseStore, previewQuestions: previewSnapshot?.mastered)
+            case .focusedTraining:
+                PreView(audioManager: audioManager, source: .focusedTraining)
+            case .allCourses:
+                PreView(audioManager: audioManager, source: .allCourses)
             case .premium:
-                PreView(audioManager: audioManager, source: .review(incorrectCount: summary.dueCount))
+                PreView(audioManager: audioManager, source: .review(incorrectCount: summary.dueCount), reviewContext: premiumReviewContinuation?.paywallContext)
             case .guide:
                 WeaknessRecoveryGuideSheet()
             }
+        }
+        .fullScreenCover(isPresented: $isPresentingLearningVideos) {
+            LearningVideoLibraryView(accountID: authManager.currentUserId ?? "guest",
+                                     entrySource: "weakness_review", initialTopicID: initialVideoTopicID)
+                .id(authManager.currentUserId)
         }
         .fullScreenCover(item: $selectedTopic, onDismiss: {
             now = Date()
@@ -422,7 +488,7 @@ struct QuizIncorrectAnswerListView: View {
 
     private var reviewNavigationBar: some View {
         ZStack {
-            Text("苦手克服")
+            Text(isTabRoot ? "苦手分野克服" : "苦手克服")
                 .font(.headline)
                 .foregroundStyle(RecoveryStyle.text)
                 .accessibilityAddTraits(.isHeader)
@@ -440,6 +506,9 @@ struct QuizIncorrectAnswerListView: View {
                     }
                 }
                 .accessibilityLabel("戻る")
+                .opacity(isTabRoot ? 0 : 1)
+                .disabled(isTabRoot)
+                .accessibilityHidden(isTabRoot)
                 Spacer()
                 Button {
                     presentedSheet = .guide
@@ -468,11 +537,15 @@ struct QuizIncorrectAnswerListView: View {
         case .topics:
             WeaknessTopicListView(store: courseStore, now: now,
                                   onSelect: { selectedTopic = $0 },
-                                  onPremium: { presentedSheet = .premium })
+                                  onPremium: { presentedSheet = .allCourses })
         case .focusedTraining:
             FocusedTrainingView(weakAreas: weakAreas, subscribed: appState.isSubscribed,
                                 onStart: startFocusedReview,
-                                onPremium: { presentedSheet = .premium })
+                                onPremium: { presentedSheet = .focusedTraining })
+        case .bookmarks:
+            BookmarkedQuestionsView()
+        case .glossary:
+            GlossaryHomeView()
         }
     }
 
@@ -563,7 +636,10 @@ struct QuizIncorrectAnswerListView: View {
         switch action {
         case .startReview: startAllReviews()
         case .openTopic(let id): selectedTopic = WeaknessCourseCatalog.topic(id)
-        case .openPremium: presentedSheet = .premium
+        case .openVideos(let topicID):
+            initialVideoTopicID = topicID
+            isPresentingLearningVideos = true
+        case .openPremium: openReviewPremium()
         case .openMastered: presentedSheet = .mastered
         case .openGuide: presentedSheet = .guide
         case .close: isPresenting = false
@@ -571,6 +647,26 @@ struct QuizIncorrectAnswerListView: View {
     }
 
     // MARK: Loading
+
+    private func openReviewPremium() {
+        premiumReviewContinuation = authManager.currentUserId.flatMap {
+            QuestParityReviewContinuationPlan(questions: shuffledQuizList, userID: $0)
+        }
+        presentedSheet = .premium
+    }
+    private func handleSheetDismiss() {
+        let plan = premiumReviewContinuation
+        premiumReviewContinuation = nil
+        Task { @MainActor in
+            _ = await appState.refreshSubscriptionState()
+            loadReviews()
+            guard let plan, plan.paywallContext.canResume(currentUserID: authManager.currentUserId, subscribed: appState.isSubscribed) else { return }
+            activeQuizList = plan.prioritizingNextQuestion(in: ReviewAccessPolicy.available(plan.questions, userID: plan.userID, subscribed: true))
+            guard !activeQuizList.isEmpty else { return }
+            isFocusedReview = false
+            beginReviewSession()
+        }
+    }
 
     private func prepareRecovery() {
         now = Date()
@@ -650,12 +746,12 @@ struct QuizIncorrectAnswerListView: View {
         guard previewSnapshot == nil, !shuffledQuizList.isEmpty else { return }
         isFocusedReview = false
         activeQuizList = availableReviews
-        guard !activeQuizList.isEmpty else { presentedSheet = .premium; return }
+        guard !activeQuizList.isEmpty else { openReviewPremium(); return }
         beginReviewSession()
     }
 
     private func startFocusedReview(_ area: ReviewWeakArea) {
-        guard appState.isSubscribed else { presentedSheet = .premium; return }
+        guard appState.isSubscribed else { presentedSheet = .focusedTraining; return }
         let focusedQuestions = shuffledQuizList.filter { $0.sourceQuizLevel == area.quizLevel.description }
         guard !focusedQuestions.isEmpty else {
             focusAlertMessage = "今日の復習には\(area.displayName)の問題がありません。通常の問題演習で分野別に学習できます。"
@@ -743,7 +839,7 @@ private struct ReviewSessionBaseline {
 }
 
 private enum ReviewHomeSheet: String, Identifiable {
-    case mastered, premium, guide
+    case mastered, premium, focusedTraining, allCourses, guide
     var id: String { rawValue }
 }
 

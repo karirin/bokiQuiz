@@ -59,34 +59,40 @@ private struct AdaptiveBannerAdView: View {
     }
 
     var body: some View {
+        // 幅は親から提案された幅だけで決める。広告自身の幅をレイアウトに含めると、
+        // 画面が一瞬広がったときにその幅で固定され、元に戻らなくなる。
         Group {
-            if availableWidth > 0 {
-                AdaptiveBannerContainer(
-                    adUnitID: adUnitID,
-                    placementName: placementName,
-                    width: availableWidth,
-                    format: format
-                ) { newHeight in
-                    guard abs(adHeight - newHeight) > 0.5 else { return }
-                    adHeight = newHeight
+            if AppState.isScreenshotMode { EmptyView() } else {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: adHeight)
+            .overlay {
+                if availableWidth > 0 {
+                    AdaptiveBannerContainer(
+                        adUnitID: adUnitID,
+                        placementName: placementName,
+                        width: availableWidth,
+                        format: format
+                    ) { newHeight in
+                        guard abs(adHeight - newHeight) > 0.5 else { return }
+                        adHeight = newHeight
+                    }
+                    .frame(width: availableWidth, height: adHeight)
                 }
-                .frame(width: availableWidth, height: adHeight)
-            } else {
-                Color.clear
+            }
+            .clipped()
+            .background {
+                GeometryReader { geometry in
+                    Color.clear
+                        .onAppear {
+                            updateWidth(geometry.size.width)
+                        }
+                        .onChange(of: geometry.size.width) { newWidth in
+                            updateWidth(newWidth)
+                        }
+                }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: adHeight)
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear {
-                        updateWidth(geometry.size.width)
-                    }
-                    .onChange(of: geometry.size.width) { newWidth in
-                        updateWidth(newWidth)
-                    }
-            }
         }
     }
 

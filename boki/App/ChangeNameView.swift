@@ -17,7 +17,8 @@ struct ChangeNameView: View {
     @State private var userName: String = ""
     @State private var showAlert = false
     @State private var didSave = false
-    @State private var isSaving = false
+    @State private var nameSave = NameRegistrationSaveState()
+    @State private var isClosing = false
     @State private var appearAnimation = false
     @State private var shakeAnimation = false
 
@@ -32,9 +33,7 @@ struct ChangeNameView: View {
         userName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var isRegistrationDisabled: Bool {
-        trimmedUserName.isEmpty || isSaving || registrationUnavailableMessage != nil
-    }
+    private var isSaving: Bool { nameSave.isSaving }
 
     // カラーテーマ
     private let primaryGradient = LinearGradient(
@@ -43,7 +42,39 @@ struct ChangeNameView: View {
         endPoint: .bottomTrailing
     )
 
+    private var parityInitialName: some View {
+        QuestParityLimeOnboardingView(scene: .name, onBackgroundTap: {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }) {
+            VStack(spacing: 14) {
+                Text("一度登録すると変更できません").font(.footnote).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                TextField("ユーザー名", text: $userName)
+                    .disabled(nameSave.isAwaitingCompletion || isClosing || didSave)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .onSubmit {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    }
+                    .padding(16).background(.white, in: RoundedRectangle(cornerRadius: 14))
+                    .onChange(of: userName) { value in if value.count > 10 { userName = String(value.prefix(10)) } }
+                    .accessibilityIdentifier("nameRegistration.input")
+                Text("\(userName.count)/10").font(.caption).frame(maxWidth: .infinity, alignment: .trailing)
+                if let message = registrationUnavailableMessage { Text(message).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                if nameSave.isAwaitingCompletion { Text("登録の確認を待っています。あとで登録することもできます。通信が戻ると登録が完了する場合があります。")
+                    .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("nameRegistration.waitingForConfirmation") }
+            }
+        } actions: {
+            registrationButton
+            Button("あとで登録する", action: dismissWithAnimation).font(.subheadline.weight(.semibold))
+                .foregroundStyle(SlimeLoadingTheme.subInk)
+                .frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("onboarding.skipNameRegistration")
+        }
+    }
+
     var body: some View {
+        Group {
+            if isInitialRegistration { parityInitialName }
+            else {
         GeometryReader { geometry in
             ZStack {
                 // 背景オーバーレイ
@@ -103,7 +134,7 @@ struct ChangeNameView: View {
                                                     .foregroundColor(.white)
                                             }
                                         }
-                                        .disabled(isSaving)
+                                        .disabled(isClosing)
                                         .accessibilityLabel("名前登録を閉じる")
                                         .padding(.trailing, 16)
                                         .padding(.top, 12)
@@ -160,7 +191,7 @@ struct ChangeNameView: View {
 
                                     TextField("例: 簿記太郎", text: $userName)
                                         .accessibilityIdentifier("nameRegistration.name")
-                                        .disabled(isSaving)
+                                        .disabled(nameSave.isAwaitingCompletion || isClosing || didSave)
                                         .textInputAutocapitalization(.never)
                                         .autocorrectionDisabled()
                                         .font(.system(size: 16, weight: .medium))
@@ -214,68 +245,25 @@ struct ChangeNameView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
 
-                            // 登録ボタン
-                            Button(action: {
-                                generateHapticFeedback()
-                                isSaving = true
-
-                                let name = trimmedUserName
-                                let completion: (Bool) -> Void = { success in
-                                    DispatchQueue.main.async {
-                                        isSaving = false
-                                        didSave = success
-                                        showAlert = true
-                                    }
-                                }
-                                if let saveName {
-                                    saveName(name, completion)
-                                } else {
-                                    authManager.updateUserName(userName: name, completion: completion)
-                                }
-                            }) {
-                                HStack(spacing: 10) {
-                                    if isSaving {
-                                        ProgressView()
-                                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                            .scaleEffect(0.9)
-                                    } else {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .font(.system(size: 18, weight: .semibold))
-                                    }
-
-                                    Text(isSaving ? "登録中..." : "登録する")
-                                        .font(.system(size: 16, weight: .bold))
-                                }
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 52)
-                                .background(
-                                    Group {
-                                        if isRegistrationDisabled {
-                                            Color.gray.opacity(0.4)
-                                        } else {
-                                            primaryGradient
-                                        }
-                                    }
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .shadow(
-                                    color: isRegistrationDisabled ? .clear : Color.blue.opacity(0.3),
-                                    radius: 12,
-                                    x: 0,
-                                    y: 6
-                                )
+                            if nameSave.status == .awaitingConfirmation {
+                                Text(isInitialRegistration
+                                     ? "登録の確認に時間がかかっています。「あとで登録する」で学習を続けられます。通信が戻ると登録が完了する場合があります。"
+                                     : "登録の確認に時間がかかっています。画面を閉じて学習を続けられます。通信が戻ると登録が完了する場合があります。")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("nameRegistration.waitingForConfirmation")
                             }
-                            .disabled(isRegistrationDisabled)
-                            .accessibilityIdentifier("nameRegistration.save")
-                            .scaleEffect(trimmedUserName.isEmpty ? 1.0 : 1.0)
-                            .animation(.spring(response: 0.3), value: trimmedUserName.isEmpty)
+
+                            // 登録ボタン
+                            registrationButton
 
                             if isInitialRegistration {
                                 Button("あとで登録する", action: dismissWithAnimation)
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity, minHeight: 44)
-                                    .disabled(isSaving)
+                                    .disabled(isClosing)
                                     .accessibilityIdentifier("onboarding.skipNameRegistration")
                             }
                         }
@@ -296,13 +284,15 @@ struct ChangeNameView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+            }
+        }
         .alert(isPresented: $showAlert) {
             Alert(
                 title: Text(didSave ? "完了" : "登録できませんでした"),
                 message: Text(didSave ? "名前が登録されました" : "通信状態を確認して、もう一度お試しください。"),
                 dismissButton: .default(Text("OK")) {
                     guard didSave else { return }
-                    onNameSaved?(trimmedUserName)
+                    onNameSaved?(nameSave.submittedName ?? trimmedUserName)
                     if !isReturnBtn {
                         authManager.updateTutorialNum(userId: authManager.currentUserId ?? "", tutorialNum: 1) { success in
                             tutorialNum = 1
@@ -316,13 +306,99 @@ struct ChangeNameView: View {
         }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                guard isPresented, !isClosing else { return }
                 appearAnimation = true
             }
         }
+        .task(id: nameSave.requestID) {
+            guard let requestID = nameSave.requestID else { return }
+            do {
+                try await Task.sleep(nanoseconds: NameRegistrationSaveState.confirmationTimeoutNanoseconds)
+            } catch {
+                return
+            }
+            guard isPresented, !isClosing else { return }
+            nameSave.timeOut(requestID: requestID)
+        }
+        .onDisappear {
+            nameSave.invalidate()
+        }
+    }
+
+    private var registrationButton: some View {
+        Button(action: {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            guard !isClosing, isPresented,
+                  registrationUnavailableMessage == nil,
+                  let requestID = nameSave.begin(name: trimmedUserName) else { return }
+            generateHapticFeedback()
+
+            let name = nameSave.submittedName ?? trimmedUserName
+            let requestUserID = authManager.currentUserId
+            let completion: (Bool) -> Void = { success in
+                DispatchQueue.main.async {
+                    guard isPresented, !isClosing,
+                          authManager.currentUserId == requestUserID,
+                          nameSave.finish(requestID: requestID, success: success) else { return }
+                    didSave = success
+                    showAlert = true
+                }
+            }
+            if let saveName {
+                saveName(name, completion)
+            } else {
+                authManager.questRegisterName(name, completion: completion)
+            }
+        }) {
+            HStack(spacing: 10) {
+                if isSaving {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                        .scaleEffect(0.9)
+                } else {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                }
+
+                Text(isSaving ? "登録中..." : (nameSave.isAwaitingCompletion ? "登録の確認待ち" : "登録する"))
+                    .font(.system(size: 16, weight: .bold))
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(
+                Group {
+                    if trimmedUserName.isEmpty {
+                        Color.gray.opacity(0.4)
+                    } else if isInitialRegistration {
+                        SlimeLoadingTheme.button
+                    } else {
+                        primaryGradient
+                    }
+                }
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .shadow(
+                color: trimmedUserName.isEmpty ? .clear : (isInitialRegistration ? SlimeLoadingTheme.button : Color.blue).opacity(0.3),
+                radius: 12,
+                x: 0,
+                y: 6
+            )
+        }
+        .disabled(trimmedUserName.isEmpty || nameSave.isAwaitingCompletion || didSave
+                  || isClosing || registrationUnavailableMessage != nil)
+        .accessibilityIdentifier("nameRegistration.save")
+        .scaleEffect(trimmedUserName.isEmpty ? 1.0 : 1.0)
+        .animation(.spring(response: 0.3), value: trimmedUserName.isEmpty)
     }
 
     private func dismissWithAnimation() {
-        guard !isSaving else { return }
+        guard !isClosing else { return }
+        isClosing = true
+        nameSave.invalidate()
+        showAlert = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                        to: nil, from: nil, for: nil)
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             appearAnimation = false
         }

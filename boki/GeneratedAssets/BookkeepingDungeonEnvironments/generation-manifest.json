@@ -1,0 +1,58 @@
+{
+  "areas" : {
+    "53...101" : "ledger",
+    "102...150" : "vault"
+  },
+  "assets" : [
+    {
+      "assetName" : "背景2ダンジョン",
+      "key" : "ledger-background",
+      "path" : "Assets.xcassets/ダンジョン系/背景2ダンジョン.imageset/名称未設定のデザイン - 2024-11-24T225635.267.png",
+      "source" : "sources/ledger-background.png"
+    },
+    {
+      "assetName" : "ダンジョン背景2",
+      "key" : "ledger-background",
+      "path" : "Assets.xcassets/ダンジョン系/ダンジョン背景2.imageset/11.png",
+      "source" : "sources/ledger-background.png"
+    },
+    {
+      "assetName" : "背景3ダンジョン",
+      "key" : "vault-background",
+      "path" : "Assets.xcassets/ダンジョン系/背景3ダンジョン.imageset/背景3ダンジョン.png",
+      "source" : "sources/vault-background.png"
+    },
+    {
+      "assetName" : "ダンジョン背景3",
+      "key" : "vault-background",
+      "path" : "Assets.xcassets/ダンジョン系/ダンジョン背景3.imageset/12.png",
+      "source" : "sources/vault-background.png"
+    },
+    {
+      "assetName" : "足場2",
+      "key" : "ledger-platform",
+      "path" : "Assets.xcassets/ダンジョン系/足場2.imageset/足場2.png",
+      "source" : "sources/ledger-platform.png"
+    },
+    {
+      "assetName" : "ボス足場2",
+      "key" : "ledger-boss-platform",
+      "path" : "Assets.xcassets/ダンジョン系/ボス足場2.imageset/名称未設定のデザイン - 2024-12-31T234518.261.png",
+      "source" : "sources/ledger-boss-platform.png"
+    },
+    {
+      "assetName" : "足場3",
+      "key" : "vault-platform",
+      "path" : "Assets.xcassets/足場3.imageset/名称未設定のデザイン - 2024-12-21T002600.752.png",
+      "source" : "sources/vault-platform.png"
+    },
+    {
+      "assetName" : "ボス足場3",
+      "key" : "vault-boss-platform",
+      "path" : "Assets.xcassets/ダンジョン系/ボス足場3.imageset/名称未設定のデザイン - 2024-12-31T234057.058.png",
+      "source" : "sources/vault-boss-platform.png"
+    }
+  ],
+  "date" : "2026-10-30",
+  "tool" : "built-in image_gen"
+}

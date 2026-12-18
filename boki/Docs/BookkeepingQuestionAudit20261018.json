@@ -1,0 +1,1714 @@
+{
+  "reviewDate": "2026-10-18",
+  "scope": {
+    "courses": 21,
+    "documentedQuestionCount": 4487,
+    "actualReachableQuestionCount": 4379,
+    "missingIntegrationQuestions": 108,
+    "structuralCheck": "All 4379 questions in the extracted active course arrays; optional IDs checked only when present.",
+    "contentCheck": "Targeted semantic review of the 142 legacy practical-foundation and 61 legacy practical-tax questions, detected cross-category candidates, and selected accounting cases. Not an independent re-solution of every question.",
+    "sourceLiteralArithmeticQuestionCount": 4319,
+    "generatedSwiftJSONValidation": "PASS: 21 categories / 2100 questions; actual QuizQuestion compilation, source JSON equality, ID uniqueness, answer positions and Codable round trip."
+  },
+  "contentFindings": [
+    {
+      "id": "Q01",
+      "priority": 1,
+      "title": "正解番号と解説が食い違う",
+      "detail": "収益を問う問題で仕入高・支払利息、資産売却益を問う問題で費用を正解にするなど、22問で解説が指す答えと採点対象が異なる。JSONには解説と内容を照合した修正候補を記載した。特別償却の対象は制度を特定し、監査役の職務は業務監査も含むことを補うとより正確になる。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人税の課税所得に含まれる収益項目は次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "交際費",
+            "減価償却費"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人税の課税所得に含まれる収益項目です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 200,
+          "selectedAnswer": "仕入高",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "売上高"
+        },
+        {
+          "id": null,
+          "question": "法人が受け取る収益のうち、営業外収益に該当するものは次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "受取利息",
+            "仕入高",
+            "給料"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "受取利息は営業外収益に該当します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 255,
+          "selectedAnswer": "仕入高",
+          "suggestedIndex": 1,
+          "suggestedAnswer": "受取利息"
+        },
+        {
+          "id": null,
+          "question": "法人が所有する土地の取得価額に含まれる費用は次のうちどれですか？",
+          "choices": [
+            "購入代金",
+            "固定資産税",
+            "土地の使用料",
+            "土地の維持費"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "土地の購入代金は取得価額に含まれますが、固定資産税や使用料、維持費は含まれません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 343,
+          "selectedAnswer": "固定資産税",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "購入代金"
+        },
+        {
+          "id": null,
+          "question": "会社法に基づき、株式会社の設立時に必要な書類は次のうちどれですか？",
+          "choices": [
+            "株主総会議事録",
+            "定款",
+            "取締役会議事録",
+            "監査役会議事録"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "株式会社の設立時には定款が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 431,
+          "selectedAnswer": "取締役会議事録",
+          "suggestedIndex": 1,
+          "suggestedAnswer": "定款"
+        },
+        {
+          "id": null,
+          "question": "法人税の確定申告書に添付する必要がある書類は次のうちどれですか？",
+          "choices": [
+            "定款",
+            "決算書",
+            "株主名簿",
+            "取締役会議事録"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人税の確定申告書には決算書を添付する必要があります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 486,
+          "selectedAnswer": "株主名簿",
+          "suggestedIndex": 1,
+          "suggestedAnswer": "決算書"
+        },
+        {
+          "id": null,
+          "question": "法人が決算時に行う「前払費用」とは何ですか？",
+          "choices": [
+            "当期に支払ったが、次期の費用となるもの",
+            "当期に支払ったが、前期の費用となるもの",
+            "次期に支払う予定の費用",
+            "当期に受け取る予定の収益"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "前払費用とは、当期に支払ったが次期の費用となるものです。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 541,
+          "selectedAnswer": "当期に支払ったが、前期の費用となるもの",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "当期に支払ったが、次期の費用となるもの"
+        },
+        {
+          "id": null,
+          "question": "会社法に基づき、監査役の主な職務は次のうちどれですか？",
+          "choices": [
+            "会計監査",
+            "経営計画の策定",
+            "株主総会の運営",
+            "取締役会の招集"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "監査役の主な職務は会計監査です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 563,
+          "selectedAnswer": "経営計画の策定",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "会計監査"
+        },
+        {
+          "id": null,
+          "question": "法人が資産を売却した場合、その売却益はどのように計上されますか？",
+          "choices": [
+            "収益",
+            "費用",
+            "負債",
+            "資本"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "資産の売却益は収益として計上されます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 585,
+          "selectedAnswer": "費用",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "収益"
+        },
+        {
+          "id": null,
+          "question": "法人税の確定申告書に添付が必要な書類は次のうちどれですか？",
+          "choices": [
+            "定款",
+            "決算書",
+            "株主総会議事録",
+            "取締役会議事録"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人税の確定申告書には決算書を添付する必要があります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 673,
+          "selectedAnswer": "株主総会議事録",
+          "suggestedIndex": 1,
+          "suggestedAnswer": "決算書"
+        },
+        {
+          "id": null,
+          "question": "会社法に基づき、監査役の任期は通常何年ですか？",
+          "choices": [
+            "1年",
+            "2年",
+            "4年",
+            "6年"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "会社法に基づき、監査役の任期は通常4年です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 860,
+          "selectedAnswer": "6年",
+          "suggestedIndex": 2,
+          "suggestedAnswer": "4年"
+        },
+        {
+          "id": null,
+          "question": "法人が支払うべき税金のうち、国税に該当するものは次のうちどれですか？",
+          "choices": [
+            "法人税",
+            "地方税",
+            "固定資産税",
+            "事業税"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税は国税です。他は地方税です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 904,
+          "selectedAnswer": "地方税",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "法人税"
+        },
+        {
+          "id": null,
+          "question": "次のうち、法人が受け取る収益として計上されるものはどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "未払費用",
+            "支払利息"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人が受け取る収益として計上されます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 948,
+          "selectedAnswer": "仕入高",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "売上高"
+        },
+        {
+          "id": null,
+          "question": "会社法に基づき、監査役の職務として正しいものは次のうちどれですか？",
+          "choices": [
+            "株主総会の運営",
+            "会社の経営計画の策定",
+            "会計監査",
+            "従業員の労務管理"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "監査役の主な職務は会計監査です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 981,
+          "selectedAnswer": "従業員の労務管理",
+          "suggestedIndex": 2,
+          "suggestedAnswer": "会計監査"
+        },
+        {
+          "id": null,
+          "question": "法人が資産を購入する場合、その購入費用を分割して費用計上する方法を何と呼びますか？",
+          "choices": [
+            "減価償却",
+            "繰延資産",
+            "繰延負債",
+            "資産計上"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "資産購入費用を分割して費用計上する方法は「減価償却」と呼ばれます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1047,
+          "selectedAnswer": "繰延資産",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "減価償却"
+        },
+        {
+          "id": null,
+          "question": "次のうち、法人が受け取る収益として計上されるものはどれですか？",
+          "choices": [
+            "売上高",
+            "支払利息",
+            "仕入高",
+            "未払費用"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人が受け取る収益として計上されます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1168,
+          "selectedAnswer": "支払利息",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "売上高"
+        },
+        {
+          "id": null,
+          "question": "法人が所有する土地を売却した場合、その売却損益の計上方法として正しいものはどれですか？",
+          "choices": [
+            "売却益は収益、売却損は費用として計上する",
+            "売却益は純資産、売却損は負債として計上する",
+            "売却益も売却損も収益として計上する",
+            "売却益も売却損も費用として計上する"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人が所有する土地を売却した場合、売却益は収益、売却損は費用として計上します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1212,
+          "selectedAnswer": "売却益は純資産、売却損は負債として計上する",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "売却益は収益、売却損は費用として計上する"
+        },
+        {
+          "id": null,
+          "question": "法人が資産を購入した場合、その購入費用を分割して費用計上する方法を何と呼びますか？",
+          "choices": [
+            "減価償却",
+            "繰延資産",
+            "繰延負債",
+            "資産計上"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "資産購入費用を分割して費用計上する方法は「減価償却」と呼ばれます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1256,
+          "selectedAnswer": "繰延資産",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "減価償却"
+        },
+        {
+          "id": null,
+          "question": "法人が資産を売却した場合、その売却益の計上方法として正しいものはどれですか？",
+          "choices": [
+            "収益に計上する",
+            "費用に計上する",
+            "負債に計上する",
+            "純資産に計上する"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人が資産を売却した場合、その売却益は収益に計上されます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1267,
+          "selectedAnswer": "費用に計上する",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "収益に計上する"
+        },
+        {
+          "id": null,
+          "question": "法人が資産を売却した場合、その売却益の扱いとして正しいものはどれですか？",
+          "choices": [
+            "収益に計上する",
+            "費用に計上する",
+            "負債に計上する",
+            "純資産に計上する"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人が資産を売却した場合、その売却益は収益に計上されます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1278,
+          "selectedAnswer": "費用に計上する",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "収益に計上する"
+        },
+        {
+          "id": null,
+          "question": "次のうち、法人の設立時に必要となる書類はどれですか？",
+          "choices": [
+            "定款",
+            "事業計画書",
+            "株主総会議事録",
+            "決算書"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人の設立時には定款が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1311,
+          "selectedAnswer": "事業計画書",
+          "suggestedIndex": 0,
+          "suggestedAnswer": "定款"
+        },
+        {
+          "id": null,
+          "question": "損益計算書において、営業外費用に該当する項目はどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "支払利息",
+            "減価償却費"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "支払利息は営業外費用に該当し、本業以外の費用として計上されます。",
+          "file": "Quiz/QuizList/QuizInfoTechnologyListView.swift",
+          "line": 370,
+          "selectedAnswer": "減価償却費",
+          "suggestedIndex": 2,
+          "suggestedAnswer": "支払利息"
+        },
+        {
+          "id": null,
+          "question": "租税特別措置法に基づく中小企業の特別償却の対象となる資産はどれですか？",
+          "choices": [
+            "土地",
+            "建物",
+            "機械装置",
+            "有価証券"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "租税特別措置法に基づく中小企業の特別償却の対象となるのは機械装置です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 322,
+          "selectedAnswer": "有価証券",
+          "suggestedIndex": 2,
+          "suggestedAnswer": "機械装置"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q02",
+      "priority": 1,
+      "title": "見越計上の説明が逆で正解がない",
+      "detail": "費用の見越し2問と収益の見越し1問が、翌期の費用・収益を当期へ前倒しすると説明している。見越計上は当期に発生済みの未払い費用・未収収益を当期に計上する処理。全選択肢がこの定義に合わず、正解番号だけでは修復できない。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人が決算時に行う「費用の見越計上」とは何ですか？",
+          "choices": [
+            "次期に発生する費用を見越して計上すること",
+            "前期に発生した費用を計上すること",
+            "当期に発生した費用を次期に計上すること",
+            "当期に発生する費用を前払いすること"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "費用の見越計上とは、次期に発生する費用を見越して当期に計上することです。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 750,
+          "selectedAnswer": "前期に発生した費用を計上すること"
+        },
+        {
+          "id": null,
+          "question": "法人の決算時に行う「費用の見越計上」とは何ですか？",
+          "choices": [
+            "次期に発生する費用を見越して計上すること",
+            "前期に発生した費用を計上すること",
+            "当期に発生した費用を次期に計上すること",
+            "当期に発生する費用を前払いすること"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "費用の見越計上とは、次期に発生する費用を見越して当期に計上することです。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1146,
+          "selectedAnswer": "前期に発生した費用を計上すること"
+        },
+        {
+          "id": null,
+          "question": "次のうち、法人が決算時に行う「収益の見越計上」とは何ですか？",
+          "choices": [
+            "次期に発生する収益を見越して計上すること",
+            "前期に発生した収益を計上すること",
+            "当期に発生した収益を次期に計上すること",
+            "当期に発生する収益を前払いすること"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "収益の見越計上とは、次期に発生する収益を見越して当期に計上することです。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1179,
+          "selectedAnswer": "前期に発生した収益を計上すること"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q03",
+      "priority": 1,
+      "title": "法人税の確定申告と納付の期限が誤っている",
+      "detail": "原則は事業年度終了の日の翌日から2か月以内。3か月を正解にしている。税務実務の641行の問題は2か月という選択肢自体がない。延長の有無を明示し、正解・解説・選択肢をそろえる。",
+      "sources": [
+        {
+          "title": "法人税の申告期限",
+          "url": "https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/shinkoku/01.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人税の申告期限は通常、事業年度終了後何ヶ月以内ですか？",
+          "choices": [
+            "1ヶ月",
+            "2ヶ月",
+            "3ヶ月",
+            "4ヶ月"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人税の申告期限は通常、事業年度終了後2ヶ月以内です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 57,
+          "selectedAnswer": "3ヶ月"
+        },
+        {
+          "id": null,
+          "question": "法人税の申告期限は通常、事業年度終了後何ヶ月以内ですか？",
+          "choices": [
+            "2ヶ月",
+            "3ヶ月",
+            "4ヶ月",
+            "6ヶ月"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税の申告期限は通常、事業年度終了後2ヶ月以内です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1432,
+          "selectedAnswer": "3ヶ月"
+        },
+        {
+          "id": null,
+          "question": "法人税の納付期限は事業年度終了後何ヶ月以内ですか？",
+          "choices": [
+            "2ヶ月",
+            "3ヶ月",
+            "4ヶ月",
+            "6ヶ月"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税の納付期限は事業年度終了後3ヶ月以内です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1498,
+          "selectedAnswer": "3ヶ月"
+        },
+        {
+          "id": null,
+          "question": "法人税の確定申告書の提出期限は、通常事業年度終了後何ヶ月以内ですか？",
+          "choices": [
+            "1ヶ月以内",
+            "2ヶ月以内",
+            "3ヶ月以内",
+            "4ヶ月以内"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人税の確定申告書の提出期限は、通常事業年度終了後3ヶ月以内です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 355,
+          "selectedAnswer": "3ヶ月以内"
+        },
+        {
+          "id": null,
+          "question": "法人税の申告期限は通常、事業年度終了後何ヶ月以内ですか？",
+          "choices": [
+            "1ヶ月以内",
+            "3ヶ月以内",
+            "4ヶ月以内",
+            "6ヶ月以内"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税の申告期限は通常、事業年度終了後3ヶ月以内です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 641,
+          "selectedAnswer": "3ヶ月以内"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q04",
+      "priority": 1,
+      "title": "法人の消費税の納付期限が誤っている",
+      "detail": "正解は4か月、解説は3か月になっている。期限延長のない法人の原則は課税期間終了の日の翌日から2か月以内。法人であることと延長なしの条件を明記する。",
+      "sources": [
+        {
+          "title": "消費税の申告と納税",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6601.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "消費税の納付期限は通常、事業年度終了後何ヶ月以内ですか？",
+          "choices": [
+            "1ヶ月",
+            "2ヶ月",
+            "3ヶ月",
+            "4ヶ月"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "消費税の納付期限は通常、事業年度終了後3ヶ月以内です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 189,
+          "selectedAnswer": "4ヶ月"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q05",
+      "priority": 1,
+      "title": "中間申告の期限と要否の基準が誤っている",
+      "detail": "申告期限は事業年度開始後6か月経過から2か月以内。6か月以内・9か月後という登録答えは誤りで、選択肢も再作成が必要。要否を法人税額100万円以上とする設問も誤りで、通常の12か月決算法人では前期確定税額20万円超が基準となる。例外や前期月数を明示する。",
+      "sources": [
+        {
+          "title": "法人税の申告期限",
+          "url": "https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/shinkoku/01.htm"
+        },
+        {
+          "title": "中間申告の基準",
+          "url": "https://www.nta.go.jp/publication/pamph/hojin/aramashi2024/pdf/01.pdf"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人税の中間申告は通常、事業年度の何ヶ月後に行う必要がありますか？",
+          "choices": [
+            "3ヶ月後",
+            "6ヶ月後",
+            "9ヶ月後",
+            "12ヶ月後"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人税の中間申告は通常、事業年度の6ヶ月後に行う必要があります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 519,
+          "selectedAnswer": "9ヶ月後"
+        },
+        {
+          "id": null,
+          "question": "法人税の中間申告は通常、事業年度開始後何ヶ月以内に行いますか？",
+          "choices": [
+            "3ヶ月以内",
+            "6ヶ月以内",
+            "9ヶ月以内",
+            "12ヶ月以内"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税の中間申告は通常、事業年度開始後6ヶ月以内に行います。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 91,
+          "selectedAnswer": "6ヶ月以内"
+        },
+        {
+          "id": null,
+          "question": "法人税の中間申告が必要となる条件は次のうちどれですか？",
+          "choices": [
+            "資本金が1億円以上",
+            "年間売上高が10億円以上",
+            "法人税額が10万円以上",
+            "法人税額が100万円以上"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "法人税額が100万円以上の場合、中間申告が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 475,
+          "selectedAnswer": "法人税額が100万円以上"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q06",
+      "priority": 1,
+      "title": "簡易課税の上限を1億円としている",
+      "detail": "正しくは基準期間の課税売上高5,000万円以下。年商という当期売上にも読める表現と、低い上限を並べた選択肢も曖昧なので、「基準期間の課税売上高の上限」を問う形に改める。",
+      "sources": [
+        {
+          "title": "簡易課税制度",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6505.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "消費税の簡易課税制度を利用するための要件として正しいものはどれですか？",
+          "choices": [
+            "年商が3,000万円以下の事業者",
+            "年商が5,000万円以下の事業者",
+            "年商が1億円以下の事業者",
+            "年商が2億円以下の事業者"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "消費税の簡易課税制度を利用するためには、年商が1億円以下の事業者であることが要件です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 135,
+          "selectedAnswer": "年商が1億円以下の事業者"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q07",
+      "priority": 1,
+      "title": "青色申告承認申請の期限が誤っている",
+      "detail": "翌年1月31日という正解・解説は誤り。原則は青色申告をしようとする年の3月15日、新規開業が1月16日以後なら開業から2か月以内。両問とも原則の期限に合う選択肢がなく、申請と翌年の確定申告を区別して作り直す。",
+      "sources": [
+        {
+          "title": "青色申告制度",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "個人事業主が青色申告を行うために必要な申請書の提出期限はいつですか？",
+          "choices": [
+            "所得が発生した年の12月31日まで",
+            "所得が発生した年の翌年3月15日まで",
+            "所得が発生した年の翌年1月31日まで",
+            "所得が発生した年の3月31日まで"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "青色申告承認申請書の提出期限は、所得が発生した年の翌年1月31日までです。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 421,
+          "selectedAnswer": "所得が発生した年の翌年1月31日まで"
+        },
+        {
+          "id": null,
+          "question": "所得税の青色申告承認申請書の提出期限はいつですか？",
+          "choices": [
+            "所得が発生した年の12月31日まで",
+            "所得が発生した年の翌年3月15日まで",
+            "所得が発生した年の翌年1月31日まで",
+            "所得が発生した年の3月31日まで"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "所得税の青色申告承認申請書の提出期限は、所得が発生した年の翌年1月31日までです。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 553,
+          "selectedAnswer": "所得が発生した年の翌年1月31日まで"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q08",
+      "priority": 1,
+      "title": "後入先出法を現在認められる方法としている",
+      "detail": "移動平均法・先入先出法・後入先出法を並べて「すべて正しい」としている。現行の日本基準の棚卸資産評価方法に後入先出法は含まれない。税務の問題も現行法の方法に合わせて再構成する。残る選択肢には複数の正しい方法があるので、単純に正解番号を移してはならない。",
+      "sources": [
+        {
+          "title": "棚卸資産会計基準",
+          "url": "https://www.asb-j.jp/jp/accounting_standards_system/details.html?topics_id=24"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "期末における棚卸資産の評価方法として適切なものはどれですか？",
+          "choices": [
+            "移動平均法",
+            "後入先出法",
+            "先入先出法",
+            "すべて正しい"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "棚卸資産の評価方法には、移動平均法、後入先出法、先入先出法などがあり、すべて適切です。",
+          "file": "Quiz/QuizList/QuizInfoBasicListView.swift",
+          "line": 821,
+          "selectedAnswer": "すべて正しい"
+        },
+        {
+          "id": null,
+          "question": "税務上、棚卸資産の評価方法として認められているのはどれですか？",
+          "choices": [
+            "先入先出法",
+            "後入先出法",
+            "平均原価法",
+            "全ての方法が認められる"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "税務上、棚卸資産の評価方法として先入先出法、後入先出法、平均原価法が認められています。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 102,
+          "selectedAnswer": "全ての方法が認められる"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q09",
+      "priority": 1,
+      "title": "仕入控除税額と納付税額を混同している",
+      "detail": "仕入控除税額を問うのに、売上税額から仕入税額を差し引く納付税額の式を正解としている。問う対象を区別し、税抜額・単一税率・全額控除可能などの条件を明示する。",
+      "sources": [
+        {
+          "title": "課税売上げと課税仕入れ",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6355.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "消費税の仕入控除税額の計算方法として正しいものは次のうちどれですか？",
+          "choices": [
+            "課税売上高 - 課税仕入高",
+            "課税売上高 × 消費税率",
+            "課税仕入高 × 消費税率",
+            "課税売上高 × 消費税率 - 課税仕入高 × 消費税率"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "消費税の仕入控除税額は、課税売上高に消費税率を掛けた額から課税仕入高に消費税率を掛けた額を差し引いて計算します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 222,
+          "selectedAnswer": "課税売上高 × 消費税率 - 課税仕入高 × 消費税率"
+        },
+        {
+          "id": null,
+          "question": "法人が支払う消費税の仕入控除税額の計算方法は次のうちどれですか？",
+          "choices": [
+            "課税売上高 × 消費税率",
+            "課税仕入高 × 消費税率",
+            "課税売上高 - 課税仕入高",
+            "課税売上高 × 消費税率 - 課税仕入高 × 消費税率"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "消費税の仕入控除税額は、課税売上高に消費税率を掛けた額から、課税仕入高に消費税率を掛けた額を差し引いて計算します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 409,
+          "selectedAnswer": "課税売上高 × 消費税率 - 課税仕入高 × 消費税率"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q10",
+      "priority": 1,
+      "title": "輸出免税と課税売上高の扱いが誤っている",
+      "detail": "輸出取引を5%としている926行は誤り。また1113行の解説は輸出取引を課税売上高から控除するとしているが、課税売上高には輸出免税売上も含む。後者は解説に合わせて正解番号を変えると誤知識を残すため、設問全体を修正する。",
+      "sources": [
+        {
+          "title": "輸出取引の免税",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6551.htm"
+        },
+        {
+          "title": "課税売上高の定義",
+          "url": "https://www.e-tax.nta.go.jp/toiawase/qa/e-taxsp_invoice/28.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "消費税の計算において、輸出取引に適用される税率は次のうちどれですか？",
+          "choices": [
+            "0%",
+            "5%",
+            "8%",
+            "10%"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "輸出取引には0%の消費税率が適用され、免税となります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 926,
+          "selectedAnswer": "5%"
+        },
+        {
+          "id": null,
+          "question": "消費税の計算において、課税売上高から控除されるものは次のうちどれですか？",
+          "choices": [
+            "仕入高",
+            "減価償却費",
+            "輸出取引",
+            "交際費"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "輸出取引は消費税の課税売上高から控除されます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1113,
+          "selectedAnswer": "交際費"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q11",
+      "priority": 1,
+      "title": "欠損金の繰越期間が旧制度のまま",
+      "detail": "通常9年とし、10年の選択肢がない。2018年4月1日以後開始事業年度に生じた欠損金は10年、それより前は9年。発生事業年度と青色申告等の条件を明記する。",
+      "sources": [
+        {
+          "title": "欠損金の繰越控除",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5762.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人税の確定申告において、繰越欠損金を使用できる期間は次のうちどれですか？",
+          "choices": [
+            "3年",
+            "5年",
+            "7年",
+            "9年"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "繰越欠損金は通常、9年間使用することができます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 970,
+          "selectedAnswer": "9年"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q12",
+      "priority": 1,
+      "title": "通常の取締役解任を特別決議としている",
+      "detail": "通常の取締役の解任は会社法339条・341条による決議であり、一般に普通決議。監査等委員である取締役等の特例を区別せず、一律に特別決議とする正解・解説は誤り。対象となる取締役の条件を明示する。",
+      "sources": [
+        {
+          "title": "会社法",
+          "url": "https://laws.e-gov.go.jp/law/417AC0000000086"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "会社法に基づき、取締役の解任にはどの決議が必要ですか？",
+          "choices": [
+            "取締役会の普通決議",
+            "取締役会の特別決議",
+            "株主総会の普通決議",
+            "株主総会の特別決議"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "取締役の解任には株主総会の特別決議が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 310,
+          "selectedAnswer": "株主総会の特別決議"
+        },
+        {
+          "id": null,
+          "question": "会社法に基づく「取締役の解任」に必要な決議は次のうちどれですか？",
+          "choices": [
+            "取締役会の普通決議",
+            "取締役会の特別決議",
+            "株主総会の普通決議",
+            "株主総会の特別決議"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "取締役の解任には株主総会の特別決議が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 761,
+          "selectedAnswer": "株主総会の特別決議"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q13",
+      "priority": 1,
+      "title": "代表取締役の住所を登記不要としている",
+      "detail": "会社法911条3項14号は代表取締役の氏名及び住所を登記事項としている。住所非表示の制度と登記義務の有無は別。現在の選択肢は通常いずれも登記が必要な事項で、正答となる選択肢から作り直す。",
+      "sources": [
+        {
+          "title": "会社法",
+          "url": "https://laws.e-gov.go.jp/law/417AC0000000086"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "次のうち、法務に関する登記で必須ではないものはどれですか？",
+          "choices": [
+            "本店所在地の登記",
+            "代表取締役の住所の登記",
+            "資本金の登記",
+            "役員の氏名の登記"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "代表取締役の住所の登記は必須ではありませんが、他の選択肢は登記が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1509,
+          "selectedAnswer": "代表取締役の住所の登記"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q14",
+      "priority": 2,
+      "title": "単一正解になっていない問題がある",
+      "detail": "決算処理607行は前受・前払・見越し・未払いがいずれも条件により必要。補助元帳479行では売掛金元帳と買掛金元帳がともに該当し、現金出納帳は補助記入帳なので「すべて正しい」は誤り。添付不要1344行では納税証明書だけでなく法人税納付書も通常の申告書添付書類ではない。各問とも選択肢を組み直す。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人が決算時に行うべき仕訳処理として正しいものは次のうちどれですか？",
+          "choices": [
+            "収益の前受処理",
+            "費用の前払処理",
+            "収益の見越処理",
+            "費用の未払処理"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "法人は決算時に費用の未払処理を行う必要があります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 607,
+          "selectedAnswer": "費用の未払処理"
+        },
+        {
+          "id": null,
+          "question": "補助元帳に該当する帳簿はどれですか？",
+          "choices": [
+            "現金出納帳",
+            "売掛金元帳",
+            "買掛金元帳",
+            "すべて正しい"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "補助元帳には、現金出納帳、売掛金元帳、買掛金元帳など、主要簿の内容を補完するための詳細な記録が含まれます。",
+          "file": "Quiz/QuizList/QuizAppliedStrategyListView.swift",
+          "line": 479,
+          "selectedAnswer": "すべて正しい"
+        },
+        {
+          "id": null,
+          "question": "次のうち、法人税の申告書に添付する必要がない書類はどれですか？",
+          "choices": [
+            "貸借対照表",
+            "損益計算書",
+            "法人税納付書",
+            "納税証明書"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "法人税の申告書には納税証明書を添付する必要はありません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1344,
+          "selectedAnswer": "納税証明書"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q15",
+      "priority": 1,
+      "title": "損金算入の条件がなく罰金を正解にする問題もある",
+      "detail": "288行・618行では罰金を損金算入できるものとして採点する。寄附金・交際費は法人の区分や限度額等によって扱いが変わり、減価償却費や租税公課にも条件がある。寄附金を単に選び直す修正では一意にならないため、「限度超過額」「適法な給与」「法人税本税」など具体的に限定する。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人税の計算において、損金算入できないものは次のうちどれですか？",
+          "choices": [
+            "交際費",
+            "寄附金",
+            "減価償却費",
+            "租税公課"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "寄附金は一定の限度額を超えると損金算入できません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 79,
+          "selectedAnswer": "減価償却費"
+        },
+        {
+          "id": null,
+          "question": "法人税の計算において、損金算入できるものは次のうちどれですか？",
+          "choices": [
+            "交際費",
+            "寄附金",
+            "給与",
+            "罰金"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "給与は法人税の計算において損金算入できます。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 288,
+          "selectedAnswer": "罰金"
+        },
+        {
+          "id": null,
+          "question": "法人税の課税所得を計算する際に、損金算入できるものは次のうちどれですか？",
+          "choices": [
+            "交際費",
+            "寄附金",
+            "給与",
+            "罰金"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "給与は法人税の課税所得を計算する際に損金算入できます。罰金や寄附金は損金算入できません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 618,
+          "selectedAnswer": "罰金"
+        },
+        {
+          "id": null,
+          "question": "法人が支払う法人税の計算において、損金算入できないものは次のうちどれですか？",
+          "choices": [
+            "交際費",
+            "寄附金",
+            "減価償却費",
+            "租税公課"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "寄附金は一定の限度額を超えると損金算入できません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 893,
+          "selectedAnswer": "減価償却費"
+        },
+        {
+          "id": null,
+          "question": "法人が税務上の損金として認められない経費は次のうちどれですか？",
+          "choices": [
+            "給与",
+            "減価償却費",
+            "寄附金",
+            "交際費"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "寄附金は一定の限度額を超えると税務上の損金として認められません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1157,
+          "selectedAnswer": "交際費"
+        },
+        {
+          "id": null,
+          "question": "法人税の計算において、損金として認められないものはどれですか？",
+          "choices": [
+            "減価償却費",
+            "交際費",
+            "寄附金",
+            "租税公課"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "寄附金は一定の限度額を超えると損金として認められません。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 1300,
+          "selectedAnswer": "租税公課"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q16",
+      "priority": 1,
+      "title": "初年度に取得価額の半分を費用化すると採点する",
+      "detail": "4問で「取得価額の半分を初年度に費用として計上する」を正解にしている。指定のない一般的な減価償却方法として成立しない。資産の種類・取得日・償却方法等を指定し、定額法と定率法の計算基礎も区別して解説を修正する。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人が所有する建物の減価償却費を計算する方法として正しいものは次のうちどれですか？",
+          "choices": [
+            "取得価額を全額費用として計上する",
+            "取得価額から残存価額を差し引いた額を定額法または定率法で費用として計上する",
+            "取得価額の半分を初年度に費用として計上する",
+            "取得価額を任意の年数で分割して費用として計上する"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "減価償却費は、取得価額から残存価額を差し引いた額を定額法または定率法で計上します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 178,
+          "selectedAnswer": "取得価額の半分を初年度に費用として計上する"
+        },
+        {
+          "id": null,
+          "question": "法人が所有する資産の減価償却を行う際の計算方法として正しいものは次のうちどれですか？",
+          "choices": [
+            "取得価額を全額費用として計上する",
+            "取得価額から残存価額を差し引いた額を定額法または定率法で計上する",
+            "取得価額の半分を初年度に費用として計上する",
+            "取得価額を一定の年数で均等に分割して費用として計上する"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "減価償却は、取得価額から残存価額を差し引いた額を定額法または定率法で計上します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 453,
+          "selectedAnswer": "取得価額の半分を初年度に費用として計上する"
+        },
+        {
+          "id": null,
+          "question": "法人が所有する資産を減価償却する際の計算方法として正しいものは次のうちどれですか？",
+          "choices": [
+            "取得価額を全額費用として計上する",
+            "取得価額から残存価額を差し引いた額を一定の割合で費用として計上する",
+            "取得価額の半分を初年度に費用として計上する",
+            "取得価額を一定の年数で均等に分割して費用として計上する"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "減価償却は、取得価額から残存価額を差し引いた額を一定の割合で費用として計上します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 695,
+          "selectedAnswer": "取得価額の半分を初年度に費用として計上する"
+        },
+        {
+          "id": null,
+          "question": "法人が所有する建物を減価償却する場合、その計算方法として正しいものはどれですか？",
+          "choices": [
+            "取得価額を全額費用として計上する",
+            "取得価額から残存価額を差し引いた額を一定の割合で費用として計上する",
+            "取得価額の半分を初年度に費用として計上する",
+            "取得価額を一定の年数で均等に分割して費用として計上する"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "減価償却は、取得価額から残存価額を差し引いた額を一定の割合で費用として計上します。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 772,
+          "selectedAnswer": "取得価額の半分を初年度に費用として計上する"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q17",
+      "priority": 1,
+      "title": "受取配当金を資本剰余金に入れると採点する",
+      "detail": "通常の利益配当の受取りを「収益として計上せず、資本剰余金に含める」として採点し、解説の収益計上と矛盾する。会計上の収益計上と税務上の益金不算入を分け、配当の種類・保有区分などを指定する。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人が受け取る配当金の税務上の取り扱いとして正しいものは次のうちどれですか？",
+          "choices": [
+            "全額収益として計上する",
+            "収益として計上するが、一部は益金不算入となる",
+            "収益として計上せず、資本剰余金に含める",
+            "全額益金不算入とする"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人が受け取る配当金は収益として計上しますが、一部は益金不算入となります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 101,
+          "selectedAnswer": "収益として計上せず、資本剰余金に含める"
+        },
+        {
+          "id": null,
+          "question": "法人が受け取る配当金の税務上の取り扱いとして正しいものはどれですか？",
+          "choices": [
+            "全額収益として計上する",
+            "収益として計上するが、一部は益金不算入となる",
+            "収益として計上せず、資本剰余金に含める",
+            "全額益金不算入とする"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "法人が受け取る配当金は収益として計上しますが、一部は益金不算入となります。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 387,
+          "selectedAnswer": "収益として計上せず、資本剰余金に含める"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q18",
+      "priority": 1,
+      "title": "課税標準と益金を混同し仕入高を正解にしている",
+      "detail": "6問が仕入高を正解とする一方、解説は売上高と説明している。課税所得は益金から損金を控除して求めるため、「課税標準に含まれる」という問いを「益金となる収益」に直す。365行には営業外収益、992行には受取利息もあり、売上高へ正解番号を移すだけでは複数正解が残る。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "法人税の課税標準に含まれるものは次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "交際費",
+            "減価償却費"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人税の課税標準に含まれます。他の選択肢は費用です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 233,
+          "selectedAnswer": "仕入高"
+        },
+        {
+          "id": null,
+          "question": "法人税の課税標準に含まれるものは次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "交際費",
+            "給料"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人税の課税標準に含まれます。他の選択肢は費用です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 332,
+          "selectedAnswer": "仕入高"
+        },
+        {
+          "id": null,
+          "question": "法人税の課税標準に含まれるものは次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "営業外収益",
+            "交際費"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税の課税標準には売上高が含まれます。他の選択肢は費用または経費です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 365,
+          "selectedAnswer": "仕入高"
+        },
+        {
+          "id": null,
+          "question": "法人税の課税所得に含まれるものは次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "減価償却費",
+            "給料"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人税の課税所得に含まれます。他の選択肢は費用です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 530,
+          "selectedAnswer": "仕入高"
+        },
+        {
+          "id": null,
+          "question": "法人税の課税標準に含まれるものは次のうちどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "減価償却費",
+            "給料"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "売上高は法人税の課税標準に含まれます。他の選択肢は費用です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 651,
+          "selectedAnswer": "仕入高"
+        },
+        {
+          "id": null,
+          "question": "次のうち、法人税の課税標準に含まれるものはどれですか？",
+          "choices": [
+            "売上高",
+            "仕入高",
+            "給与支払",
+            "受取利息"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "法人税の課税標準には売上高が含まれます。他の選択肢は費用または経費です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 992,
+          "selectedAnswer": "仕入高"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q19",
+      "priority": 1,
+      "title": "医療費控除の必要書類と足切額が誤っている",
+      "detail": "診断書・診療明細書等が常に全て必要という説明は誤り。通常は医療費控除の明細書を添付し、領収書を保存する。控除額の足切額は10万円と総所得金額等の5%の少ない方で、保険金等の補てんも考慮する。一律に所得の5%以上が必要とはいえない。",
+      "sources": [
+        {
+          "title": "医療費控除",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "所得税の確定申告において、医療費控除の適用を受けるために必要な証拠書類はどれですか？",
+          "choices": [
+            "医療費の領収書",
+            "医師の診断書",
+            "病院の診療明細書",
+            "全ての証拠書類が必要"
+          ],
+          "correctAnswerIndex": 3,
+          "explanation": "医療費控除の適用を受けるためには、医療費の領収書、医師の診断書、病院の診療明細書など全ての証拠書類が必要です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 58,
+          "selectedAnswer": "全ての証拠書類が必要"
+        },
+        {
+          "id": null,
+          "question": "確定申告において、医療費控除を受けるために必要な条件はどれですか？",
+          "choices": [
+            "医療費の領収書があること",
+            "医療費が年間10万円を超えること",
+            "医療費が総所得金額の5%以上であること",
+            "医療費が総所得金額の10%以上であること"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "医療費控除を受けるためには、医療費が総所得金額の5%以上である必要があります。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 366,
+          "selectedAnswer": "医療費が総所得金額の5%以上であること"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q20",
+      "priority": 1,
+      "title": "消費税の免税判定に基準期間と例外がない",
+      "detail": "当期とも読める年商だけで免税・課税を断定し、652行は1,000万円「以上」を課税基準としている。原則は基準期間の課税売上高1,000万円以下で免税だが、インボイス登録等の例外がある。判定時期・例外除外・境界をそろえる。",
+      "sources": [
+        {
+          "title": "納税義務の免除",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6501.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "消費税の納付が免除されるのはどのような事業者ですか？",
+          "choices": [
+            "年商が1,000万円以下の事業者",
+            "年商が5,000万円以下の事業者",
+            "従業員が50人以下の事業者",
+            "個人事業主のみ"
+          ],
+          "correctAnswerIndex": 0,
+          "explanation": "消費税の納付が免除されるのは、年商が1,000万円以下の事業者です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 311,
+          "selectedAnswer": "年商が1,000万円以下の事業者"
+        },
+        {
+          "id": null,
+          "question": "消費税の納税義務者はどのような事業者ですか？",
+          "choices": [
+            "年商が1,000万円以上の事業者",
+            "すべての事業者",
+            "従業員が50人以上の事業者",
+            "法人のみ"
+          ],
+          "correctAnswerIndex": 0,
+          "explanation": "消費税の納税義務者は、年商が1,000万円以上の事業者です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 652,
+          "selectedAnswer": "年商が1,000万円以上の事業者"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q21",
+      "priority": 2,
+      "title": "青色申告特別控除を一律に複式簿記必須としている",
+      "detail": "10万円控除まで含む制度全体について複式簿記を必須としている。55万円・65万円控除の要件と10万円控除を区別するため、問う控除額を設問で限定する。",
+      "sources": [
+        {
+          "title": "青色申告特別控除",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "青色申告特別控除を受けるための要件に該当しないものはどれですか？",
+          "choices": [
+            "複式簿記で記帳する",
+            "事業所得がある",
+            "簡易帳簿で記帳する",
+            "確定申告を期限内に行う"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "青色申告特別控除を受けるためには、複式簿記で記帳する必要があります。簡易帳簿で記帳することは要件に該当しません。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 80,
+          "selectedAnswer": "簡易帳簿で記帳する"
+        },
+        {
+          "id": null,
+          "question": "青色申告特別控除を受けるために必要な要件の一つはどれですか？",
+          "choices": [
+            "現金主義で記帳する",
+            "単式簿記で記帳する",
+            "複式簿記で記帳する",
+            "日計表を作成する"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "青色申告特別控除を受けるためには、複式簿記で記帳する必要があります。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 201,
+          "selectedAnswer": "複式簿記で記帳する"
+        },
+        {
+          "id": null,
+          "question": "青色申告特別控除を受けるために必要な帳簿の条件はどれですか？",
+          "choices": [
+            "簡易帳簿",
+            "現金出納帳",
+            "複式簿記",
+            "単式簿記"
+          ],
+          "correctAnswerIndex": 2,
+          "explanation": "青色申告特別控除を受けるためには、複式簿記による記帳が必要です。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 509,
+          "selectedAnswer": "複式簿記"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q22",
+      "priority": 2,
+      "title": "廃止された確定申告書AとBの区分を出題している",
+      "detail": "給与所得者は申告書A、個人事業主はBという現行制度としての出題は古い。令和4年分以後は第一表・第二表の共通様式となっている。過去年分を指定するか、現行様式についての問題に差し替える。",
+      "sources": [
+        {
+          "title": "確定申告書の年度別様式",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/shinkoku/yoshiki/01/shinkokusho/r06.htm"
+        }
+      ],
+      "questions": [
+        {
+          "id": null,
+          "question": "税務署に提出する確定申告書の種類で、給与所得者が使用するものはどれですか？",
+          "choices": [
+            "確定申告書A",
+            "確定申告書B",
+            "青色申告決算書",
+            "所得税申告書"
+          ],
+          "correctAnswerIndex": 0,
+          "explanation": "給与所得者は、確定申告書Aを使用します。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 443,
+          "selectedAnswer": "確定申告書A"
+        },
+        {
+          "id": null,
+          "question": "個人事業主が所得税を申告する際に使用する申告書はどれですか？",
+          "choices": [
+            "確定申告書A",
+            "確定申告書B",
+            "青色申告決算書",
+            "消費税申告書"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "個人事業主が所得税を申告する際には、確定申告書Bを使用します。",
+          "file": "Quiz/QuizList/QuizInfoZeimuListView.swift",
+          "line": 674,
+          "selectedAnswer": "確定申告書B"
+        }
+      ],
+      "status": "corrected"
+    },
+    {
+      "id": "Q23",
+      "priority": 1,
+      "title": "資本金問題の正解と解説が異なる",
+      "detail": "正解設定は10万円、解説は1円。少なくとも両者の整合を欠く。最低資本金の趣旨も含め、「資本金1円で設立できる」という既存の別問題と整合する問いへ直す。",
+      "sources": [],
+      "questions": [
+        {
+          "id": null,
+          "question": "会社法に基づき、株式会社の設立時に最低限必要な資本金はどれですか？",
+          "choices": [
+            "1円",
+            "10万円",
+            "50万円",
+            "100万円"
+          ],
+          "correctAnswerIndex": 1,
+          "explanation": "会社法に基づき、株式会社の設立時には最低限1円の資本金が必要です。",
+          "file": "Quiz/QuizList/QuizAppliedZeimuListView.swift",
+          "line": 24,
+          "selectedAnswer": "10万円"
+        }
+      ],
+      "status": "corrected"
+    }
+  ],
+  "confirmedAffectedQuestionCount": 78,
+  "contentFindingGroups": 23,
+  "integrationFinding": {
+    "priority": 2,
+    "file": "Quiz/QuizList/QuizITBasicListView.swift",
+    "line": 612,
+    "actual": 54,
+    "displayed": 162,
+    "detail": "The array ends without appending ReviewedBookkeeping2026Questions.grade3Journal (8) and ChatGPTBookkeeping2026Questions.grade3Journal (100). Learning and purpose-training labels show 162. DailyQuickQuizStore and BookkeepingQuestionBank.basic also consume this 54-question array.",
+    "status": "corrected"
+  },
+  "structuralResults": {
+    "invalidChoiceCounts": 0,
+    "outOfRangeAnswerIndices": 0,
+    "emptyExplanations": 0,
+    "duplicateNormalizedChoices": 0,
+    "duplicateNonNullIDs": 0,
+    "questionsWithoutID": 1320,
+    "duplicateNormalizedPromptGroups": 69,
+    "additionalDuplicatePromptOccurrences": 87,
+    "duplicateNote": "Prompt-only duplication; not 69 confirmed errors. Different choices can legitimately produce different answers."
+  },
+  "mathReview": {
+    "extractedEqualities": 2518,
+    "journalCandidates": 477,
+    "flaggedArithmetic": 5,
+    "flaggedJournals": 2,
+    "confirmedAnswerArithmeticErrorsAmongFlags": 0,
+    "resolutions": [
+      "n2-cost-elements-overhead-010/030: Unicode cubic metre becomes m3 and the parser reads the 3 as an operand; full gas/water calculations are correct.",
+      "n2-cost-standard-cvp-040/100: prose labels interrupt a sum; complete sums are 1740000 and 1695000 and the final profits are correct.",
+      "n2-cost-elements-overhead-258: negative cost variance is described as an absolute amount with 有利; selected answer is correct, sign notation can be clarified.",
+      "n2-commercial-corporate-tax-effect-042: answer contains two separate balanced journal entries.",
+      "n2-commercial-corporate-tax-effect-105: corrected balances after the journal are mistaken for credit entries."
+    ]
+  },
+  "sourceSHA256": {
+    "ManagerList/BookkeepingLearningView.swift": "eb80dee467f8e91753f75dd190be4d3cd92186deb76f38efaf55c7370d214796",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialAssets.swift": "5cc059f7978022dfdb31f6803d8a39fbb2b7f9a0259555173aa191b936385e31",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialBooks.swift": "2b568a216d4a464529ba069609c2f2236387284f4af466446a3f87391c5467bb",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialBooksPractice.swift": "3d77ed07bd03b6fbfcde7d3e19f9c17dd89e2ef50130a0468139bfc32686166d",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialClosing.swift": "29c48bfca26215eaba18623a3b6a33042dc6fdce14208a06b75fc3cf49c08056",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialComprehensive.swift": "b746d280abd0a138f479b394e14f93174dfbe8c699f31bdd65e8f5f02c712bda",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialConsolidation.swift": "aceac2baf4e128e4406492dd627222f2312bffbe6217078d1cf6647836afa4c6",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialJournal.swift": "28230c13b6cc0cc7523d01a83bc9a4186bd4ee316954b4e9f6c92ea702a61ffe",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CommercialJournalPractice.swift": "02562a0124b9a59120ccca84c5a712a2699437a28e7b5f95f8ce66a77ca20c0f",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CostDirect.swift": "86c103888e9a6994923e183256a7a6bd7eb6a03cb3967b3db33a96f6d3f8fda7",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CostFoundation.swift": "81c678212eaa3eb1545fdf8a3cba05a5812cc5c85651113bab1fab9502e96224",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CostManagement.swift": "6c3cfdfd90bcfc7513472dfb3025694ee1c84c45b4f1df4c49da042e8a5872c1",
+    "Quiz/QuizList/ChatGPTGenerated/grade2CostOverhead.swift": "47affe2c7fe9578d5b20c9b45f4874e2a79b606673a3156c3f3aeca328203a6e",
+    "Quiz/QuizList/ChatGPTGenerated/grade3Books.swift": "a97aed1a272aa69d634ed0c105de936a89487cf754f00e25c5b1f87f440bab65",
+    "Quiz/QuizList/ChatGPTGenerated/grade3BooksPractice.swift": "6da6e604d2fd91b00ab6a16371340e52781b4715d426857c9bcdc547fb3624f8",
+    "Quiz/QuizList/ChatGPTGenerated/grade3Closing.swift": "8e262ab5141ed7746efb5d9e9354c3d214857ba831f16639bf3aeb8f34f7eafd",
+    "Quiz/QuizList/ChatGPTGenerated/grade3ClosingPractice.swift": "cb1eb0ee2679ba146eeacc924be30eca1e3149b32a5e638fe56cb2da91bc2010",
+    "Quiz/QuizList/ChatGPTGenerated/grade3Foundation.swift": "f2b3c2a014be007e7c12eb794b87daadca33a85a76956376607d16d5052d51e4",
+    "Quiz/QuizList/ChatGPTGenerated/grade3Journal.swift": "73f340b7faf4da974ec310fdd8e191e3e103fa06cd2cf4a1ab32687c21082189",
+    "Quiz/QuizList/ChatGPTGenerated/practicalCorporate.swift": "2927e1551865aac7f85ba6f26db6116b6237e2179a7b9401d190f2aac66e24bb",
+    "Quiz/QuizList/ChatGPTGenerated/practicalTax.swift": "bf5fe35a0f94db4abfe6e4e4a7eace4a000ed50ebe0357be5521c034482373ae",
+    "Quiz/QuizList/ChatGPTGenerated/practicalTaxFoundation.swift": "039889d8c1ef2e6500b276f5cb884793570632416e412ca1aab760c732844f65",
+    "Quiz/QuizList/Grade2CommercialAssetsQuestions.swift": "8fe8b5a8b7f92e40e08f465d0548417cf5526c5ea5d46f3c5e2fd2e4dbfc564d",
+    "Quiz/QuizList/Grade2CommercialConsolidationQuestions.swift": "bfc07b0c8936ab1a4a119896ac463d2323f1cbe1f4461f58db4287cb01a93a62",
+    "Quiz/QuizList/Grade2CostElementsOverheadQuestions.swift": "c69866c210896e3df0fb943a1744be1c28da0ac8bc79960be775c388c0f89490",
+    "Quiz/QuizList/Grade2CostStandardCVPQuestions.swift": "15da9e06df64f7d52cb39a59cbaf518e7153774088e17b64b244e7096b08c198",
+    "Quiz/QuizList/Grade3ClosingComprehensiveQuestions.swift": "a740422dc776bac4f34e6935b98fd65bb3356110eca163766a31a94cf7366d0d",
+    "Quiz/QuizList/QuizAppliedBasicListView.swift": "f191a14305f090bedb0b96ed14b82c6aff5accf970d07a7b42a9fbcd40b14431",
+    "Quiz/QuizList/QuizAppliedManagementListView.swift": "a538cd66b2aba4aed55fb787322b07f3ad11c95f01c01b7b599721ac10be600f",
+    "Quiz/QuizList/QuizAppliedStrategyListView.swift": "29dfbb735c0e74279435ca50fdd29f813119cedd659893c097d63bc7d4eb3a51",
+    "Quiz/QuizList/QuizAppliedTechnologyListView.swift": "c2b5d64672940cbb58979930748a9f43fc2eeb965223739007ed7d9a0ee57541",
+    "Quiz/QuizList/QuizAppliedZeimuListView.swift": "b716c96ef0bad42b0ca324c5ae43bcf4b98b808fac06b7a9f5cf22abd5b4c321",
+    "Quiz/QuizList/QuizITBasicListView.swift": "6265148134abe64bf0f8162fe8ffafa43fe6b69dcf94d22bb5ad0c68d259ec2a",
+    "Quiz/QuizList/QuizITManagementListView.swift": "7dbf38445e3690972ba590dcad5da598d81f595965f78dd87b0ffb765977253d",
+    "Quiz/QuizList/QuizITStrategyListView.swift": "63730247afd2f2d63383df64df968a7b5b4940df9733e3abc16611628d83a951",
+    "Quiz/QuizList/QuizITTechnologyListView.swift": "4c5a1db1994942bd8ce32b8857370dbb326e46919ecc30c450be9c818cb8fb62",
+    "Quiz/QuizList/QuizInfoBasicListView.swift": "6164a682986de0d1c5dc63548bee37e636fbfc76898df2f67f9d52c0dc2ed0dc",
+    "Quiz/QuizList/QuizInfoManagementListView.swift": "e6f5216bf35f83c82a086d39f3b3fb9ebd033caf7b32288d421c52f2e4bddeda",
+    "Quiz/QuizList/QuizInfoStrategyListView.swift": "d1a75a85016d2223e20e397b23d7868df0b205d44da823520816889f97ffb04c",
+    "Quiz/QuizList/QuizInfoTechnologyListView.swift": "fe01e298eae784dcd2d703d672aab700e07d5b3e21ae9e3b3ae7ad6cb6e8c043",
+    "Quiz/QuizList/QuizInfoZeimuListView.swift": "db89e864d83016043e64fce6aa63f888e2a6155b49e5ebdf8a1c13348e7a10c7",
+    "Quiz/QuizList/QuizSystemKaihatuListView.swift": "b6e96e55855224d09ee58efa6e660eb40651e2ec690cd5b40d03b265f0f6e581",
+    "Quiz/QuizList/QuizSystemKikakuListView.swift": "7d52104c6c0ac95011d19499eef93510132b839cc13fcad8b9dc501278405d17",
+    "Quiz/QuizList/QuizSystemSekkeiListView.swift": "32920aa8f751d68e92e5a25a6fdf7cc696c59c5a3858991c05195aae5e4b7607",
+    "Quiz/QuizList/QuizSystemUnyouHoshuListView.swift": "e598d9f06137f99d396d4e9e87ac10d9e8cee3575f220551ba0928201d974f9c",
+    "Quiz/QuizList/QuizSystemZeimuListView.swift": "8b31aab6b23ec0753bbe2c93cf6c518983e88067c889d40691bbe9fe7d695dfa",
+    "Quiz/QuizList/ReviewedBookkeeping2026Questions.swift": "e61fd9fe2435b179bffec3485f7f1f80837792398925ead188bd09e609b1c57e"
+  },
+  "questionDataModified": true,
+  "snapshotNote": "scope, contentFindings, structuralResults and sourceSHA256 preserve the pre-fix audit; resolution records the correction outcome.",
+  "resolution": {
+    "date": "2026-10-18",
+    "status": "corrected; data and syntax checks passed; full app build incomplete due to host load",
+    "initialFindingsResolved": 78,
+    "additionalQuestionsCorrected": 67,
+    "totalQuestionsCorrected": 145,
+    "correctionsFile": "BookkeepingQuestionCorrections20261018.json",
+    "integrationRestored": 108,
+    "actualReachableQuestionCount": 4487,
+    "grade3JournalQuestionCount": 162,
+    "sourceSHA256": {
+      "Quiz/QuizList/QuizAppliedStrategyListView.swift": "7ce4706b7cfa9f2d5ab0394673b770baa1d76edc96b36158601bd28baa851ee5",
+      "Quiz/QuizList/QuizAppliedZeimuListView.swift": "fa3c069214d9e7ec849f4ed0585562007c405db5584b9f51f00b533498c0e4f6",
+      "Quiz/QuizList/QuizITBasicListView.swift": "32e95317c3b80dc520f6673151383a0fe60903ad15af483d7ac22be0545f0503",
+      "Quiz/QuizList/QuizInfoBasicListView.swift": "21dda63afa29ba0799bcc2e96fad93b5ba949f019112f12892afad82b52f6a7b",
+      "Quiz/QuizList/QuizInfoTechnologyListView.swift": "11050fe957c7ded17a2ef5eb893de9ae083911e7080dcff37a0a1e1c5e96730c",
+      "Quiz/QuizList/QuizInfoZeimuListView.swift": "34b451b0af324604e984720a8eca22bfea5621b15d49855d10162856086805ee"
+    },
+    "persistedReviewSnapshotsMigrated": false,
+    "independentlyRecalculatedMonetaryQuestions": 9,
+    "unchangedContentCheck": {
+      "modifiedQuestionFiles": 6,
+      "sourceLiteralsChecked": 485,
+      "allOriginalIDsPreserved": true,
+      "unlistedQuestionContentUnchanged": true,
+      "otherAuditedSourceHashesUnchanged": true
+    },
+    "validation": {
+      "status": "passed",
+      "courses": 21,
+      "questions": 4487,
+      "courseCounts": {
+        "g2-assets": 208,
+        "g2-books": 168,
+        "g2-books-practice": 169,
+        "g2-closing": 186,
+        "g2-comprehensive": 158,
+        "g2-consolidation": 248,
+        "g2-cost-direct": 167,
+        "g2-cost-foundation": 268,
+        "g2-cost-management": 173,
+        "g2-cost-overhead": 423,
+        "g2-journal": 197,
+        "g2-journal-practice": 190,
+        "g3-books": 251,
+        "g3-books-practice": 150,
+        "g3-closing": 160,
+        "g3-closing-practice": 307,
+        "g3-foundation": 193,
+        "g3-journal": 162,
+        "practical-corporate": 290,
+        "practical-foundation": 250,
+        "practical-tax": 169
+      },
+      "correctedQuestionsChecked": 145,
+      "generatedQuestionsMatched": 2100,
+      "questionsWithoutID": 1320,
+      "duplicateNormalizedPromptGroups": 62,
+      "additionalDuplicatePromptOccurrences": 77,
+      "checks": [
+        "course and UI counts",
+        "four distinct nonempty choices",
+        "answer indices",
+        "nonempty explanations",
+        "non-null ID uniqueness",
+        "equivalent numeric choices",
+        "generated source JSON equality",
+        "corrected content reachable; old content absent",
+        "initializer references identical to prior successful compilation",
+        "all current source literals parsed",
+        "9 replacement monetary answers independently recalculated"
+      ],
+      "limitation": "Structural/integration checks do not independently solve every question.",
+      "validationMode": "Swift-compiled unchanged bank/tails with current source literals; Swift syntax check separately. Full post-edit compilation interrupted due to extreme host load.",
+      "priorCompilation": {
+        "questions": 4487,
+        "includesInitial78Corrections": true,
+        "includesFollowup67Corrections": false,
+        "codableRoundTrip": "prior model validated"
+      },
+      "fullApplicationBuild": "Interrupted: host load averages above 690; no final success claimed",
+      "swiftSyntaxCheck": "Passed: swiftc -frontend -parse on all 6 modified Swift files; exit 0, no diagnostics",
+      "diffWhitespaceCheck": "Passed: git diff --check"
+    }
+  }
+}

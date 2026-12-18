@@ -1,0 +1,171 @@
+{
+  "app_id": "6740277636",
+  "app_name": "簿記クエスト",
+  "test_reference_name": "20261010_スクリーンショット3パターン比較",
+  "status": "submitted_waiting_for_review",
+  "localization": "ja-JP",
+  "number_of_treatments": 2,
+  "proposed_traffic_proportion_percent": 66,
+  "expected_allocations_percent": {
+    "original": 34,
+    "treatment_a_sky": 33,
+    "treatment_b_navy": 33
+  },
+  "control": "Original live screenshots preserved. Both treatments use uploaded large iPhone images, with original Face ID large overrides removed from the treatments to enable scaling.",
+  "treatment_names": {
+    "treatment_a_sky": "A_明るい冒険_6枚",
+    "treatment_b_navy": "B_紺色学習RPG_7枚"
+  },
+  "upload_order": "ascending numeric filename",
+  "change_scope": "Japanese iPhone screenshots only; icons, previews, other localizations and iPad inherit originals. Verify device-size overrides in App Store Connect before launch.",
+  "interpretation": "Compares complete screenshot sets, including copy, order, number of images, and design; cannot isolate background-color effect.",
+  "next_action": "Wait for App Review approval, then verify whether test is running; if approved but not running, start the approved test.",
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/create-a-test/",
+    "https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/configure-test-treatments/",
+    "https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/run-a-test/",
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "assets": [
+    {
+      "treatment": "treatment_a_sky",
+      "order": 1,
+      "source": "/Users/apple/Downloads/01_3.png",
+      "file": "treatment_a_sky/ja-JP/iphone_6_9/01.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 3989655,
+      "sha256": "d6e84faba71b5f0ab802efe97358776887ea67b9eaeece379632995cdd90ff30"
+    },
+    {
+      "treatment": "treatment_a_sky",
+      "order": 2,
+      "source": "/Users/apple/Downloads/02_3.png",
+      "file": "treatment_a_sky/ja-JP/iphone_6_9/02.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 3442801,
+      "sha256": "5e3208e988cd04f3b42ea7eb3280828d4b80c1b4cbdc9c3245ae66ddbb9dee1a"
+    },
+    {
+      "treatment": "treatment_a_sky",
+      "order": 3,
+      "source": "/Users/apple/Downloads/03_3.png",
+      "file": "treatment_a_sky/ja-JP/iphone_6_9/03.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 1931933,
+      "sha256": "c17d90777cc01149750588eef39867836f3729584c823de632e9b0644c24e522"
+    },
+    {
+      "treatment": "treatment_a_sky",
+      "order": 4,
+      "source": "/Users/apple/Downloads/04_3.png",
+      "file": "treatment_a_sky/ja-JP/iphone_6_9/04.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2408064,
+      "sha256": "8c988ea5017d92882331239b589417cadf834492e8776b4d700d8b30aa565df3"
+    },
+    {
+      "treatment": "treatment_a_sky",
+      "order": 5,
+      "source": "/Users/apple/Downloads/05_3.png",
+      "file": "treatment_a_sky/ja-JP/iphone_6_9/05.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2525123,
+      "sha256": "2777a6324d3f3c5c7e480718b4f09842b3d8c56214d1e99661027bf9fe12d179"
+    },
+    {
+      "treatment": "treatment_a_sky",
+      "order": 6,
+      "source": "/Users/apple/Downloads/06_3.png",
+      "file": "treatment_a_sky/ja-JP/iphone_6_9/06.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2073675,
+      "sha256": "dadc9f604687843d94933531469bb7efea60b2edbad1f5066eab9d41acc2d7bf"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 1,
+      "source": "/Users/apple/Downloads/bokiquest_ss_01.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/01.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 3419588,
+      "sha256": "b10afcfe6a671aa7958c1feef1f06ceb060f15a58e9ec945da2fddbd2a2d0c0a"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 2,
+      "source": "/Users/apple/Downloads/bokiquest_ss_02.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/02.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 4325292,
+      "sha256": "1b7a30d5d3bc2f1c76f1a09e30a1c6008dca7d08d457926d76aafcec5ac4b005"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 3,
+      "source": "/Users/apple/Downloads/bokiquest_ss_03.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/03.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 1573615,
+      "sha256": "75ca0e6666c218f3247525679c5f7a00283f27e1322a4fdeb9f41daf2d2bd6d5"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 4,
+      "source": "/Users/apple/Downloads/bokiquest_ss_04.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/04.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2205232,
+      "sha256": "ee62ee37df50d8654e96932589322a0a54f5aa52fba92882fdb8aceb38f9f254"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 5,
+      "source": "/Users/apple/Downloads/bokiquest_ss_05.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/05.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2329562,
+      "sha256": "5a2c3052bcfad84ee904ea9dd34eca07483a900373b06073d172c2e9ed6048cd"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 6,
+      "source": "/Users/apple/Downloads/bokiquest_ss_06.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/06.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2201592,
+      "sha256": "c003fca05b1c4fd73d859c42e2fa90443c0d992ca284f2a15b37ff84903675f6"
+    },
+    {
+      "treatment": "treatment_b_navy",
+      "order": 7,
+      "source": "/Users/apple/Downloads/bokiquest_ss_07.png",
+      "file": "treatment_b_navy/ja-JP/iphone_6_9/07.png",
+      "width": 1320,
+      "height": 2868,
+      "bytes": 2294610,
+      "sha256": "115f445615e41ed5081f133489253fd962daf93485a3dc859e27eb41916d6b37"
+    }
+  ],
+  "test_id": "cdd133fd-cef3-4051-b932-2d01429776b4",
+  "treatment_ids": {
+    "treatment_a_sky": "32379b60-19af-47ad-b028-dccb395ea766",
+    "treatment_b_navy": "ef52af3b-3e6d-43f2-a4fe-bfe312e8c472"
+  },
+  "app_store_connect_url": "https://appstoreconnect.apple.com/apps/6740277636/distribution/optimization/cdd133fd-cef3-4051-b932-2d01429776b4",
+  "submission_id": "0317d67d-4aa9-4b25-a299-d183ef48833f",
+  "submitted_at_jst": "2026-10-10 20:50",
+  "submission_url": "https://appstoreconnect.apple.com/apps/6740277636/distribution/reviewsubmissions/details/0317d67d-4aa9-4b25-a299-d183ef48833f",
+  "evidence": "submitted.jpg"
+}

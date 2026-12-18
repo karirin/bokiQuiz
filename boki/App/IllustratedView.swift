@@ -2,293 +2,706 @@
 //  IllustratedView.swift
 //  it
 //
-//  Created by hashimo ryoya on 2023/11/07.
+//  Catalog design shared with itQuiz.
 //
 
 import SwiftUI
-import Firebase
+import UIKit
 
+// MARK: - Illustrated View
 struct IllustratedView: View {
-    let items = ["もりこう","ライム", "レッドドラゴン", "レインボードラゴン"]
-    
+
+    // MARK: - Item Model
     struct Item: Identifiable {
-        let name: String  // これが一意の識別子として機能します
+        let name: String
         let attack: Int
         let probability: Int
         let health: Int
         let rarity: Rarity
-        var id: String { name }  // Identifiable の要件を満たすために name を id として使用
+        var id: String { name }
     }
 
-    enum Rarity {
-        case normal
-        case rare
-        case superRare
-        case ultraRare
-        case legendRare
-        
+    // MARK: - Rarity Enum
+    enum Rarity: CaseIterable {
+        case normal, rare, superRare, ultraRare, legendRare, mythicRare
+
         var displayString: String {
             switch self {
+            case .normal: return "ノーマル"
+            case .rare: return "レア"
+            case .superRare: return "スーパーレア"
+            case .ultraRare: return "ウルトラレア"
+            case .legendRare: return "レジェンド"
+            case .mythicRare: return "神レア"
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .normal: return Color(red: 0.6, green: 0.6, blue: 0.65)
+            case .rare: return Color(red: 0.3, green: 0.5, blue: 0.9)
+            case .superRare: return Color(red: 0.6, green: 0.3, blue: 0.9)
+            case .ultraRare: return Color(red: 0.95, green: 0.6, blue: 0.2)
+            case .mythicRare: return Color(hex: "7CECF3")
+            case .legendRare: return Color(red: 0.95, green: 0.8, blue: 0.2)
+            }
+        }
+
+        var gradient: LinearGradient {
+            switch self {
             case .normal:
-                return "ノーマル" // 任意の文字列を返す
+                return LinearGradient(
+                    colors: [Color(red: 0.5, green: 0.5, blue: 0.55), Color(red: 0.4, green: 0.4, blue: 0.45)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             case .rare:
-                return "レア"
+                return LinearGradient(
+                    colors: [Color(red: 0.3, green: 0.5, blue: 0.95), Color(red: 0.2, green: 0.4, blue: 0.8)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             case .superRare:
-                return "スーパーレア"
+                return LinearGradient(
+                    colors: [Color(red: 0.7, green: 0.3, blue: 0.95), Color(red: 0.5, green: 0.2, blue: 0.8)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             case .ultraRare:
-                return "ウルトラレア"
+                return LinearGradient(
+                    colors: [Color(red: 1, green: 0.6, blue: 0.2), Color(red: 0.9, green: 0.4, blue: 0.1)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            case .mythicRare:
+                return LinearGradient(colors: [Color(hex: "2179BF"), Color(hex: "823ED3")],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing)
             case .legendRare:
-                return "レジェンドレア"
+                return LinearGradient(
+                    colors: [Color(red: 1, green: 0.9, blue: 0.3), Color(red: 0.95, green: 0.7, blue: 0.1)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            }
+        }
+
+        var backgroundGradient: LinearGradient {
+            switch self {
+            case .normal:
+                return LinearGradient(
+                    colors: [Color(red: 0.2, green: 0.2, blue: 0.25), Color(red: 0.15, green: 0.15, blue: 0.18)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            case .rare:
+                return LinearGradient(
+                    colors: [Color(red: 0.1, green: 0.15, blue: 0.3), Color(red: 0.08, green: 0.1, blue: 0.2)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            case .superRare:
+                return LinearGradient(
+                    colors: [Color(red: 0.2, green: 0.1, blue: 0.3), Color(red: 0.15, green: 0.08, blue: 0.25)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            case .ultraRare:
+                return LinearGradient(
+                    colors: [Color(red: 0.25, green: 0.15, blue: 0.1), Color(red: 0.2, green: 0.1, blue: 0.05)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            case .mythicRare:
+                return LinearGradient(colors: [Color(hex: "103E59"), Color(hex: "301C58")],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing)
+            case .legendRare:
+                return LinearGradient(
+                    colors: [Color(red: 0.25, green: 0.22, blue: 0.1), Color(red: 0.2, green: 0.18, blue: 0.05)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             }
         }
     }
-    
-    let allItems: [Item] = [
-        Item(name: "電太くん", attack: 10,probability: 25, health: 20, rarity: .normal),
-        Item(name: "サッカーボ", attack: 15,probability: 25, health: 15, rarity: .normal),
-        Item(name: "イエロ", attack: 20,probability: 25, health: 10, rarity: .normal),
-        Item(name: "喜劇ヒーロー カル", attack: 20,probability: 25, health: 100, rarity: .normal),
-        Item(name: "ピノン", attack: 25,probability: 25, health: 150, rarity: .normal),
-        Item(name: "ゲーム実況者 死神", attack: 30,probability: 25, health: 200, rarity: .normal),
-        Item(name: "バル", attack: 35,probability: 10, health: 220, rarity: .rare),
-        Item(name: "ライムル", attack: 40,probability: 10, health: 240, rarity: .rare),
-        Item(name: "デンコウ", attack: 45,probability: 10, health: 260, rarity: .rare),
-        Item(name: "青の魔術師 ロッド", attack: 47,probability: 5, health: 280, rarity: .superRare),
-        Item(name: "ドラゴンライダー グル", attack: 48,probability: 5, health: 285, rarity: .superRare),
-        Item(name: "神速の勇者 アシル", attack: 50, probability: 3,health: 300, rarity: .ultraRare)
-//        Item(name: "ネッキー", attack: 10, probability: 25,health: 20, rarity: .normal),
-//        Item(name: "ピョン吉", attack: 15, probability: 25,health: 15, rarity: .normal),
-//        Item(name: "ルイーカ", attack: 20, probability: 25, health: 10, rarity: .normal),
-//        Item(name: "もりこう", attack: 20, probability: 25, health: 100, rarity: .normal),
-//        Item(name: "うっさん", attack: 25, probability: 25, health: 150, rarity: .normal),
-//        Item(name: "キリキリン", attack: 30, probability: 25, health: 200, rarity: .normal),
-//        Item(name: "カゲロウ", attack: 35, probability: 10, health: 220, rarity: .rare),
-//        Item(name: "ライム", attack: 40, probability: 10, health: 240, rarity: .rare),
-//        Item(name: "ラオン", attack: 45, probability: 10, health: 260, rarity: .rare),
-//        Item(name: "ぴょこん", attack: 20,probability: 25, health: 220, rarity: .rare),
-//        Item(name: "忍太", attack: 20,probability: 25, health: 210, rarity: .rare),
-//        Item(name: "かみ蔵", attack: 20,probability: 25, health: 220, rarity: .rare),
-//        Item(name: "キャット夫人", attack: 25,probability: 25, health: 225, rarity: .rare),
-//        Item(name: "ミッチー", attack: 30,probability: 25, health: 240, rarity: .rare),
-//        Item(name: "ライム兄", attack: 40,probability: 10, health: 250, rarity: .rare),
-//        Item(name: "幸福のパンダ", attack: 47,probability: 5, health: 260, rarity: .rare),
-//        Item(name: "メカマウス", attack: 20,probability: 25, health: 210, rarity: .rare),
-//        Item(name: "メカドック", attack: 20,probability: 25, health: 215, rarity: .rare),
-//        Item(name: "メカベアー", attack: 20,probability: 25, health: 220, rarity: .rare),
-//        Item(name: "ロボン", attack: 25,probability: 25, health: 225, rarity: .rare),
-//        Item(name: "ロボノコ", attack: 30,probability: 25, health: 240, rarity: .rare),
-//        Item(name: "ロボカー", attack: 40,probability: 10, health: 250, rarity: .rare),
-//        Item(name: "バースト", attack: 47,probability: 5, health: 260, rarity: .rare),
-//        Item(name: "レッドドラゴン", attack: 47, probability: 5, health: 280, rarity: .superRare),
-//        Item(name: "ブルードラゴン", attack: 48, probability: 5, health: 285, rarity: .superRare),
-//        Item(name: "英雄デル", attack: 50,probability: 10, health: 300, rarity: .superRare),
-//        Item(name: "覚醒 ライム", attack: 56,probability: 10, health: 300, rarity: .superRare),
-//        Item(name: "古代ロボ マーク", attack: 30,probability: 10, health: 600, rarity: .superRare),
-//        Item(name: "メカライオネル", attack: 70,probability: 10, health: 200, rarity: .superRare),
-//        Item(name: "レインボードラゴン", attack: 50, probability: 3, health: 300, rarity: .ultraRare),
-//        Item(name: "七福神 玉", attack: 72,probability: 5, health: 350, rarity: .ultraRare),
-//        Item(name: "七福神 福天丸", attack: 75,probability: 3, health: 380, rarity: .ultraRare),
-//        Item(name: "ロボ長 バーグ", attack: 60,probability: 5, health: 400, rarity: .ultraRare),
-//        Item(name: "悪意ロボ ルーク", attack: 70,probability: 3, health: 450, rarity: .ultraRare),
-//        Item(name: "七福神 金満徳", attack: 100,probability: 3, health: 500, rarity: .legendRare),
-//        Item(name: "究極完全体バーグ", attack: 200,probability: 3, health: 400, rarity: .legendRare)
-    ]
-    
+
+    // MARK: - Data
+    static let catalog: [Item] = {
+        var seen = Set<String>()
+        let modes = GachaTheme.lineup.map(\.mode) + LimitedGachaEvent.allCases.map(GachaMode.limited)
+        return modes.flatMap { GachaManager(mode: $0).catalogItems }
+            .filter { seen.insert($0.name).inserted }
+            .map { item in
+                let rarity: Rarity
+                switch item.rarity.catalogTier {
+                case .mythicRare: rarity = .mythicRare
+                case .normal: rarity = .normal
+                case .rare: rarity = .rare
+                case .superRare: rarity = .superRare
+                case .ultraRare: rarity = .ultraRare
+                default: rarity = .legendRare
+                }
+                return Item(name: item.name, attack: item.attack, probability: item.probability,
+                            health: item.health, rarity: rarity)
+            }
+    }()
+    var allItems: [Item] { Self.catalog }
+    static let rarityByName = Dictionary(uniqueKeysWithValues: catalog.map { ($0.name, $0.rarity) })
+
+    // MARK: - State
     @State private var selectedItem: Item?
-    @State private var avatars: [String] = []
+    @State private var selectedRarity: Rarity? = nil
     @ObservedObject var authManager = AuthManager.shared
     @Environment(\.presentationMode) var presentationMode
     @ObservedObject var audioManager = AudioManager.shared
-    // アラートを表示するかどうかを制御するState変数
-    @State private var showingAlert1 = false
-    @State private var showingAlert2 = false
-    // 切り替えるアバターを保持するState変数
-    @State private var switchingAvatar: Avatar?
     @Binding var isPresenting: Bool
-    
+
+    let columns = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12)
+    ]
+
     init(isPresenting: Binding<Bool>) {
         _isPresenting = isPresenting
     }
-    
-    // グリッドのレイアウトを定義
-    var columns: [GridItem] = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible())
-    ]
 
-    var body: some View {
-        VStack {
-            // 選択されたアイテムを大きく表示
-            if let selected = selectedItem {
-                if authManager.avatars.contains(where: { $0.name == selected.name }) {
-                    ZStack{
-                        Image("\(selected.rarity.displayString)")
-                            .resizable()
-                            .frame(width: 70,height:70)
-                            .padding(.trailing,240)
-                            .padding(.bottom,100)
-                        VStack {
-                            Text(selected.name)
-                                .font(.system(size:24))
-                                .fontWeight(.bold)
-                                .foregroundColor(Color.gray)
-                            Image(selected.name)
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(height: 150)
-                                .cornerRadius(15)
-                            HStack{
-                                ZStack {
-                                    Image("ハートバー")
-                                        .resizable()
-                                        .frame(width:120,height:40)
-                                    Text("\(selected.health)")
-                                        .multilineTextAlignment(.leading)
-                                        .font(.system(size: 26))
-                                        .foregroundColor(Color("fontGray"))
-                                        .padding(.leading,65)
-                                        .padding(.top,15)
-                                }
-                                ZStack {
-                                    Image("攻撃バー")
-                                        .resizable()
-                                        .frame(width:116,height:40)
-                                    Text("\(selected.attack)")
-                                        .multilineTextAlignment(.leading)
-                                        .font(.system(size: 26))
-                                        .foregroundColor(Color("fontGray"))
-                                        .padding(.leading,65)
-                                        .padding(.top,10)
-                                }.padding(.top,5)
-                            }
-                        }
-                    }
-                    
-                }else{
-                    ZStack{
-                        Image("\(selected.rarity.displayString)")
-                            .resizable()
-                            .frame(width: 70,height:70)
-                            .padding(.trailing,240)
-                            .padding(.bottom,100)
-                        VStack {
-                            Text("???")
-                                .font(.system(size:24))
-                                .fontWeight(.bold)
-                                .foregroundColor(Color.gray)
-                            Image("\(selected.name)_シルエット")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(height: 150)
-                                .cornerRadius(15)
-                            HStack{
-                                ZStack {
-                                    Image("ハートバー")
-                                        .resizable()
-                                        .frame(width:120,height:40)
-                                    Text("???")
-                                        .multilineTextAlignment(.leading)
-                                        .font(.system(size: 26))
-                                        .foregroundColor(Color("fontGray"))
-                                        .padding(.leading,65)
-                                        .padding(.top,15)
-                                }
-                                ZStack {
-                                    Image("攻撃バー")
-                                        .resizable()
-                                        .frame(width:116,height:40)
-                                    Text("???")
-                                        .multilineTextAlignment(.leading)
-                                        .font(.system(size: 26))
-                                        .foregroundColor(Color("fontGray"))
-                                        .padding(.leading,65)
-                                        .padding(.top,10)
-                                }.padding(.top,5)
-                            }
-                        }
-                    }
-                }
-            }
-            ScrollView {
-                        LazyVGrid(columns: columns, spacing: 20) {
-                            ForEach(allItems) { item in
-                                VStack{
-                                    // ユーザーが持っているアバターの判定
-                                    if authManager.avatars.contains(where: { $0.name == item.name }) {
-                                        // ユーザーが持っているアバターの画像を表示
-                                        Button(action: {
-                                            selectedItem = item
-                                            audioManager.playSound()
-                                        }) {
-                                            Image(item.name)
-                                                .resizable()
-                                                .aspectRatio(contentMode: .fit)
-                                                .frame(width: 80, height: 80)
-                                                .padding(5)
-                                                .cornerRadius(8)
-                                        }
-                                    } else {
-                                        // ユーザーが持っていないアバターのシルエットを表示
-                                        Button(action: {
-                                            selectedItem = item
-                                            audioManager.playSound()
-                                        }) {
-                                            Image("\(item.name)_シルエット") // シルエット画像は適宜用意してください
-                                                .resizable()
-                                                .aspectRatio(contentMode: .fit)
-                                                .frame(width: 80, height: 80)
-                                                .padding(5)
-                                                .cornerRadius(8)
-                                        }
-                                    }
-                                }
-                                .overlay(
-                                   RoundedRectangle(cornerRadius: 10)
-                                       .stroke((selectedItem?.name == item.name) ? Color.gray : Color.clear, lineWidth: 4)
-                               )
-                            }
-                        }
-                        .padding(5)
-                    }
-            .frame(maxWidth:.infinity,maxHeight:.infinity)
-//            .onReceive(authManager.$avatars) { newAvatars in
-//                if let updatedAvatar = newAvatars.first(where: { $0.usedFlag == 1 }) {
-////                            print(updatedAvatar)
-//                    self.selectedItem = updatedAvatar
-//                }
-//            }
-            .onAppear {
-                authManager.fetchAvatars {
-                    for item in allItems {
-                        let contains = authManager.avatars.contains(where: { $0.name == item.name })
-//                        print("Contains \(item.name): \(contains)")
-                    }
-                }
-            }
-Spacer()
-        }
-        .padding(.top,5)
-        .onAppear {
-            self.selectedItem = Item(name: "電太くん", attack: 10,probability: 25, health: 20, rarity: .normal)
-        }
-        .background(Color("purple2"))
-        .navigationBarBackButtonHidden(true)
-        .navigationBarItems(leading: Button(action: {
-            self.presentationMode.wrappedValue.dismiss()
-            audioManager.playCancelSound()
-        }) {
-            Image(systemName: "chevron.left")
-                .foregroundColor(.gray)
-            Text("戻る")
-                .foregroundColor(Color("fontGray"))
-        })
-        .navigationTitle("おとも図鑑")
-        .navigationBarTitleDisplayMode(.inline)
+    // Count each catalog character once, even when duplicate avatars are owned.
+    private var ownedNames: Set<String> {
+        Set(authManager.avatars.map(\.name))
+    }
+
+    private var collectedCount: Int {
+        let owned = ownedNames
+        return allItems.filter { owned.contains($0.name) }.count
+    }
+
+    private var collectionProgress: Double {
+        allItems.isEmpty ? 0 : Double(collectedCount) / Double(allItems.count)
+    }
+
+    private var availableRarities: [Rarity] {
+        Rarity.allCases.filter { rarity in
+            allItems.contains { $0.rarity == rarity }
         }
     }
 
-#Preview {
-    IllustratedView(isPresenting: .constant(false))
+    var filteredItems: [Item] {
+        if let rarity = selectedRarity {
+            return allItems.filter { $0.rarity == rarity }
+        }
+        return allItems
+    }
+
+    // MARK: - Body
+    var body: some View {
+        ZStack {
+            // Background
+            LinearGradient(
+                colors: [
+                    Color(red: 0.08, green: 0.08, blue: 0.12),
+                    Color(red: 0.1, green: 0.1, blue: 0.15)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Header
+                headerView
+
+                // Rarity filter
+                rarityFilterView
+                    .padding(.vertical, 12)
+
+                // Grid
+                ScrollView(showsIndicators: false) {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(filteredItems) { item in
+                            Button {
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    selectedItem = item
+                                }
+                                generateHapticFeedback()
+                                audioManager.playSound()
+                            } label: {
+                                IllustratedItemCardView(
+                                    item: item,
+                                    isOwned: ownedNames.contains(item.name),
+                                    isSelected: selectedItem?.name == item.name
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(ownedNames.contains(item.name) ? item.name : "未入手のおとも")
+                            .accessibilityHint("詳細を表示")
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 100)
+                }
+            }
+            .accessibilityHidden(selectedItem != nil)
+            .allowsHitTesting(selectedItem == nil)
+
+            // Detail overlay
+            if let item = selectedItem {
+                IllustratedDetailOverlayView(
+                    item: item,
+                    isOwned: ownedNames.contains(item.name),
+                    onClose: {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            selectedItem = nil
+                        }
+                    }
+                )
+            }
+        }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color(red: 0.08, green: 0.08, blue: 0.12), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+        .navigationBarItems(leading: backButton.disabled(selectedItem != nil))
+        .interactiveSwipeBackEnabled(selectedItem == nil, onBack: { presentationMode.wrappedValue.dismiss() })
+        .onAppear {
+            authManager.fetchAvatars {}
+        }
+    }
+
+    // MARK: - Header View
+    private var headerView: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("おとも図鑑")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+
+                Text("\(collectedCount) / \(allItems.count) 収集済み")
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.6))
+            }
+
+            Spacer()
+
+            // Collection progress ring
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.1), lineWidth: 4)
+                    .frame(width: 50, height: 50)
+
+                Circle()
+                    .trim(from: 0, to: CGFloat(collectionProgress))
+                    .stroke(
+                        LinearGradient(
+                            colors: [.purple, .cyan],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        style: StrokeStyle(lineWidth: 4, lineCap: .round)
+                    )
+                    .frame(width: 50, height: 50)
+                    .rotationEffect(.degrees(-90))
+
+                Text("\(Int(collectionProgress * 100))%")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 16)
+    }
+
+    // MARK: - Rarity Filter View
+    private var rarityFilterView: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                IllustratedFilterChip(
+                    title: "すべて",
+                    isSelected: selectedRarity == nil,
+                    color: .white
+                ) {
+                    withAnimation(.spring(response: 0.3)) {
+                        selectedRarity = nil
+                    }
+                }
+
+                ForEach(availableRarities, id: \.self) { rarity in
+                    IllustratedFilterChip(
+                        title: rarity.displayString,
+                        isSelected: selectedRarity == rarity,
+                        color: rarity.color
+                    ) {
+                        withAnimation(.spring(response: 0.3)) {
+                            selectedRarity = rarity
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    // MARK: - Back Button
+    private var backButton: some View {
+        Button(action: {
+            generateHapticFeedback()
+            presentationMode.wrappedValue.dismiss()
+            audioManager.playCancelSound()
+        }) {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .semibold))
+                Text("戻る")
+                    .font(.system(size: 16, weight: .medium))
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                Capsule()
+                    .fill(Color.white.opacity(0.15))
+            )
+        }
+    }
+}
+
+private extension IllustratedView.Item {
+    var imageName: String {
+        IllustratedAvatarAssetResolver.imageName(for: name)
+    }
+}
+
+private enum IllustratedAvatarAssetResolver {
+    /// 未所持でも本物のおとも画像を使い、表示側で黒く塗って隠す。
+    /// 専用のシークレット画像は用意しない(本体の形と食い違うため)。
+    static func imageName(for name: String) -> String {
+        UIImage(named: name) != nil ? name : "questionmark.circle.fill"
+    }
+}
+
+// MARK: - Filter Chip
+private struct IllustratedFilterChip: View {
+    let title: String
+    let isSelected: Bool
+    let color: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundColor(isSelected ? .white : color.opacity(0.8))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule()
+                        .fill(isSelected ? color.opacity(0.8) : color.opacity(0.15))
+                )
+                .overlay(
+                    Capsule()
+                        .stroke(color.opacity(isSelected ? 0 : 0.3), lineWidth: 1)
+                )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+// MARK: - Item Card View
+private struct IllustratedItemCardView: View {
+    let item: IllustratedView.Item
+    let isOwned: Bool
+    let isSelected: Bool
+
+    @State private var shimmer = false
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ZStack {
+                // Background glow for owned items
+                if isOwned {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(item.rarity.color.opacity(0.2))
+                        .blur(radius: 8)
+                }
+
+                // Card background
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(item.rarity.backgroundGradient)
+
+                // Border
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(
+                        isSelected ?
+                        item.rarity.color :
+                        Color.white.opacity(0.1),
+                        lineWidth: isSelected ? 2 : 1
+                    )
+
+                VStack(spacing: 8) {
+                    // Character image
+                    ZStack {
+                        if isOwned && (item.rarity == .legendRare || item.rarity == .mythicRare) {
+                            // Shimmer effect for legend
+                            Circle()
+                                .fill(
+                                    AngularGradient(
+                                        colors: [.yellow, .orange, .yellow, .white, .yellow],
+                                        center: .center
+                                    )
+                                )
+                                .frame(width: 70, height: 70)
+                                .blur(radius: 15)
+                                .rotationEffect(.degrees(shimmer ? 360 : 0))
+                        }
+
+                        avatarImage(width: 70, height: 70)
+                    }
+
+                    // Rarity indicator
+                    HStack(spacing: 2) {
+                        ForEach(0..<rarityStars, id: \.self) { _ in
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 8))
+                                .foregroundColor(item.rarity.color)
+                        }
+                    }
+                }
+                .padding(12)
+            }
+            .frame(height: 120)
+
+            // Name
+            Text(isOwned ? item.name : "???")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundColor(isOwned ? .white : .white.opacity(0.4))
+                .lineLimit(1)
+        }
+        .scaleEffect(isSelected ? 1.05 : 1)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
+        .onAppear {
+            if isOwned && (item.rarity == .legendRare || item.rarity == .mythicRare) {
+                withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
+                    shimmer = true
+                }
+            }
+        }
+    }
+
+    private var rarityStars: Int {
+        switch item.rarity {
+        case .normal: return 1
+        case .rare: return 2
+        case .superRare: return 3
+        case .ultraRare: return 4
+        case .legendRare: return 5
+        case .mythicRare: return 6
+        }
+    }
+
+    @ViewBuilder
+    private func avatarImage(width: CGFloat, height: CGFloat) -> some View {
+        let imageName = item.imageName
+
+        if imageName == "questionmark.circle.fill" {
+            Image(systemName: imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: width, height: height)
+                .foregroundColor(.white.opacity(isOwned ? 0.9 : 0.35))
+        } else {
+            Image(imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: width, height: height)
+                .colorMultiply(isOwned ? .white : .black)
+        }
+    }
+}
+
+// MARK: - Detail Overlay View
+private struct IllustratedDetailOverlayView: View {
+    let item: IllustratedView.Item
+    let isOwned: Bool
+    let onClose: () -> Void
+
+    @State private var appear = false
+    @State private var floatAnimation = false
+    @State private var glowAnimation = false
+
+    var body: some View {
+        ZStack {
+            // Background blur
+            Color.black.opacity(0.7)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    onClose()
+                }
+
+            // Detail card
+            VStack(spacing: 24) {
+                // Close button
+                HStack {
+                    Spacer()
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.white)
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(Color.white.opacity(0.2)))
+                    }
+                    .accessibilityLabel("詳細を閉じる")
+                }
+
+                // Rarity badge
+                Text(item.rarity.displayString)
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(item.rarity.gradient)
+                    )
+
+                // Character
+                ZStack {
+                    // Glow effect
+                    if isOwned {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [item.rarity.color.opacity(0.5), Color.clear],
+                                    center: .center,
+                                    startRadius: 0,
+                                    endRadius: 120
+                                )
+                            )
+                            .frame(width: 240, height: 240)
+                            .scaleEffect(glowAnimation ? 1.1 : 0.9)
+                    }
+
+                    avatarImage(width: 180, height: 180)
+                        .shadow(color: item.rarity.color.opacity(0.5), radius: 20, x: 0, y: 10)
+                        .offset(y: floatAnimation ? -10 : 10)
+                }
+
+                // Name
+                Text(isOwned ? item.name : "???")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+
+                // Stats
+                if isOwned {
+                    HStack(spacing: 40) {
+                        IllustratedStatDisplay(
+                            icon: "heart.fill",
+                            value: item.health,
+                            label: "HP",
+                            color: .red
+                        )
+
+                        IllustratedStatDisplay(
+                            icon: "bolt.fill",
+                            value: item.attack,
+                            label: "ATK",
+                            color: .blue
+                        )
+                    }
+                }
+            }
+            .padding(24)
+            .background(
+                RoundedRectangle(cornerRadius: 32)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.15, green: 0.15, blue: 0.2),
+                                Color(red: 0.1, green: 0.1, blue: 0.15)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 32)
+                            .stroke(item.rarity.color.opacity(0.5), lineWidth: 2)
+                    )
+            )
+            .padding(.horizontal, 32)
+            .scaleEffect(appear ? 1 : 0.8)
+            .opacity(appear ? 1 : 0)
+        }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, onClose)
+        .onAppear {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                appear = true
+            }
+            withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
+                floatAnimation = true
+            }
+            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                glowAnimation = true
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func avatarImage(width: CGFloat, height: CGFloat) -> some View {
+        let imageName = item.imageName
+
+        if imageName == "questionmark.circle.fill" {
+            Image(systemName: imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: width, height: height)
+                .foregroundColor(.white.opacity(isOwned ? 0.9 : 0.4))
+        } else {
+            Image(imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: width, height: height)
+                .colorMultiply(isOwned ? .white : .black)
+        }
+    }
+}
+
+// MARK: - Stat Display
+private struct IllustratedStatDisplay: View {
+    let icon: String
+    let value: Int
+    let label: String
+    let color: Color
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(color.opacity(0.2))
+                    .frame(width: 56, height: 56)
+
+                Image(systemName: icon)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(color)
+            }
+
+            Text("\(value)")
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+
+            Text(label)
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.6))
+        }
+    }
+}
+
+// MARK: - Preview
+struct IllustratedView_Previews: PreviewProvider {
+    static var previews: some View {
+        NavigationStack {
+            IllustratedView(isPresenting: .constant(false))
+        }
+    }
 }

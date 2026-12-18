@@ -1,0 +1,3 @@
+Installed 96 / 96 battle poses
+PASS: idle, attack, damage priority, pause, missing artwork, recovery
+PASS: all 48 learning monsters have attack/damage PNGs, transparency and clear canvas edges

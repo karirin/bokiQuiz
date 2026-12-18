@@ -1,0 +1,75 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-10-10",
+  "assets": [
+    {
+      "name": "itBasic",
+      "pose": "Face toward screen LEFT in a floating horizontal curled-paper swoosh pose, looking left with the face turned three-quarter left. The parchment body curls under itself and its quill trails diagonally to the right. No upright standing pose.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Face toward screen LEFT in a floating horizontal curled-paper swoosh pose, looking left with the face turned three-quarter left. The parchment body curls under itself and its quill trails diagonally to the right. No upright standing pose. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-bcb9474e-f111-492c-b5d6-b9d301ef5ea1.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/itBasicMonster1.imageset/itBasicMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/itBasicMonster1.png"
+    },
+    {
+      "name": "itManagement",
+      "pose": "Sit down facing directly FORWARD toward the viewer, both feet extended visibly forward, rounded ears symmetrical and hands resting on knees. Tail and gold winding key visible on one side. Calm curious expression. No standing or walking pose.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Sit down facing directly FORWARD toward the viewer, both feet extended visibly forward, rounded ears symmetrical and hands resting on knees. Tail and gold winding key visible on one side. Calm curious expression. No standing or walking pose. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-bf44d1bc-0769-41e6-8313-7ace86e3da53.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/itManagementMonster1.imageset/itManagementMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/itManagementMonster1.png"
+    },
+    {
+      "name": "infoBasic",
+      "pose": "Fly toward screen LEFT in a dramatic banking pose, face looking left, body tilted diagonally, one paper wing raised high and the other swept low. Feet tucked up. No symmetrical spread-wing frontal pose.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Fly toward screen LEFT in a dramatic banking pose, face looking left, body tilted diagonally, one paper wing raised high and the other swept low. Feet tucked up. No symmetrical spread-wing frontal pose. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-5ed8fafb-4543-4cd7-b5e8-c93094c38522.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/infoBasicMonster1.imageset/infoBasicMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/infoBasicMonster1.png"
+    },
+    {
+      "name": "infoManagement",
+      "pose": "Crouch very low in a three-quarter LEFT-facing pose, looking down-left, knees bent and tail stretched behind to right; carefully lower the SAME small bundle of wooden planks toward the ground with both paws. No upright standing pose, no new props.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Crouch very low in a three-quarter LEFT-facing pose, looking down-left, knees bent and tail stretched behind to right; carefully lower the SAME small bundle of wooden planks toward the ground with both paws. No upright standing pose, no new props. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-0a21e968-dba2-4bef-ad60-9a205fe1f431.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/infoManagementMonster1.imageset/infoManagementMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/infoManagementMonster1.png"
+    },
+    {
+      "name": "infoStrategy",
+      "pose": "Face STRAIGHT FORWARD toward the viewer, squat low with short legs splayed out symmetrically and lid tilted far open backwards; tongue hanging straight down center and eyes looking forward. Preserve the groceries inside but maintain a clean readable compact silhouette. No three-quarter pose.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Face STRAIGHT FORWARD toward the viewer, squat low with short legs splayed out symmetrically and lid tilted far open backwards; tongue hanging straight down center and eyes looking forward. Preserve the groceries inside but maintain a clean readable compact silhouette. No three-quarter pose. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-db54344c-2cc2-44a3-878c-9377664ea3f6.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/infoStrategyMonster1.imageset/infoStrategyMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/infoStrategyMonster1.png"
+    },
+    {
+      "name": "appliedBasic",
+      "pose": "Deep crouching, facing screen LEFT, head and eyes looking left-down, both knees sharply bent, using the same wrench low in front of its body, backpack high on back. Entire creature must visibly point left. No standing or walking.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Deep crouching, facing screen LEFT, head and eyes looking left-down, both knees sharply bent, using the same wrench low in front of its body, backpack high on back. Entire creature must visibly point left. No standing or walking. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-d7a08ace-274e-4168-9a35-f9dea9c795b4.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/appliedBasicMonster1.imageset/appliedBasicMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/appliedBasicMonster1.png"
+    },
+    {
+      "name": "appliedTechnology",
+      "pose": "Hang upside down directly FRONT-facing, with feet together at top of canvas and inverted head near lower center, clockwork wings partly folded asymmetrically around body. Eyes look at viewer. Clearly an upside-down bat, with all wings and feet within frame. No branch, ceiling or support.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Hang upside down directly FRONT-facing, with feet together at top of canvas and inverted head near lower center, clockwork wings partly folded asymmetrically around body. Eyes look at viewer. Clearly an upside-down bat, with all wings and feet within frame. No branch, ceiling or support. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-adcd43f8-e4de-4d56-a991-219a1ff69fb0.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/appliedTechnologyMonster1.imageset/appliedTechnologyMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/appliedTechnologyMonster1.png"
+    },
+    {
+      "name": "zeimu",
+      "pose": "Sit on its rump facing STRAIGHT FORWARD toward the viewer with both feet spread in front and wings folded at its sides, holding the SAME book open with both hands at belly level, looking down at the book happily. The miniature castle backpack remains recognizable rising behind its head. No upright walking pose.",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent RPG enemy sprite for a Japanese bookkeeping quiz iOS game. Input image 1 is the EDIT TARGET and character identity reference. Change ONLY the character pose and facing direction: Sit on its rump facing STRAIGHT FORWARD toward the viewer with both feet spread in front and wings folded at its sides, holding the SAME book open with both hands at belly level, looking down at the book happily. The miniature castle backpack remains recognizable rising behind its head. No upright walking pose. Preserve this exact character species, costume, accessories, colors, face features, line weight, polished cute chibi 2D game illustration style and shading. Do not redesign it or add items. One character only, entire body and all existing accessories visible, centered in square canvas with 5 percent clear margins on all sides. Actually transparent background, clean alpha, no ground shadow, no text, no border, no scene. Make the silhouette and body posture clearly different from the input.",
+      "generatedPath": "/Users/apple/.codex/generated_images/01a121e1-d159-7ed3-b14a-1751534dd90a/exec-281d4c30-2468-41a9-84c4-0f72a82b1362.png",
+      "assetPath": "/Users/apple/Desktop/bokiQuiz/boki/Assets.xcassets/モンスター/zeimuMonster1.imageset/zeimuMonster1.png",
+      "backupPath": "/Users/apple/Desktop/bokiQuiz/boki/GeneratedAssets/MonsterPoseVariation/before/zeimuMonster1.png"
+    }
+  ],
+  "validation": {
+    "transparentPNG": "passed for all 8 assets",
+    "imageSetReferences": "passed for all 8 assets",
+    "actool": "passed for iOS Simulator"
+  }
+}

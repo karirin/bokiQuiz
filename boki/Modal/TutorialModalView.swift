@@ -5,124 +5,44 @@ struct TutorialModalView: View {
     let onStartPractice: () -> Void
     let onSkip: () -> Void
     var recordsAnalytics = true
+    @State private var speechIndex = 0
     @State private var hasChosenAction = false
+    private let scenes: [QuestParityLimeOnboardingScene] = [.welcome, .introduction, .invitation]
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Color.black.opacity(0.55)
-                    .ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    ScrollView {
-                        VStack(spacing: 20) {
-                            welcomeArtwork
-
-                            VStack(spacing: 10) {
-                                Text("おともと一緒に、\n簿記の学習をはじめよう")
-                                    .font(.title2.bold())
-                                    .foregroundStyle(Color("fontGray"))
-                                Text("簿記の基本の3問を体験。\n時間制限なし。解説を読めば大丈夫です。")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                            VStack(alignment: .leading, spacing: 16) {
-                                guideRow(icon: "hand.tap.fill", title: "答えを選んで、解説を読む", detail: "3問で操作に慣れていきましょう。")
-                                guideRow(icon: "arrow.counterclockwise", title: "間違えた問題は、あとで復習", detail: "保存した問題は、ホームから復習できます。")
-                                guideRow(icon: "sparkles", title: "学ぶほど、おともも成長", detail: "コインを集めて、新しいおともと出会えます。")
-                            }
-                            .padding(18)
-                            .background(Color.blue.opacity(0.06), in: RoundedRectangle(cornerRadius: 18))
-                        }
-                        .padding(24)
-                    }
-
-                    VStack(spacing: 8) {
-                        Button {
-                            choose(onStartPractice)
-                        } label: {
-                            Label("まずは3問やってみる", systemImage: "arrow.right.circle.fill")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 16)
-                                .foregroundStyle(.white)
-                                .background(
-                                    LinearGradient(colors: [Color(hex: "477BE8"), Color(hex: "7560CA")], startPoint: .leading, endPoint: .trailing),
-                                    in: RoundedRectangle(cornerRadius: 16)
-                                )
-                        }
-                        .accessibilityIdentifier("onboarding.startPractice")
-
-                        Button {
-                            choose(onSkip)
-                        } label: {
-                            Text("あとで試す・ホームを見る")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .accessibilityIdentifier("onboarding.skip")
-
-                        Text("名前の登録はあとからできます")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(hasChosenAction)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 20)
-                }
-                .frame(maxWidth: 440)
-                .frame(maxHeight: min(740, max(0, geometry.size.height - 32)))
-                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 28))
-                .clipShape(RoundedRectangle(cornerRadius: 28))
-                .shadow(color: .black.opacity(0.2), radius: 24, y: 12)
-                .padding(.horizontal, 16)
+        QuestParityLimeOnboardingView(scene: scenes[speechIndex], onAdvance: advance) {
+            EmptyView()
+        } actions: {
+            Button("次へ", action: advance)
+                .buttonStyle(QuestParityLimeOnboardingButtonStyle())
+                .disabled(hasChosenAction)
+                .accessibilityIdentifier("onboarding.next")
+            Button("あとで試す・ホームを見る") {
+                guard !hasChosenAction else { return }
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                hasChosenAction = true
+                onSkip()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .font(.subheadline.weight(.semibold)).foregroundStyle(SlimeLoadingTheme.subInk)
+            .frame(maxWidth: .infinity, minHeight: 44).disabled(hasChosenAction)
+            .accessibilityIdentifier("onboarding.skip")
         }
         .onAppear { if recordsAnalytics { GrowthAnalytics.logOnboardingStart() } }
-        .accessibilityAddTraits(.isModal)
     }
 
-    private var welcomeArtwork: some View {
-        WelcomeDentaAnimation()
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(
-                LinearGradient(colors: [Color.blue.opacity(0.12), Color.purple.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: 24)
-            )
-            .accessibilityHidden(true)
-    }
-
-    private func guideRow(icon: String, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.blue)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.subheadline.bold())
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func choose(_ action: () -> Void) {
+    private func advance() {
         guard !hasChosenAction else { return }
-        hasChosenAction = true
-        generateHapticFeedback()
-        action()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        if speechIndex < scenes.count - 1 { speechIndex += 1 }
+        else {
+            hasChosenAction = true
+            onStartPractice()
+        }
     }
 }
 
 /// 呼吸、浮遊、首かしげ、背伸び、小さなジャンプを休みながら繰り返す。
-private struct WelcomeDentaAnimation: View {
+private struct WelcomeSageAnimation: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var startedAt = Date()
 
@@ -139,7 +59,7 @@ private struct WelcomeDentaAnimation: View {
                     .opacity(1 - pose.lift * 0.04)
                     .position(x: 46 + pose.sway * 0.4, y: 99.4)
 
-                Image("電太くん")
+                Image("ReviewSageDentakun")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 92, height: 92)

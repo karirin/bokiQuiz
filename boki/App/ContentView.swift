@@ -18,7 +18,7 @@ struct ModernUserNameBar: View {
     let streakCount: Int
     let badgeLabels: [String]
     let onTapRegister: () -> Void
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
@@ -85,7 +85,7 @@ struct ModernUserNameBar: View {
 struct ModernCoinBar: View {
     let coins: Int
     @State private var isAnimating = false
-    
+
     var body: some View {
         HStack(spacing: 6) {
             // コインアイコン
@@ -100,14 +100,14 @@ struct ModernCoinBar: View {
                     )
                     .frame(width: 24, height: 24)
                     .shadow(color: .orange.opacity(0.5), radius: 3, x: 0, y: 2)
-                
+
                 Text("¢")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.white)
             }
             .scaleEffect(isAnimating ? 1.1 : 1.0)
-            
-            Text("\(coins)")
+
+            Text(AuthManager.coinBalanceText(coins))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(Color("fontGray"))
                 .contentTransition(.numericText())
@@ -149,12 +149,12 @@ struct ModernLevelBar: View {
     let level: Int
     let experience: Int
     let maxExperience: Int
-    
+
     private var progress: CGFloat {
         guard maxExperience > 0 else { return 0 }
         return CGFloat(experience) / CGFloat(maxExperience)
     }
-    
+
     var body: some View {
         HStack(spacing: 10) {
             // レベルバッジ
@@ -169,7 +169,7 @@ struct ModernLevelBar: View {
                     )
                     .frame(width: 40, height: 40)
                     .shadow(color: .purple.opacity(0.4), radius: 4, x: 0, y: 2)
-                
+
                 VStack(spacing: -2) {
                     Text("Lv")
                         .font(.system(size: 9, weight: .medium))
@@ -179,7 +179,7 @@ struct ModernLevelBar: View {
                         .foregroundColor(.white)
                 }
             }
-            
+
             // 経験値バー
             ProgressExpBar(level: level, experience: experience)
 //            VStack(alignment: .leading, spacing: 4) {
@@ -192,13 +192,13 @@ struct ModernLevelBar: View {
 //                        .font(.system(size: 11, weight: .semibold, design: .rounded))
 //                        .foregroundColor(Color("fontGray"))
 //                }
-//                
+//
 //                GeometryReader { geometry in
 //                    ZStack(alignment: .leading) {
 //                        // 背景
 //                        RoundedRectangle(cornerRadius: 6)
 //                            .fill(Color.gray.opacity(0.2))
-//                        
+//
 //                        // プログレス
 //                        RoundedRectangle(cornerRadius: 6)
 //                            .fill(
@@ -210,7 +210,7 @@ struct ModernLevelBar: View {
 //                            )
 //                            .frame(width: geometry.size.width * progress)
 //                            .animation(.spring(response: 0.5, dampingFraction: 0.8), value: progress)
-//                        
+//
 //                        // シャイン効果
 //                        RoundedRectangle(cornerRadius: 6)
 //                            .fill(
@@ -245,12 +245,12 @@ struct ModernStatusCard: View {
     let attack: Int
     let baseAttack: Int
     let bonusAttack: Int
-    
+
     var body: some View {
         HStack(spacing: 16) {
             HStack(spacing: isSmallDevice() ? 0 : -20) {
                 ZStack{
-                    Image(avatarName.isEmpty ? "defaultIcon" : (avatarName as? String) ?? "")
+                    Image(otomo: avatarName.isEmpty ? "defaultIcon" : (avatarName as? String) ?? "")
                         .resizable()
                         .scaledToFit()
                         .frame(width: isSmallDevice() ? 150 : 200)
@@ -287,7 +287,7 @@ struct ModernStatusCard: View {
                                             .lineLimit(1)
                                             .minimumScaleFactor(0.7)
                                             .fixedSize(horizontal: true, vertical: false)
-                                        Image(avatarName.isEmpty ? "defaultIcon" : (avatarName as? String) ?? "")
+                                        Image(otomo: avatarName.isEmpty ? "defaultIcon" : (avatarName as? String) ?? "")
                                             .resizable()
                                             .scaledToFit()
                                             .frame(height:isSmallDevice() ? 30 : 40)
@@ -325,7 +325,7 @@ struct ModernStatusCard: View {
                                             .lineLimit(1)
                                             .minimumScaleFactor(0.7)
                                             .fixedSize(horizontal: true, vertical: false)
-                                        Image(avatarName.isEmpty ? "defaultIcon" : (avatarName as? String) ?? "")
+                                        Image(otomo: avatarName.isEmpty ? "defaultIcon" : (avatarName as? String) ?? "")
                                             .resizable()
                                             .scaledToFit()
                                             .frame(height:isSmallDevice() ? 30 : 40)
@@ -352,7 +352,7 @@ struct ModernStatRow: View {
     let value: Int
     let bonus: Int
     let avatarName: String
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             // メインステータス
@@ -362,37 +362,37 @@ struct ModernStatRow: View {
                     RoundedRectangle(cornerRadius: 8)
                         .fill(iconColor.opacity(0.15))
                         .frame(width: 32, height: 32)
-                    
+
                     Image(systemName: icon)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(iconColor)
                 }
-                
+
                 VStack(alignment: .leading, spacing: 2) {
                     Text(label)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.secondary)
-                    
+
                     Text("\(value)")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Color("fontGray"))
                 }
-                
+
                 Spacer()
             }
-            
+
             // ボーナス表示
             if bonus > 0 {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 12))
                         .foregroundColor(.green)
-                    
+
                     Text("+\(bonus)")
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .foregroundColor(.green)
-                    
-                    Image(avatarName.isEmpty ? "defaultIcon" : avatarName)
+
+                    Image(otomo: avatarName.isEmpty ? "defaultIcon" : avatarName)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)
@@ -417,7 +417,7 @@ struct ModernStatRow: View {
 /// モダンなお問い合わせボタン
 struct ModernHelpButton: View {
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
@@ -491,7 +491,7 @@ private struct CompactHomeSectionHeader: View {
     }
 }
 
-private struct HomeModeTile: View {
+struct HomeModeTile: View {
     let title: String
     let artworkName: String
     var aspectRatio: CGFloat = 1.9
@@ -806,12 +806,17 @@ private struct CompactHomeProfileCard: View {
         HStack(alignment: .top, spacing: 12) {
             Color.clear
                 .frame(width: 72, height: 82)
-                .overlay(
-                    Image(avatarName.isEmpty ? "defaultIcon" : avatarName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 108, height: 123)
-                )
+                .overlay {
+                    if let motion = HomeOtomoMotion.profile(for: avatarName) {
+                        HomeAnimatedOtomoView(avatarName: avatarName, motion: motion, size: 108, showsShadow: false)
+                            .frame(width: 108, height: 123)
+                    } else {
+                        Image(otomo: avatarName.isEmpty ? "defaultIcon" : avatarName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 108, height: 123)
+                    }
+                }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 7) {
@@ -836,7 +841,7 @@ private struct CompactHomeProfileCard: View {
 
                     Spacer(minLength: 4)
 
-                    Label("\(coins)", systemImage: "dollarsign.circle.fill")
+                    Label(AuthManager.coinBalanceText(coins), systemImage: "dollarsign.circle.fill")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Color(red: 0.64, green: 0.43, blue: 0.04))
                         .lineLimit(1)
@@ -919,7 +924,7 @@ private struct CompactHomeProfileCard: View {
                 Spacer(minLength: 0)
 
                 HStack(spacing: 3) {
-                    Image(avatarName.isEmpty ? "defaultIcon" : avatarName)
+                    Image(otomo: avatarName.isEmpty ? "defaultIcon" : avatarName)
                         .renderingMode(.original)
                         .resizable()
                         .scaledToFit()
@@ -960,13 +965,22 @@ struct ViewPositionKey: PreferenceKey {
 }
 
 // MARK: - Main ContentView
+/// Construct the destination only when SwiftUI displays the navigation link.
+private struct PerformanceHomeDestination<Content: View>: View {
+    let content: () -> Content
+    var body: some View { content() }
+}
+
 struct ContentView: View {
+    private let isHomeTabSelected: Bool
+
+    init(isHomeTabSelected: Bool = true) {
+        self.isHomeTabSelected = isHomeTabSelected
+    }
+
+    @ObservedObject private var parityGrowth = QuestParityStoryGrowthQueue.shared
     @ObservedObject var authManager = AuthManager.shared
     @ObservedObject private var missionManager = MissionManager.shared
-    @ObservedObject private var friendManager = FriendManager.shared
-    @ObservedObject private var battleManager = BattleManager.shared
-    @ObservedObject private var guildManager = GuildManager.shared
-    @ObservedObject private var storyViewModel = PositionViewModel.shared
     @ObservedObject private var notificationRouter = AppNotificationRouter.shared
     @ObservedObject private var pushNotificationService = PushNotificationService.shared
     @State private var userName: String = ""
@@ -989,20 +1003,20 @@ struct ContentView: View {
     @State private var isPresentingIllustratedView: Bool = false
     @State private var isPresentingPentagonView: Bool = false
     @State private var isPresentingRankingView: Bool = false
-    @State private var isPresentingFriendView: Bool = false
-    @State private var isPresentingGuildView: Bool = false
-    @State private var isPresentingWeeklyLeagueView: Bool = false
+    @State private var isPresentingBookmarks: Bool = false
+    @State private var isPresentingGlossary: Bool = false
+    @State private var otomoPremiumTopic: HomeOtomoStudyTopic?
     @State private var isPresentingReviewFromNotification: Bool = false
     @State private var isPresentingITReview: Bool = false
     @State private var isPresentingInitialDiagnostic: Bool = false
     @State private var initialPracticeSessionID = UUID()
     @State private var initialLearningFlow = InitialLearningFlow(
         hasSeenWelcome: UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
-        hasPendingNameRegistration: UserDefaults.standard.bool(forKey: "onboarding.needsNameRegistration")
+        hasPendingNameRegistration: UserDefaults.standard.bool(forKey: "onboarding.needsNameRegistration"),
+        isFirstLaunchSession: InitialTutorialLaunchGate.isFirstLaunchSession
     )
     @ObservedObject private var learningTour = InitialLearningTour.shared
     @AppStorage("growth.analytics.initialDiagnosticCompleted") private var hasCompletedInitialPractice = false
-    @AppStorage("onboarding.hasSeenReviewReminder") private var hasSeenReviewReminder = false
     @AppStorage("onboarding.offersInitialPractice") private var offersInitialPractice = false
     @AppStorage("onboarding.needsNameRegistration") private var needsInitialNameRegistration = false
     @State private var isPresentingDailyQuickQuiz: Bool = false
@@ -1011,11 +1025,11 @@ struct ContentView: View {
     @State private var dailyQuickQuizProgress: DailyQuickQuizProgress?
     @State private var dailyLearningLoadedUserId: String?
     @State private var dailyLearningContext: LearningEntryContext?
+    @State private var reminderLearningContext: LearningEntryContext?
+    @State private var showDailyLearningCompleted = false
     @State private var scheduledReviewContext: LearningEntryContext?
     @State private var recordedLearningImpressions: Set<String> = []
     @State private var reviewSummaryRequestID = UUID()
-    @State private var friendInitialSection: FriendListInitialSection = .friends
-    @State private var weeklyLeagueNotificationLaunch: WeeklyLeagueNotificationLaunch?
     @State private var isPresentingMissionView: Bool = false
     @State private var audioPlayerKettei: AVAudioPlayer?
     @ObservedObject var audioManager = AudioManager.shared
@@ -1046,9 +1060,26 @@ struct ContentView: View {
     @State private var isSignUpFlag: Bool = true
     @State private var updateNameFlag: Bool = false
     @State private var offlineFeatureNotice: String?
+    @StateObject private var appUpdateEventClock = LimitedGachaClock()
     @State private var presentedAppUpdate: AppUpdate?
+    @State private var isPresentingLearningVideos = false
+    @State private var isPresentingVideoFeatureNotice = false
+    @AppStorage("learningVideo.homeNotice.v1") private var hasShownVideoFeatureNotice = false
     @AppStorage(AppUpdateReadState.storageKey) private var readAppUpdateIDs = Data()
     @AppStorage(AppUpdateReadState.automaticPresentationKey) private var automaticallyPresentedUpdateID = ""
+    @AppStorage(AppUpdateReadState.automaticPresentationIDsKey) private var automaticallyPresentedUpdateIDs = Data()
+    private struct WeekExerciseRoute: Identifiable {
+        let id = UUID()
+        let owner: String
+        let offer: OtomoWeekOffer
+        let questions: [QuizQuestion]
+        let answered: Int
+        let correct: Int
+    }
+    @State private var weekOffer: OtomoWeekOffer?
+    @State private var weekExercise: WeekExerciseRoute?
+    @State private var otomoSuggestionIndex = 0
+    @State private var isPresentingHomeMenu = false
 
     private static let homeLoadingTimeout: TimeInterval = 8
 
@@ -1061,17 +1092,25 @@ struct ContentView: View {
     private var maxExperience: Int {
         return 100 // または authManager から取得
     }
-    
+
+    private var activeAvatar: Avatar? {
+        authManager.avatars.first(where: { $0.usedFlag == 1 })
+    }
+
     private var avatarName: String {
-        return avatar.first?["name"] as? String ?? ""
+        return activeAvatar?.name ?? (avatar.first?["name"] as? String) ?? ""
     }
-    
+
+    private var homeCompanionProgress: QuestParityOtomoProgress {
+        .init(experience: max(activeAvatar?.otomoExperience ?? (avatar.first?["otomoExperience"] as? Int ?? 0),
+            parityGrowth.experience(for: avatarName, userID: authManager.currentUserId)))
+    }
     private var avatarBonusHp: Int {
-        return avatar.first?["health"] as? Int ?? 0
+        homeCompanionProgress.stat(activeAvatar?.health ?? (avatar.first?["health"] as? Int) ?? 0)
     }
-    
+
     private var avatarBonusAttack: Int {
-        return avatar.first?["attack"] as? Int ?? 0
+        return homeCompanionProgress.stat(activeAvatar?.attack ?? (avatar.first?["attack"] as? Int) ?? 0)
     }
 
     private var streakBadgeLabels: [String] {
@@ -1088,63 +1127,34 @@ struct ContentView: View {
         return badges
     }
 
-    private var guildMissionProgress: Double? {
-        guard let mission = guildManager.mission, mission.target > 0 else { return nil }
-        return Double(mission.correctTotal) / Double(mission.target)
-    }
-
-    private var guildProgressLabel: String? {
-        guard let progress = guildMissionProgress else { return nil }
-        return "達成\(Int(min(max(progress, 0), 1) * 100))%"
-    }
-
-    private var friendNotificationCount: Int {
-        friendManager.incomingRequests.count + friendManager.pendingThanksCount
-    }
-
-    private var guildNotificationCount: Int {
-        let claimableMissions = guildManager.missionProgresses.filter {
-            $0.isCompleted && !$0.isClaimed
-        }.count
-        return claimableMissions + guildManager.claimableRankRewards.count
-    }
-
     private var homeNotificationCount: Int {
         missionManager.totalClaimableCount
-            + friendNotificationCount
-            + battleManager.incomingBattles.count
-            + guildNotificationCount
-    }
-
-    private var challengeSectionHeader: some View {
-        CompactHomeSectionHeader(title: "挑戦する")
     }
 
     private var navigationLinks: some View {
         Group {
-            NavigationLink("", destination: ManagerListView(isPresenting: $isPresentingQuizList).navigationBarBackButtonHidden(true), isActive: $isPresentingQuizList)
-            NavigationLink("", destination: StoryView(isReturnActive: .constant(true), isPresented: $isPresentingTraining).navigationBarBackButtonHidden(true), isActive: $isPresentingTraining)
-            NavigationLink("", destination: GachaManagerView(isPresenting: $isPresentingGachaView).navigationBarBackButtonHidden(true), isActive: $isPresentingGachaView)
-            NavigationLink("", destination: IllustratedView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true), isActive: $isPresentingIllustratedView)
-            NavigationLink("", destination: TittlesView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true), isActive: $isPresentingTittleView)
-            NavigationLink("", destination: RankingView(audioManager: audioManager).navigationBarBackButtonHidden(true), isActive: $isPresentingRankingView)
-            NavigationLink("", destination: FriendListView(initialSection: friendInitialSection), isActive: $isPresentingFriendView)
-            NavigationLink("", destination: GuildEntryView(), isActive: $isPresentingGuildView)
-            NavigationLink("", destination: WeeklyLeagueView(notificationLaunch: weeklyLeagueNotificationLaunch), isActive: $isPresentingWeeklyLeagueView)
-            NavigationLink("", destination: QuizIncorrectAnswerListView(isPresenting: $isPresentingReviewFromNotification, learningContext: scheduledReviewContext).id(scheduledReviewContext?.flowID).navigationBarBackButtonHidden(true), isActive: $isPresentingReviewFromNotification)
-            NavigationLink("", destination: QuizITIncorrectAnswerListView(
+            NavigationLink("", destination: PerformanceHomeDestination { ManagerListView(isPresenting: $isPresentingQuizList).navigationBarBackButtonHidden(true) }, isActive: $isPresentingQuizList)
+            NavigationLink("", destination: PerformanceHomeDestination { StoryView(isReturnActive: .constant(true), isPresented: $isPresentingTraining).navigationBarBackButtonHidden(true) }, isActive: $isPresentingTraining)
+            NavigationLink("", destination: PerformanceHomeDestination { GachaManagerView(isPresenting: $isPresentingGachaView) }, isActive: $isPresentingGachaView)
+            NavigationLink("", destination: PerformanceHomeDestination { IllustratedView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true) }, isActive: $isPresentingIllustratedView)
+            NavigationLink("", destination: PerformanceHomeDestination { TittlesView(isPresenting: .constant(false)).navigationBarBackButtonHidden(true) }, isActive: $isPresentingTittleView)
+            NavigationLink("", destination: PerformanceHomeDestination { RankingView(audioManager: audioManager).navigationBarBackButtonHidden(true) }, isActive: $isPresentingRankingView)
+            NavigationLink("", destination: PerformanceHomeDestination { BookmarkedQuestionsView() }, isActive: $isPresentingBookmarks)
+            NavigationLink("", destination: PerformanceHomeDestination { GlossaryHomeView() }, isActive: $isPresentingGlossary)
+            NavigationLink("", destination: PerformanceHomeDestination { QuizIncorrectAnswerListView(isPresenting: $isPresentingReviewFromNotification, learningContext: scheduledReviewContext).id(scheduledReviewContext?.flowID).navigationBarBackButtonHidden(true) }, isActive: $isPresentingReviewFromNotification)
+            NavigationLink("", destination: PerformanceHomeDestination { QuizITIncorrectAnswerListView(
                 isPresenting: $isPresentingITReview,
                 isDailyReview: true,
                 learningContext: dailyLearningContext
-            ).id(dailyLearningContext?.flowID).navigationBarBackButtonHidden(true), isActive: $isPresentingITReview)
-            NavigationLink("", destination: QuizITBasicList(isPresenting: $isPresentingInitialDiagnostic, questionLimit: 3, isInitialDiagnostic: true).id(initialPracticeSessionID).navigationBarBackButtonHidden(true), isActive: $isPresentingInitialDiagnostic)
-            NavigationLink("", destination: QuizITBasicList(isPresenting: $isPresentingDailyQuickQuiz, questionLimit: 3, learningContext: dailyLearningContext).id(dailyLearningContext?.flowID).navigationBarBackButtonHidden(true), isActive: $isPresentingDailyQuickQuiz)
-            NavigationLink("", destination: MissionView(), isActive: $isPresentingMissionView)
+            ).id(dailyLearningContext?.flowID).navigationBarBackButtonHidden(true) }, isActive: $isPresentingITReview)
+            NavigationLink("", destination: PerformanceHomeDestination { QuizITBasicList(isPresenting: $isPresentingInitialDiagnostic, questionLimit: 3, isInitialDiagnostic: true).id(initialPracticeSessionID).navigationBarBackButtonHidden(true) }, isActive: $isPresentingInitialDiagnostic)
+            NavigationLink("", destination: PerformanceHomeDestination { QuizITBasicList(isPresenting: $isPresentingDailyQuickQuiz, questionLimit: 3, learningContext: dailyLearningContext).id(dailyLearningContext?.flowID).navigationBarBackButtonHidden(true) }, isActive: $isPresentingDailyQuickQuiz)
+            NavigationLink("", destination: PerformanceHomeDestination { MissionView() }, isActive: $isPresentingMissionView)
         }
         .frame(width: 0, height: 0)
         .hidden()
     }
-    
+
     var body: some View {
         NavigationView {
             ZStack {
@@ -1152,234 +1162,24 @@ struct ContentView: View {
                     SlimeFullScreenLoadingView()
                 } else {
                     VStack(spacing: 0) {
-                        // 広告バナー
-                        if connectivity.isConnected && appState.shouldShowAds {
-                            BannerAdView()
-                        }
-
                         if !connectivity.isConnected {
                             OfflineStatusBanner()
                         }
-                        
+
                         ZStack(alignment: .top) {
                             navigationLinks
 
-                            ScrollView(.vertical, showsIndicators: false) {
-                                LazyVStack(spacing: 10) {
-                                    CompactHomeProfileCard(
-                                        userName: userName,
-                                        avatarName: avatarName,
-                                        coins: userMoney,
-                                        level: authManager.level,
-                                        experience: authManager.experience,
-                                        maxExperience: maxExperience,
-                                        hp: userHp + avatarBonusHp,
-                                        hpBonus: avatarBonusHp,
-                                        attack: userAttack + avatarBonusAttack,
-                                        attackBonus: avatarBonusAttack,
-                                        registerName: {
-                                            openOnlineFeature("名前の登録") {
-                                                updateNameFlag = true
-                                            }
-                                        },
-                                        showUpdates: {
-                                            generateHapticFeedback()
-                                            presentedAppUpdate = AppUpdate.latest
-                                        }
-                                    )
-                                    .onChange(of: updateNameFlag) { _ in
-                                        refreshUserProfile()
-                                    }
-
-                                    if offersInitialPractice && !hasCompletedInitialPractice {
-                                        InitialPracticeHomeCard(action: startInitialPractice)
-                                    }
-
-                                    ForEach(homeLearningActivities) { activity in
-                                        homeLearningEntry(activity)
-                                            .onAppear { recordLearningImpression(activity) }
-                                            .onChange(of: activity) { updated in recordLearningImpression(updated) }
-                                    }
-
-                                    challengeSectionHeader
-
-                                    LazyVGrid(
-                                        columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2),
-                                        spacing: 6
-                                    ) {
-                                        HomeModeTile(
-                                            title: "学習モード",
-                                            artworkName: "HomeTrainingButtonLandscapeV2",
-                                            artworkContentBounds: CGRect(x: 8.0 / 1728, y: 6.0 / 910,
-                                                                         width: 1712.0 / 1728, height: 881.0 / 910),
-                                            stretchesArtworkToFrame: true
-                                        ) {
-                                            generateHapticFeedback()
-                                            learningTour.advance(from: .home)
-                                            isPresentingQuizList = true
-                                            audioManager.playSound()
-                                        }
-                                        .learningTourTarget(.home)
-                                        .accessibilityIdentifier("learningTour.openLearningMode")
-
-                                        HomeModeTile(
-                                            title: "ダンジョン",
-                                            artworkName: "HomeDungeonButtonLandscapeV2",
-                                            artworkContentBounds: CGRect(x: 11.0 / 1728, y: 31.0 / 910,
-                                                                         width: 1706.0 / 1728, height: 838.0 / 910),
-                                            stretchesArtworkToFrame: true
-                                        ) {
-                                            generateHapticFeedback()
-                                            openOnlineFeature("ダンジョン") {
-                                                isPresentingTraining = true
-                                                audioManager.playSound()
-                                            }
-                                        }
-                                    }
-
-                                    LazyVGrid(
-                                        columns: [
-                                            GridItem(.flexible(), spacing: 8),
-                                            GridItem(.flexible(), spacing: 8)
-                                        ],
-                                        spacing: 8
-                                    ) {
-                                        CompactHomeFeatureCard(
-                                            title: "週間リーグ",
-                                            subtitle: battleManager.incomingBattles.isEmpty
-                                                ? "今週の順位を確認"
-                                                : "対戦できみの番です",
-                                            icon: .asset("HomeWeeklyLeagueIcon"),
-                                            accent: Color(red: 0.82, green: 0.59, blue: 0.04),
-                                            badge: battleManager.incomingBattles.count
-                                        ) {
-                                            openSocialFeature("週間リーグ") { isPresentingWeeklyLeagueView = true }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "ミッション",
-                                            subtitle: missionManager.totalClaimableCount > 0
-                                                ? "達成報酬を受け取ろう"
-                                                : "今日の目標を確認",
-                                            icon: .asset("HomeMissionIcon"),
-                                            accent: Color(red: 0.25, green: 0.48, blue: 0.95),
-                                            badge: missionManager.totalClaimableCount
-                                        ) {
-                                            openOnlineFeature("ミッション") { isPresentingMissionView = true }
-                                        }
-                                    }
-
-                                    CompactHomeSectionHeader(title: "あつめる")
-
-                                    LazyVGrid(
-                                        columns: [
-                                            GridItem(.flexible(), spacing: 8),
-                                            GridItem(.flexible(), spacing: 8)
-                                        ],
-                                        spacing: 8
-                                    ) {
-                                        CompactHomeFeatureCard(
-                                            title: "ガチャ",
-                                            subtitle: "コインでおともを獲得",
-                                            icon: .asset("HomeGachaIcon"),
-                                            accent: .pink
-                                        ) {
-                                            openHomeFeature("ガチャ") { isPresentingGachaView = true }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "ランキング",
-                                            subtitle: "みんなの記録を確認",
-                                            icon: .asset("HomeRankingIcon"),
-                                            accent: .purple
-                                        ) {
-                                            openHomeFeature("ランキング") { isPresentingRankingView = true }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "おとも図鑑",
-                                            subtitle: "集めたおともを見る",
-                                            icon: .asset("HomeCompanionDexIcon"),
-                                            accent: .teal
-                                        ) {
-                                            openHomeFeature("おとも図鑑") { isPresentingIllustratedView = true }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "称号",
-                                            subtitle: "実績で称号を獲得",
-                                            icon: .asset("HomeTitleIcon"),
-                                            accent: .orange
-                                        ) {
-                                            openHomeFeature("称号") { isPresentingTittleView = true }
-                                        }
-                                    }
-
-                                    CompactHomeSectionHeader(title: "みんなで")
-
-                                    LazyVGrid(
-                                        columns: [
-                                            GridItem(.flexible(), spacing: 8),
-                                            GridItem(.flexible(), spacing: 8)
-                                        ],
-                                        spacing: 8
-                                    ) {
-                                        CompactHomeFeatureCard(
-                                            title: "フレンド",
-                                            subtitle: friendNotificationCount == 0
-                                                ? "フレンドとつながろう"
-                                                : "新着情報があります",
-                                            icon: .asset("HomeFriendIcon"),
-                                            accent: Color(red: 0.94, green: 0.35, blue: 0.65),
-                                            badge: friendNotificationCount
-                                        ) {
-                                            openSocialFeature("フレンド") { isPresentingFriendView = true }
-                                        }
-
-                                        CompactHomeFeatureCard(
-                                            title: "ギルド",
-                                            subtitle: guildManager.guild?.name ?? "仲間と一緒に強くなろう",
-                                            icon: .asset("HomeGuildIcon"),
-                                            accent: Color(red: 0.05, green: 0.71, blue: 0.49),
-                                            badge: guildNotificationCount,
-                                            progress: guildMissionProgress,
-                                            progressLabel: guildProgressLabel
-                                        ) {
-                                            openSocialFeature("ギルド") { isPresentingGuildView = true }
-                                        }
-
-                                    }
-                                }
-                                .padding(.horizontal, 16)
-                                .padding(.top, 8)
-                                .padding(.bottom, 12)
-                            }
-                            // iPhone SEなど縦幅の小さい端末では、TabViewのフローティングバーが
-                            // 最後の「フレンド」「ギルド」に重なる。末尾をバーの上まで
-                            // スクロールできるだけの非操作領域を確保する。
-                            .safeAreaInset(edge: .bottom, spacing: 0) {
-                                Color.clear
-                                    .frame(height: 88)
-                                    .allowsHitTesting(false)
-                                    .accessibilityHidden(true)
-                            }
+                            h1HomeContent
                         }
                         .background {
                             // 背景のアスペクト比でホームや広告の領域を押し広げない。
-                            GeometryReader { geometry in
-                                Image("HomeBackgroundAdventure")
-                                    .resizable()
-                                    .interpolation(.high)
-                                    .scaledToFill()
-                                    .frame(width: geometry.size.width, height: geometry.size.height)
-                                    .clipped()
-                            }
-                            .ignoresSafeArea()
-                            .allowsHitTesting(false)
+                            HomeH1Background(anchorY: nil, defaultImageName: "HomeBackgroundAdventure")
+                                .ignoresSafeArea()
+                                .allowsHitTesting(false)
                         }
                     }
                 }
-                
+
                 // MARK: - Overlays
                 if showLoginBonus {
                     Color.black.opacity(0.4)
@@ -1394,7 +1194,7 @@ struct ContentView: View {
                             showCoinAlert = true
                         }
                 }
-                
+
                 if showLoginBonusModern {
                     LoginBonusModernView(
                         isPresented: $showLoginBonusModern,
@@ -1421,21 +1221,25 @@ struct ContentView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(200)
                 }
-                
+
                 if customerFlag {
                     ReviewView(isPresented: $customerFlag, helpFlag: $helpFlag)
                 }
-                
+
                 if csFlag {
                     HelpModalView(isPresented: $csFlag)
                 }
-                
+
                 if helpFlag {
                     HelpModalView(isPresented: $helpFlag)
                 }
-                
+
                 if updateNameFlag {
                     ChangeNameView(isPresented: $updateNameFlag, isReturnBtn: .constant(true), tutorialNum: .constant(0), authManager: authManager)
+                }
+
+                if initialLearningFlow.phase == .departure {
+                    QuestParityDepartureView(finish: finishInitialDeparture).zIndex(310)
                 }
 
                 if initialLearningFlow.phase == .welcome {
@@ -1452,6 +1256,7 @@ struct ContentView: View {
                             continueHomePresentations()
                         }
                     )
+                    .onAppear { LaunchDiagnostics.advance(.welcome) }
                     .zIndex(300)
                 }
 
@@ -1471,30 +1276,21 @@ struct ContentView: View {
                     .zIndex(340)
                 }
 
-                if initialLearningFlow.phase == .reminder {
-                    ReviewReminderOptInView(
-                        plan: InitialLearningPlanStore.load(userID: authManager.currentUserId ?? InitialLearningPlanStore.localGuestID)
-                            ?? InitialLearningPlan(completedAt: Date(), incorrectCount: 0)
-                    ) {
-                        initialLearningFlow.finishReminder()
-                        continueHomePresentations()
-                    }
-                    .zIndex(350)
-                }
             }
             .fontWeight(.bold)
             .background(Color("Color2"))
+            // キーボードを閉じる操作はホーム内に限定し、遷移先の検索・リンクに干渉させない。
+            .simultaneousGesture(
+                TapGesture().onEnded {
+                    guard !updateNameFlag, initialLearningFlow.phase != .nameRegistration else { return }
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                    to: nil, from: nil, for: nil)
+                }
+            )
         }
         .navigationBarBackButtonHidden(true)
         .navigationViewStyle(StackNavigationViewStyle())
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .simultaneousGesture(
-            TapGesture().onEnded {
-                guard !updateNameFlag, initialLearningFlow.phase != .nameRegistration else { return }
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
-                                                to: nil, from: nil, for: nil)
-            }
-        )
         .alert(isPresented: $showCoinAlert) {
             Alert(
                 title: Text("ログインボーナス！！"),
@@ -1503,8 +1299,12 @@ struct ContentView: View {
                 }
             )
         }
+        .alert("今日の学習は完了しています", isPresented: $showDailyLearningCompleted) {
+            Button("OK", role: .cancel) {}
+        }
         .onAppear {
 
+            LaunchDiagnostics.advance(.home)
             GrowthAnalytics.logFirstOpenIfNeeded()
             resumeLearningTourIfNeeded()
 
@@ -1518,8 +1318,40 @@ struct ContentView: View {
             }
             initializeUserIfNeeded()
         }
+        .fullScreenCover(item: $weekExercise, onDismiss: refreshReviewSummary) { route in
+            OtomoWeekExercise(userID: route.owner, questions: route.questions,
+                isRetry: { if case .retry = route.offer.kind { return true }; return false }(),
+                initialAnsweredCount: route.answered, initialCorrectCount: route.correct, otomoName: avatarName,
+                onAnswer: { question, correct in
+                    guard weekOwner == route.owner else { return }
+                    OtomoWeekExperiment.shared.recordTaskAnswer(userID: route.owner, day: route.offer.day,
+                                                               question: question, correct: correct)
+                }, onComplete: refreshWeekOffer)
+        }
+        .fullScreenCover(isPresented: $isPresentingLearningVideos, onDismiss: continueHomePresentations) {
+            LearningVideoLibraryView(accountID: authManager.currentUserId ?? "guest", entrySource: "home")
+                .id(authManager.currentUserId)
+        }
         .fullScreenCover(isPresented: $preFlag) {
             PreView(audioManager: audioManager, source: .ad)
+        }
+        .fullScreenCover(item: $reminderLearningContext, onDismiss: refreshReviewSummary) { context in
+            let isPresenting = Binding(
+                get: { reminderLearningContext?.id == context.id },
+                set: { if !$0 && reminderLearningContext?.id == context.id { reminderLearningContext = nil } }
+            )
+            NavigationView {
+                if context.activity == .review {
+                    QuizITIncorrectAnswerListView(isPresenting: isPresenting, isDailyReview: true, learningContext: context)
+                } else {
+                    QuizITBasicList(isPresenting: isPresenting, questionLimit: 3, learningContext: context)
+                }
+            }
+            .navigationViewStyle(.stack)
+        }
+        .sheet(item: $otomoPremiumTopic) { topic in
+            PreView(audioManager: audioManager,
+                    source: topic == .moreReview ? .review(incorrectCount: otomoRemainingReviewCount) : (topic == .fullGlossary ? .glossary : .questionBookmarks))
         }
         .sheet(item: $presentedAppUpdate, onDismiss: continueHomePresentations) { update in
             AppUpdateSheet(update: update)
@@ -1537,14 +1369,11 @@ struct ContentView: View {
             refreshReviewSummary()
             initialLearningFlow.finishPractice(
                 completed: hasCompletedInitialPractice,
-                canOfferReminder: !hasSeenReviewReminder,
-                canOfferSpotlight: !learningTour.hasCompleted,
+                canOfferReminder: false,
+                canOfferSpotlight: learningTour.needsPresentation,
                 canOfferNameRegistration: needsInitialNameRegistration && userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            )
+            , showsDeparture: true)
             if initialLearningFlow.phase == .spotlight { learningTour.start() }
-            if initialLearningFlow.phase == .reminder {
-                hasSeenReviewReminder = true
-            }
             continueHomePresentations()
         }
         .onChange(of: learningTour.isActive) { active in
@@ -1564,6 +1393,10 @@ struct ContentView: View {
                 if initialLearningFlow.phase == .nameRegistration { finishInitialNameRegistration() }
             }
         }
+        .modifier(LimitedGachaRefreshModifier(clock: appUpdateEventClock))
+        .onChange(of: appUpdateEventClock.now) { _ in
+            continueHomePresentations()
+        }
         .onChange(of: canPresentHomePrompt) { canPresent in
             if canPresent { continueHomePresentations() }
         }
@@ -1580,7 +1413,8 @@ struct ContentView: View {
             refreshReviewSummary()
         }
         .onChange(of: canRecordLearningImpressions) { visible in
-            if visible { homeLearningActivities.forEach { recordLearningImpression($0) } }
+            guard visible else { return }
+            recordOtomoSuggestionImpression(currentOtomoSuggestion)
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             refreshReviewSummary()
@@ -1597,18 +1431,22 @@ struct ContentView: View {
                 authManager.fetchUserRewardFlag()
             }
         }
-        .onChange(of: isPresentingFriendView) { isPresenting in
-            if !isPresenting { friendInitialSection = .friends }
-        }
-        .onChange(of: isPresentingWeeklyLeagueView) { isPresenting in
-            if !isPresenting { weeklyLeagueNotificationLaunch = nil }
-        }
         .onChange(of: homeNotificationCount) { count in
             AppIconBadgeCoordinator.update(count: count)
         }
-        .onReceive(notificationRouter.$pendingDestination) { destination in
+        .onChange(of: notificationRouter.pendingDestination) { destination in
             guard destination != nil else { return }
             handlePendingNotificationIfNeeded()
+        }
+        .task(id: initialReminderToOpen) {
+            guard let reminder = initialReminderToOpen else { return }
+            await Task.yield()
+            guard !Task.isCancelled, initialReminderToOpen == reminder else { return }
+            notificationRouter.consume(.initialLearning(reminder))
+            let userID = authManager.currentUserId
+            if reminder.routingStatus(for: userID) == .ready {
+                openInitialLearningReminder(reminder, userID: userID)
+            }
         }
         .onChange(of: isPresentingAvatarList) { isPresenting in
             if connectivity.isConnected {
@@ -1637,6 +1475,7 @@ struct ContentView: View {
         }
         .onChange(of: authManager.user?.uid) { userId in
             refreshReviewSummary()
+            handlePendingNotificationIfNeeded()
             hasInitializedUserForSession = false
             isInitializingUser = false
             hasPresentedLoginBonusThisSession = false
@@ -1663,11 +1502,18 @@ struct ContentView: View {
     }
 
     private func resumeLearningTourIfNeeded() {
-        guard offersInitialPractice, hasCompletedInitialPractice, !learningTour.hasCompleted,
+        guard learningTour.needsPresentation,
               initialLearningFlow.phase == .home else { return }
         initialLearningFlow.resumeSpotlight()
         AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = true
         learningTour.start()
+    }
+
+    private func finishInitialDeparture() {
+        guard initialLearningFlow.phase == .departure else { return }
+        initialLearningFlow.finishDeparture()
+        resumeLearningTourIfNeeded()
+        continueHomePresentations()
     }
 
     private func finishInitialNameRegistration() {
@@ -1679,14 +1525,12 @@ struct ContentView: View {
         } else {
             resumeLearningTourIfNeeded()
         }
-        if initialLearningFlow.phase == .reminder { hasSeenReviewReminder = true }
         continueHomePresentations()
     }
 
     private func finishLearningTourIfHomeVisible() {
         guard initialLearningFlow.phase == .spotlight, !learningTour.isActive, !isPresentingQuizList else { return }
-        initialLearningFlow.finishSpotlight(canOfferReminder: !hasSeenReviewReminder)
-        if initialLearningFlow.phase == .reminder { hasSeenReviewReminder = true }
+        initialLearningFlow.finishSpotlight(canOfferReminder: false)
         continueHomePresentations()
     }
 
@@ -1709,7 +1553,7 @@ struct ContentView: View {
         handlePendingNotificationIfNeeded()
         presentLoginBonusIfEligible()
         guard canPresentHomePrompt, !isCheckingLoginBonus, !hasPendingLoginBonus else { return }
-        if presentAppUpdateIfEligible() { return }
+        if presentAppUpdateIfEligible() || presentVideoFeatureNoticeIfEligible() { return }
         AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = false
         AdvertisingPrivacyCoordinator.shared.prepareIfPossible()
     }
@@ -1778,12 +1622,10 @@ struct ContentView: View {
         authManager.fetchCurrentLoginStreak { streakCount in
             self.loginCount = streakCount
         }
-        authManager.fetchAvatars {
-            self.avatar = authManager.avatars.map { ["name": $0.name] }
-        }
+        authManager.fetchAvatars {}
         authManager.fetchUserExperienceAndLevel()
     }
-    
+
     private func fetchUserInfoIfNeeded(isPresenting: Bool) {
         if !isPresenting && connectivity.isConnected && hasInitializedUserForSession {
             authManager.fetchUserInfo { (name, avatar, money, hp, attack, _) in
@@ -1802,6 +1644,7 @@ struct ContentView: View {
     private func scheduleHomeLoadingFallback() {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.homeLoadingTimeout) {
             guard isLoading else { return }
+            LaunchDiagnostics.failed(.homeTimeout)
             print("Home loading timed out. Showing the home screen with available data.")
             isLoading = false
         }
@@ -1821,10 +1664,6 @@ struct ContentView: View {
     private func refreshHomeStatus() {
         guard hasInitializedUserForSession, connectivity.isConnected else { return }
         AppIconBadgeCoordinator.update(count: homeNotificationCount)
-        friendManager.observeIncomingRequests()
-        friendManager.fetchPendingThanks()
-        battleManager.fetchMyBattles()
-        guildManager.fetchMyGuild()
         missionManager.fetchMissions { _ in }
         refreshReviewSummary()
     }
@@ -1835,6 +1674,238 @@ struct ContentView: View {
             DailyLearningCard(activity: activity, isSubscribed: appState.isSubscribed) { startDailyLearning(activity) }
         } else {
             DailyReviewPillButton(activity: activity, isSubscribed: appState.isSubscribed) { startDailyLearning(activity) }
+        }
+    }
+
+    // MARK: - Home H-1
+
+    /// H-1の吹き出しに出す候補。今のホームと通知の挙動を変えないよう、homeLearningActivitiesとは別に作る。
+    private var otomoRemainingReviewCount: Int {
+        guard let userID = authManager.currentUserId else { return 0 }
+        return ReviewScheduleService.localSummary(userId: userID).dueCount
+    }
+
+    private var offersOtomoMoreReview: Bool {
+        guard let userID = authManager.currentUserId else { return false }
+        return HomeOtomoStudyTopic.shouldOfferMoreReview(
+            isSubscribed: appState.isSubscribed, hasResolvedSubscription: appState.hasResolvedSubscriptionState,
+            isInitialPractice: offersInitialPractice && !hasCompletedInitialPractice,
+            freeRemaining: ReviewAccessPolicy.remaining(userID: userID),
+            remainingReviewCount: otomoRemainingReviewCount)
+    }
+
+    private var weekOwner: String { authManager.currentUserId ?? InitialLearningPlanStore.localGuestID }
+
+    private func refreshWeekOffer() {
+        let owner = weekOwner
+        if let userID = authManager.currentUserId {
+            OtomoWeekExperiment.shared.migrateGuest(from: InitialLearningPlanStore.localGuestID, to: userID)
+        }
+        if let route = weekExercise, route.owner != owner { weekExercise = nil }
+        if scenePhase == .active { OtomoWeekExperiment.shared.recordActive(userID: owner) }
+        let next = OtomoWeekExperiment.shared.offer(userID: owner)
+        if weekOffer != next { otomoSuggestionIndex = 0; weekOffer = next }
+    }
+
+    private var otomoSuggestions: [HomeOtomoSuggestion] {
+        if let weekOffer { return [.firstWeek(weekOffer)] + usualOtomoSuggestions }
+        return usualOtomoSuggestions
+    }
+
+    private var usualOtomoSuggestions: [HomeOtomoSuggestion] {
+        // ユーザーの学習データを読み込む前は、完了と誤って伝えず学習モードへ案内する。
+        let needsNameRegistration = userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        guard let userId = authManager.currentUserId, dailyLearningLoadedUserId == userId else {
+            let first: HomeOtomoSuggestion = offersInitialPractice && !hasCompletedInitialPractice ? .initialPractice : .openLearningMode
+            return needsNameRegistration ? [first, .registerName] : [first]
+        }
+        return HomeOtomoSuggestion.candidates(
+            offersInitialPractice: offersInitialPractice && !hasCompletedInitialPractice,
+            learningActivities: homeLearningActivities,
+            scheduledReviewCount: reviewSummary.dueCount,
+            isSubscribed: appState.isSubscribed,
+            needsNameRegistration: needsNameRegistration,
+            allowsPremiumTips: appState.hasResolvedSubscriptionState,
+            offersMoreReview: offersOtomoMoreReview, loginStreak: loginCount
+        )
+    }
+
+    private var currentOtomoSuggestion: HomeOtomoSuggestion {
+        let suggestions = otomoSuggestions
+        return suggestions[otomoSuggestionIndex % suggestions.count]
+    }
+
+    private var homeMenuState: HomeMenuState {
+        HomeMenuState(missionClaimableCount: missionManager.totalClaimableCount)
+    }
+
+    private var h1HomeContent: some View {
+        let displayedSuggestion = currentOtomoSuggestion
+        return HomeH1View(
+            status: HomeH1Status(
+                userName: userName,
+                level: authManager.level,
+                experience: authManager.experience,
+                maxExperience: maxExperience,
+                coins: userMoney,
+                otomoName: avatarName,
+                hp: userHp + avatarBonusHp,
+                attack: userAttack + avatarBonusAttack
+            ,
+                    canRegisterName: !isLoading && authManager.currentUserId != nil && userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    otomoLevel: avatarName.isEmpty ? nil : homeCompanionProgress.level),
+            avatarName: avatarName,
+            suggestion: displayedSuggestion,
+            canShowNextSuggestion: otomoSuggestions.count > 1,
+            isSubscribed: appState.isSubscribed,
+            otomoLineContext: HomeOtomoLineContext(date: Date(), otomoName: avatarName, loginStreak: loginCount),
+            menuState: homeMenuState,
+            isPresentingMenu: $isPresentingHomeMenu,
+            registerName: openNameRegistration,
+            showUpdates: showHomeUpdates,
+            startSuggestion: { startOtomoSuggestion(displayedSuggestion) },
+            showNextSuggestion: {
+                generateHapticFeedback()
+                otomoSuggestionIndex = (otomoSuggestionIndex + 1) % otomoSuggestions.count
+            },
+            openDungeon: openDungeon,
+            openLearningMode: openLearningMode,
+            openMenuDestination: openHomeMenuDestination,
+            openLearningVideos: openLearningVideos,
+            isBackgroundMotionEnabled: canPresentHomePrompt && !learningTour.isActive && offlineFeatureNotice == nil
+        )
+        .videoFeatureNotice(isPresented: isPresentingVideoFeatureNotice && isHomeTabSelected && scenePhase == .active,
+            onShown: { hasShownVideoFeatureNotice = true },
+            onOpen: openLearningVideos,
+            onLater: {
+                isPresentingVideoFeatureNotice = false
+                continueHomePresentations()
+            })
+        .onChange(of: updateNameFlag) { _ in
+            refreshUserProfile()
+        }
+        // 表示回数は、吹き出しに見えている1件だけを記録する。
+        .onAppear { recordOtomoSuggestionImpression(currentOtomoSuggestion) }
+        .onChange(of: currentOtomoSuggestion) { recordOtomoSuggestionImpression($0) }
+    }
+
+    private func recordOtomoSuggestionImpression(_ suggestion: HomeOtomoSuggestion) {
+        if scenePhase == .active && canRecordLearningImpressions {
+            OtomoWeekExperiment.shared.recordHome(userID: weekOwner)
+        }
+        guard let activity = suggestion.learningActivity else { return }
+        recordLearningImpression(activity)
+    }
+
+    private func startOtomoSuggestion(_ suggestion: HomeOtomoSuggestion) {
+        switch suggestion {
+        case .firstWeek(let offer):
+            let owner = weekOwner
+            let experiment = OtomoWeekExperiment.shared
+            guard weekExercise == nil, experiment.offer(userID: owner) == offer else {
+                refreshWeekOffer()
+                return
+            }
+            let questions = experiment.remainingQuestions(userID: owner, day: offer.day) { previous in
+                let count = offer.kind == .newThree ? 3 : 1
+                let excluded = Set((previous + InitialPracticeContent.questions).map(\.dailyReviewKey))
+                return OtomoWeekExercise.freshQuestions(count: count, excluding: excluded)
+            }
+            guard !questions.isEmpty else { return }
+            let progress = experiment.taskProgress(userID: owner, day: offer.day)
+            experiment.recordStart(userID: owner, day: offer.day)
+            weekExercise = WeekExerciseRoute(owner: owner, offer: offer, questions: questions,
+                                             answered: progress.answered, correct: progress.correct)
+        case .initialPractice:
+            startInitialPractice()
+        case .learning(let activity):
+            startDailyLearning(activity)
+        case .allDone:
+            openDungeon()
+        case .openLearningMode:
+            openLearningMode()
+        case .registerName:
+            openNameRegistration()
+        case .termQuiz(let quiz): QuestParityHomePresentation.shared.open(quiz)
+        case .loginMilestone: QuestParityHomePresentation.shared.openAnalysis()
+        case .studyTip(let topic): openOtomoStudyTip(topic)
+        }
+    }
+
+
+    private func openOtomoStudyTip(_ topic: HomeOtomoStudyTopic) {
+        if topic == .moreReview && !appState.hasResolvedSubscriptionState { return }
+        if topic.requiresPremium && !appState.isSubscribed && (topic != .moreReview || offersOtomoMoreReview) {
+            guard appState.hasResolvedSubscriptionState else { return }
+            generateHapticFeedback()
+            otomoPremiumTopic = topic
+            return
+        }
+        let topic: HomeOtomoStudyTopic = topic == .unlimitedBookmarks ? .bookmarks : (topic == .fullGlossary ? .glossary : topic)
+        switch topic {
+        case .weakness, .moreReview:
+            generateHapticFeedback()
+            scheduledReviewContext = nil
+            openOnlineFeature("苦手克服") {
+                isPresentingReviewFromNotification = true
+                audioManager.playSound()
+            }
+        case .bookmarks: openHomeMenuDestination(.bookmarks)
+        case .glossary: openHomeMenuDestination(.glossary)
+        case .unlimitedBookmarks, .fullGlossary: break
+        }
+    }
+
+    private func openNameRegistration() {
+        openOnlineFeature("名前の登録") {
+            updateNameFlag = true
+        }
+    }
+
+    private func openDungeon() {
+        generateHapticFeedback()
+        openOnlineFeature("ダンジョン") {
+            isPresentingTraining = true
+            audioManager.playSound()
+        }
+    }
+
+    private func openLearningMode() {
+        generateHapticFeedback()
+        learningTour.advance(from: .home)
+        isPresentingQuizList = true
+        audioManager.playSound()
+    }
+
+    private func showHomeUpdates() {
+        generateHapticFeedback()
+        let updates = AppUpdate.homeUpdates(at: LimitedGachaEvent.now)
+        presentedAppUpdate = updates.first {
+            !AppUpdateReadState.contains($0.id, in: readAppUpdateIDs)
+        } ?? updates.first
+    }
+
+    /// メニューのシートを閉じた後に呼ばれる。遷移は今のホームのカードと同じ入口を通す。
+    private func openHomeMenuDestination(_ destination: HomeMenuDestination) {
+        switch destination {
+        case .mission:
+            openOnlineFeature("ミッション") { isPresentingMissionView = true }
+        case .gacha:
+            openHomeFeature("ガチャ") { isPresentingGachaView = true }
+        case .ranking:
+            openHomeFeature("ランキング") { isPresentingRankingView = true }
+        case .companionDex:
+            openHomeFeature("おとも図鑑") { isPresentingIllustratedView = true }
+        case .title:
+            openHomeFeature("称号") { isPresentingTittleView = true }
+        case .bookmarks:
+            generateHapticFeedback()
+            isPresentingBookmarks = true
+            audioManager.playSound()
+        case .glossary:
+            generateHapticFeedback()
+            isPresentingGlossary = true
+            audioManager.playSound()
         }
     }
 
@@ -1871,10 +1942,18 @@ struct ContentView: View {
         }
     }
 
-    private func startDailyLearning(_ activity: HomeLearningActivity, source: LearningEntryContext.Source = .home) {
+    private func startDailyLearning(_ activity: HomeLearningActivity, source: LearningEntryContext.Source = .home,
+                                    initialReminder: InitialLearningReminder? = nil, usesLocalGuest: Bool = false) {
         guard !activity.isCompleted else { return }
-        let context = LearningEntryContext(source: source, activity: activity.analyticsActivity)
+        let context = LearningEntryContext(source: source, activity: activity.analyticsActivity,
+                                           initialReminder: initialReminder, usesLocalGuest: usesLocalGuest)
         GrowthAnalytics.logDailyLearningAction(activity: activity, context: context)
+        if initialReminder != nil {
+            reminderLearningContext = context
+            generateHapticFeedback()
+            audioManager.playSound()
+            return
+        }
         dailyLearningContext = context
 
         switch activity {
@@ -1887,17 +1966,25 @@ struct ContentView: View {
             isPresentingDailyQuickQuiz = true
             audioManager.playSound()
         case .scheduledReview:
-#if DEBUG
             scheduledReviewContext = context
             openOnlineFeature("苦手克服") {
                 isPresentingReviewFromNotification = true
                 audioManager.playSound()
             }
-#endif
         }
     }
 
+    @MainActor
+    private func importGuestInitialReview(userID: String) {
+        guard let plan = InitialLearningPlanStore.load(userID: InitialLearningPlanStore.localGuestID),
+              InitialPracticeContent.saveMissingReviewQuestions(topics: plan.incorrectTopics ?? [], userID: userID) else { return }
+        _ = InitialLearningPlanStore.recordCompletion(userID: userID, incorrectCount: plan.incorrectCount,
+                                                      incorrectTopics: plan.incorrectTopics, now: plan.completedAt)
+        InitialLearningPlanStore.clearGuestPlan()
+    }
+
     private func refreshReviewSummary() {
+        refreshWeekOffer()
         let requestID = UUID()
         reviewSummaryRequestID = requestID
         reviewSummary = ReviewScheduleSummary(dueCount: 0, totalCount: 0, nextReviewDate: nil)
@@ -1907,6 +1994,7 @@ struct ContentView: View {
             dailyLearningLoadedUserId = nil
             return
         }
+        importGuestInitialReview(userID: userId)
         dailyQuickQuizProgress = DailyQuickQuizStore.progress(state: DailyQuickQuizStore.load(userId: userId), now: Date())
 
         let localQuestions = LocalIncorrectAnswerStore.questions(
@@ -1952,14 +2040,6 @@ struct ContentView: View {
         return DailyReviewStore.progress(state: state, availableKeys: questions.map(\.dailyReviewKey), now: Date())
     }
 
-    private func openSocialFeature(_ featureName: String, action: () -> Void) {
-        generateHapticFeedback()
-        openOnlineFeature(featureName) {
-            action()
-            audioManager.playSound()
-        }
-    }
-
     private func openHomeFeature(_ featureName: String, action: () -> Void) {
         generateHapticFeedback()
         openOnlineFeature(featureName) {
@@ -1970,18 +2050,21 @@ struct ContentView: View {
 
     /// 非同期で報酬が返った時点でも、練習や別の画面を開いていないか確認する。
     private var canPresentHomePrompt: Bool {
-        scenePhase == .active && !isLoading && initialLearningFlow.allowsHomePrompts
+        scenePhase == .active && weekExercise == nil && !isLoading && initialLearningFlow.allowsHomePrompts
             && !isPresentingInitialDiagnostic && !updateNameFlag
             && !isPresentingDailyQuickQuiz && !isPresentingQuizList
-            && !isPresentingITReview && !isPresentingReviewFromNotification
-            && !isPresentingFriendView && !isPresentingWeeklyLeagueView
-            && !isPresentingGuildView && !isPresentingTraining
+            && !isPresentingITReview && !isPresentingReviewFromNotification && reminderLearningContext == nil
+            && !isPresentingLearningVideos && !isPresentingVideoFeatureNotice
+            && !isPresentingBookmarks && !isPresentingGlossary
+            && !isPresentingTraining
             && !isPresentingAvatarList && !isPresentingMissionView
             && !isPresentingGachaView && !isPresentingIllustratedView
             && !isPresentingRankingView && !isPresentingTittleView
-            && presentedAppUpdate == nil
+
+            && presentedAppUpdate == nil && otomoPremiumTopic == nil
             && !preFlag && !customerFlag && !csFlag && !helpFlag
-            && !showLoginBonusModern && !showLoginBonus && !showCoinAlert
+            && !showLoginBonusModern && !showLoginBonus && !showCoinAlert && !showDailyLearningCompleted
+            && !isPresentingHomeMenu
     }
 
     private func presentLoginBonusIfEligible() {
@@ -2031,18 +2114,34 @@ struct ContentView: View {
 
     private func resumeAdvertisingIfEligible() {
         guard canPresentHomePrompt else { return }
-        if presentAppUpdateIfEligible() { return }
+        if presentAppUpdateIfEligible() || presentVideoFeatureNoticeIfEligible() { return }
         AdvertisingPrivacyCoordinator.shared.isInitialLearningActive = false
         AdvertisingPrivacyCoordinator.shared.prepareIfPossible()
     }
 
+    private func openLearningVideos() {
+        generateHapticFeedback()
+        isPresentingLearningVideos = true
+        isPresentingVideoFeatureNotice = false
+    }
+
+    private func presentVideoFeatureNoticeIfEligible() -> Bool {
+        guard isHomeTabSelected, !learningTour.isActive, !hasShownVideoFeatureNotice,
+              UserDefaults.standard.bool(forKey: "hasSeenTutorial") else { return false }
+        isPresentingVideoFeatureNotice = true
+        return true
+    }
+
     private func presentAppUpdateIfEligible() -> Bool {
         guard canPresentHomePrompt, !isCheckingLoginBonus, !hasPendingLoginBonus,
-              automaticallyPresentedUpdateID != AppUpdate.latest.id,
-              !AppUpdateReadState.contains(AppUpdate.latest.id, in: readAppUpdateIDs),
-              UserDefaults.standard.bool(forKey: "hasSeenTutorial") else { return false }
-        automaticallyPresentedUpdateID = AppUpdate.latest.id
-        presentedAppUpdate = AppUpdate.latest
+              UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
+              let update = AppUpdateReadState.nextAutomaticUpdate(
+                at: LimitedGachaEvent.now, readIDs: readAppUpdateIDs,
+                presentedIDs: automaticallyPresentedUpdateIDs,
+                legacyPresentedID: automaticallyPresentedUpdateID
+              ) else { return false }
+        automaticallyPresentedUpdateIDs = AppUpdateReadState.markingRead(update.id, in: automaticallyPresentedUpdateIDs)
+        presentedAppUpdate = update
         return true
     }
 
@@ -2062,68 +2161,73 @@ struct ContentView: View {
         }
         action()
     }
-    
+
     func isSmallDevice() -> Bool {
         return UIScreen.main.bounds.width < 390
     }
-    
+
     func saveLastLoginDate() {
         let defaults = UserDefaults.standard
         defaults.set(Date(), forKey: "lastLoginDate")
     }
-    
+
     func saveLoginBonusReceivedDate() {
         let defaults = UserDefaults.standard
         defaults.set(Date(), forKey: "lastLoginBonusReceivedDate")
     }
-    
+
     func executeProcessEveryThreeTimes() {
         if advanceLaunchCounter(key: "launchCount", every: 15) {
             customerFlag = true
         }
     }
-    
+
     private func handlePendingNotificationIfNeeded() {
         guard canPresentHomePrompt,
               UserDefaults.standard.bool(forKey: "hasSeenTutorial"),
-              let destination = notificationRouter.consume() else { return }
+              let destination = notificationRouter.pendingDestination,
+              !destination.isInitialLearningReminder else { return }
+
+        if destination == .dailyLearning && authManager.currentUserId == nil { return }
+        notificationRouter.consume(destination)
 
         switch destination {
         case .review:
-#if DEBUG
-            if appState.isSubscribed {
-                scheduledReviewContext = LearningEntryContext(source: .notification, activity: .scheduledReview)
-                isPresentingReviewFromNotification = true
-                return
-            }
-#endif
-            // 通知からも途中の3問を再開し、当日の達成を別の学習で上書きしない。
-            refreshReviewSummary()
-            if let activity = homeLearningActivities.first {
-                startDailyLearning(activity, source: .notification)
-            }
+            scheduledReviewContext = LearningEntryContext(source: .notification, activity: .scheduledReview)
+            isPresentingReviewFromNotification = true
         case .dailyLearning:
             refreshReviewSummary()
             if let activity = homeLearningActivities.first {
                 startDailyLearning(activity, source: .notification)
             }
-        case .friendRequests:
-            friendInitialSection = .requests
-            isPresentingFriendView = true
-        case .weeklyLeague:
-            weeklyLeagueNotificationLaunch = nil
-            isPresentingWeeklyLeagueView = true
-        case .battleInvitations:
-            weeklyLeagueNotificationLaunch = .invitations
-            isPresentingWeeklyLeagueView = true
-        case .battleResult(let battleId):
-            weeklyLeagueNotificationLaunch = .battleResult(battleId)
-            isPresentingWeeklyLeagueView = true
-        case .weeklyLeagueResult:
-            weeklyLeagueNotificationLaunch = .leagueResult
-            isPresentingWeeklyLeagueView = true
-        case .guild:
-            isPresentingGuildView = true
+        case .initialLearning:
+            break
+        }
+    }
+
+    private var initialReminderToOpen: InitialLearningReminder? {
+        guard isHomeTabSelected, canPresentHomePrompt,
+              case .initialLearning(let reminder) = notificationRouter.pendingDestination,
+              reminder.routingStatus(for: authManager.currentUserId) != .waitingForUser else { return nil }
+        return reminder
+    }
+
+    private func openInitialLearningReminder(_ reminder: InitialLearningReminder, userID: String?) {
+        let activity: HomeLearningActivity?
+        if userID == nil {
+            let guestID = InitialLearningPlanStore.localGuestID
+            let progress = DailyQuickQuizStore.progress(state: DailyQuickQuizStore.load(userId: guestID), now: Date())
+            activity = HomeLearningActivity.nextDayReminderActivity(dailyReview: nil, quickQuiz: progress)
+        } else {
+            refreshReviewSummary()
+            activity = HomeLearningActivity.nextDayReminderActivity(
+                dailyReview: dailyReviewProgress, quickQuiz: dailyQuickQuizProgress
+            )
+        }
+        if let activity {
+            startDailyLearning(activity, source: .notification, initialReminder: reminder, usesLocalGuest: userID == nil)
+        } else {
+            showDailyLearningCompleted = true
         }
     }
 
@@ -2132,7 +2236,7 @@ struct ContentView: View {
             csFlag = true
         }
     }
-    
+
     func executeProcessEveryFortyTimes() {
         if advanceLaunchCounter(key: "launchPreCount", every: 10) {
             preFlag = true
@@ -2153,7 +2257,7 @@ struct ContentView: View {
         defaults.set(count, forKey: key)
         return isDue
     }
-    
+
     func checkForLoginBonus() -> Bool {
         let defaults = UserDefaults.standard
         let lastLoginDate = defaults.object(forKey: "lastLoginDate") as? Date ?? Date.distantPast
@@ -2180,7 +2284,7 @@ struct PressedEffectStyle: ButtonStyle {
 // MARK: - Progress Bar (HP用など)
 struct ProgressBar: View {
     var value: Float
-    
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
@@ -2188,7 +2292,7 @@ struct ProgressBar: View {
                     .frame(width: geometry.size.width, height: geometry.size.height)
                     .opacity(0.3)
                     .foregroundColor(Color(.green))
-                
+
                 Rectangle()
                     .frame(width: CGFloat(self.value) * geometry.size.width, height: geometry.size.height)
                     .foregroundColor(Color(.green))

@@ -117,8 +117,8 @@ struct QuizITIncorrectAnswerListView: View {
             return
         }
 
-        // 加入済みなら通信状態にかかわらず、保存済み誤答を全問利用できる。
-        guard connectivity.isConnected else {
+        // 翌日通知からは、端末で復習できる問題をすぐに出す。
+        guard connectivity.isConnected, learningContext?.initialReminder == nil else {
             present(localQuestions, userId: userId, limit: nil)
             return
         }

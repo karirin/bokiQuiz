@@ -1,0 +1,3 @@
+Simulator asset compiler did not respond.
+iOS device asset compiler timed out after 180 seconds with no diagnostics.
+Compilation is NOT confirmed. PNG validation passed separately; see final-test.log.

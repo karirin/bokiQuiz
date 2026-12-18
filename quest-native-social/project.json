@@ -1,0 +1,12 @@
+{
+  "projectId": "bokiquiz",
+  "databaseInstance": "bokiquiz-default-rtdb",
+  "databaseURL": "https://bokiquiz-default-rtdb.firebaseio.com",
+  "categories": {
+    "itPassport": "日商簿記3級",
+    "security": "税務・会社法",
+    "fundamentalInfo": "2級 商業簿記",
+    "appliedInfo": "2級 工業簿記",
+    "leagueMixed": "3級・2級ミックス"
+  }
+}
